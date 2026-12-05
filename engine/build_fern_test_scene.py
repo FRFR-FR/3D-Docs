@@ -145,6 +145,10 @@ def configure_world(record):
     background.inputs["Strength"].default_value = 0.18
 
 def build():
+    if bpy.app.version < (5, 2, 5):
+        raise RuntimeError(
+            f"Blender 5.2.5 or newer is required; current runtime is {bpy.app.version_string}"
+        )
     pack = load_records()
     required = ("metal_office_desk", "ArmChair_01", "hanging_industrial_lamp", "abandoned_factory_canteen_01")
     missing = [asset_id for asset_id in required if asset_id not in pack]
@@ -212,6 +216,12 @@ def build():
     print(f"Duration: {SECONDS}s / {END} frames at {FPS} fps. Output: {scene.render.filepath}")
 
 if __name__ == "__main__":
-    build()
-    if "--render" in sys.argv:
-        bpy.ops.render.render(animation=True)
+    try:
+        build()
+        if "--render" in sys.argv:
+            bpy.ops.render.render(animation=True)
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        # Blender can otherwise return process exit code 0 after a Python exception.
+        sys.exit(1)

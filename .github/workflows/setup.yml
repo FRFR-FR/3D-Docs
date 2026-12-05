@@ -34,17 +34,65 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .tools/blender
-          if [ ! -x .tools/blender/blender ]; then
-            curl -fL --retry 3 https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz -o /tmp/blender.tar.xz
-            mkdir -p /tmp/blender-unpack
-            tar -xJf /tmp/blender.tar.xz -C /tmp/blender-unpack
-            blender_bin="$(find /tmp/blender-unpack -type f -name blender -perm /111 -print -quit)"
-            test -n "$blender_bin"
-            blender_dir="$(dirname "$blender_bin")"
-            cp -a "$blender_dir/." .tools/blender/
+          BLENDER_BIN=".tools/blender/blender"
+          EXPECTED_VERSION="5.2.5"
+          if [ -x "$BLENDER_BIN" ]; then
+            cached_version="$("$BLENDER_BIN" --version 2>/dev/null | head -n 1 || true)"
+            if [[ "$cached_version" != *"$EXPECTED_VERSION"* ]]; then
+              echo "Discarding incompatible cached Blender: $cached_version"
+              rm -rf .tools/blender
+              mkdir -p .tools/blender
+            fi
           fi
-          test -x .tools/blender/blender
-          .tools/blender/blender --version
+          if [ ! -x "$BLENDER_BIN" ]; then
+            archive="/tmp/blender-5.2.5-linux-x64.tar.xz"
+            urls=(
+              "https://mirror.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+              "https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+            )
+            installed="false"
+            for url in "${urls[@]}"; do
+              echo "Trying verified Blender mirror: $url"
+              rm -f "$archive"
+              if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 1500 -A "FRFR-3D-Docs-setup/1.0" "$url" -o "$archive"; then
+                echo "Mirror download failed; trying the next mirror."
+                continue
+              fi
+              bytes="$(stat -c '%s' "$archive")"
+              if [ "$bytes" -lt 300000000 ] || ! xz -t "$archive"; then
+                echo "Rejected incomplete or invalid Blender archive."
+                continue
+              fi
+              rm -rf /tmp/blender-unpack
+              mkdir -p /tmp/blender-unpack
+              if ! tar -xJf "$archive" -C /tmp/blender-unpack; then
+                echo "Archive extraction failed; trying the next mirror."
+                continue
+              fi
+              blender_bin="$(find /tmp/blender-unpack -type f -name blender -perm /111 -print -quit || true)"
+              if [ -z "$blender_bin" ]; then
+                echo "No Blender executable in extracted archive."
+                continue
+              fi
+              cp -a "$(dirname "$blender_bin")/." .tools/blender/
+              actual_version="$("$BLENDER_BIN" --version 2>/dev/null | head -n 1 || true)"
+              if [[ "$actual_version" == *"$EXPECTED_VERSION"* ]]; then
+                installed="true"
+                break
+              fi
+              echo "Rejected unexpected Blender build: $actual_version"
+              rm -rf .tools/blender
+              mkdir -p .tools/blender
+            done
+            if [ "$installed" != "true" ]; then
+              echo "ERROR: Could not install Blender $EXPECTED_VERSION from either mirror."
+              exit 1
+            fi
+          fi
+          version="$("$BLENDER_BIN" --version | head -n 1)"
+          echo "Verified renderer: $version"
+          [[ "$version" == *"$EXPECTED_VERSION"* ]]
+          "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5, 2, 5), bpy.app.version_string; print('Blender Python:', bpy.app.version_string)"
 
       - name: Install host Python packages
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt

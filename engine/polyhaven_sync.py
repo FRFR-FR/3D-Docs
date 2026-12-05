@@ -31,6 +31,20 @@ def hash_file(path: Path, algorithm: str = "sha256") -> str:
             digest.update(chunk)
     return digest.hexdigest()
 
+def validate_download(path: Path) -> None:
+    """Reject an API response that is not a real Blender project file."""
+    if path.suffix.lower() != ".blend":
+        return
+    with path.open("rb") as stream:
+        header = stream.read(12)
+    if len(header) < 12 or header[:7] != b"BLENDER":
+        raise IOError(
+            f"Poly Haven returned an invalid .blend payload for {path.name}; "
+            f"expected BLENDER file signature, received {header[:12]!r}"
+        )
+    version = header[9:12].decode("ascii", errors="replace")
+    print(f"[validate] {path.name}: Blender file signature OK (format {version})")
+
 def download(info: dict[str, Any], target: Path) -> None:
     url = info.get("url")
     if not url or not url.startswith("https://"):
@@ -38,6 +52,7 @@ def download(info: dict[str, Any], target: Path) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     expected = info.get("md5")
     if target.is_file() and target.stat().st_size and (not expected or hash_file(target, "md5") == expected):
+        validate_download(target)
         print(f"[cache] {target}")
         return
     partial = target.with_suffix(target.suffix + ".part")
@@ -53,6 +68,7 @@ def download(info: dict[str, Any], target: Path) -> None:
                 raise IOError("Empty download")
             if expected and hash_file(partial, "md5") != expected:
                 raise IOError(f"MD5 mismatch: {target.name}")
+            validate_download(partial)
             partial.replace(target)
             print(f"[download] {target} ({target.stat().st_size:,} bytes)")
             return
