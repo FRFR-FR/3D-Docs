@@ -35,9 +35,9 @@ jobs:
             .tools/blender
             ~/.cache/pip
             assets/library/polyhaven
-          key: fern-test-\${{ runner.os }}-\${{ inputs.resolution }}-\${{ hashFiles('engine/polyhaven_sync.py', 'requirements.txt') }}
+          key: fern-test-${{ runner.os }}-${{ inputs.resolution }}-${{ hashFiles('engine/polyhaven_sync.py', 'requirements.txt') }}
           restore-keys: |
-            fern-test-\${{ runner.os }}-\${{ inputs.resolution }}-
+            fern-test-${{ runner.os }}-${{ inputs.resolution }}-
 
       - name: Install Blender and FFmpeg
         shell: bash
@@ -61,20 +61,20 @@ jobs:
 
       - name: Download licensed Poly Haven assets
         env:
-          POLYHAVEN_RESOLUTION: \${{ inputs.resolution }}
+          POLYHAVEN_RESOLUTION: ${{ inputs.resolution }}
         run: python engine/polyhaven_sync.py
 
       - name: Assemble Blender scene
         run: .tools/blender/blender --background --python engine/build_fern_test_scene.py
 
       - name: Render 10-second MP4
-        if: \${{ inputs.render }}
+        if: ${{ inputs.render }}
         run: .tools/blender/blender --background output/fern_style_test/fern_style_test.blend -a
 
       - name: Upload scene, render and asset provenance
         uses: actions/upload-artifact@v4
         with:
-          name: fern-documentary-test-\${{ inputs.resolution }}
+          name: fern-documentary-test-${{ inputs.resolution }}
           path: |
             output/fern_style_test/fern_style_test.blend
             output/fern_style_test/fern_style_test.mp4
