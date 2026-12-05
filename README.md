@@ -38,6 +38,14 @@ blender -b --python engine/render_scene.py -- episodes/example/episode.json
 
 The starter script imports registered assets and saves a .blend project. It does not create substitute objects or automatically download assets. Render templates, lighting rigs and camera presets will be expanded after the reference-analysis stage.
 
+## Cinematic asset test
+
+Run **Build 10s Documentary Asset Test** from the Actions tab. It downloads a curated 4K Poly Haven pack (or 2K for a faster first run), verifies file hashes and CC0 provenance, assembles a 10-second 1280×720 Blender scene, and renders an MP4 when the render input is enabled.
+
+The starter set includes a worn metal office desk, a vintage upholstered armchair, a hanging industrial lamp, and an abandoned-factory HDRI. The scene uses a 40mm slow dolly-in, layered warm/cool lighting, shallow depth of field, a subtle light move, and passive mesh collision bodies. The floor is a neutral stage surface; the featured set dressing is imported from the asset library.
+
+The Poly Haven assets are CC0. The live API requires a unique User-Agent and a visible **Powered by Poly Haven** credit in software using the API. Large files stay in the ignored `assets/library/polyhaven/` directory and are cached by GitHub Actions; the cache is not permanent storage. The rendered scene and provenance registry are uploaded as a 14-day workflow artifact.
+
 ## Reference analysis
 Place an authorised video file in references/videos/. The planned analyser will detect shots and analyse framing, camera motion, lighting, palette, depth of field and editing rhythm. Long videos need adaptive frame sampling and dense inspection around cuts/motion changes. The goal is to learn general cinematographic techniques, not reproduce protected sequences shot-for-shot.
 
