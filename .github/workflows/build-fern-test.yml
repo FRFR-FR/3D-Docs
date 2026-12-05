@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'engine/build_fern_test_scene.py'
+      - 'engine/benchmark_fern_test_scene.py'
       - 'engine/polyhaven_sync.py'
       - 'engine/character_sync.py'
       - '.github/workflows/build-fern-test.yml'
@@ -23,13 +24,17 @@ on:
           - 2k
         default: 2k
 
+concurrency:
+  group: fern-human-pickup-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   build-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    timeout-minutes: 180
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -56,8 +61,6 @@ jobs:
           BLENDER_BIN=".tools/blender/blender"
           EXPECTED_VERSION="5.2.5"
 
-          # Never silently downgrade: Poly Haven's bundled project files require
-          # the pinned Blender release used by this pipeline.
           if [ -x "$BLENDER_BIN" ]; then
             cached_version="$("$BLENDER_BIN" --version 2>/dev/null | head -n 1 || true)"
             if [[ "$cached_version" != *"$EXPECTED_VERSION"* ]]; then
@@ -137,8 +140,19 @@ jobs:
       - name: Assemble Blender scene
         run: .tools/blender/blender --background --python engine/build_fern_test_scene.py
 
+      - name: Benchmark representative pickup frame
+        if: ${{ github.event_name == 'push' || inputs.render }}
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          project="output/fern_character_pickup_test/fern_character_pickup_test.blend"
+          test -s "$project"
+          .tools/blender/blender --background "$project" --python engine/benchmark_fern_test_scene.py -- --frame 150 --max-seconds 180
+
       - name: Render 10-second MP4
         if: ${{ github.event_name == 'push' || inputs.render }}
+        timeout-minutes: 150
         shell: bash
         run: |
           set -euo pipefail
@@ -149,13 +163,14 @@ jobs:
           test -s "$video"
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of default=noprint_wrappers=1 "$video"
 
-      - name: Upload scene, render and asset provenance
+      - name: Upload scene, benchmark, render and asset provenance
         uses: actions/upload-artifact@v4
         with:
           name: fern-human-pickup-2k
           path: |
-            output/fern_style_test/fern_style_test.blend
-            output/fern_style_test/fern_style_test.mp4
+            output/fern_character_pickup_test/fern_character_pickup_test.blend
+            output/fern_character_pickup_test/fern_character_pickup_test.mp4
+            output/fern_character_pickup_test/benchmark/*.png
             assets/asset_registry.json
           if-no-files-found: error
           retention-days: 14
