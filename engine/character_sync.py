@@ -1,0 +1,74 @@
+"""Download the CC BY 4.0 rigged mannequin and its embedded motion clips."""
+from __future__ import annotations
+import hashlib, json
+from pathlib import Path
+import requests
+
+ROOT = Path(__file__).resolve().parents[1]
+TARGET = ROOT / "assets" / "library" / "characters" / "mannequin-man.glb"
+REGISTRY = ROOT / "assets" / "asset_registry.json"
+ASSET_ID = "fern_mannequin_man"
+SOURCE_URL = "https://models.vinish.dev/animations/mannequin-man.glb"
+PAGE_URL = "https://vinish.dev/free-3d-models/character-animations"
+CREDIT = '"Mannequin Man" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0'
+SESSION = requests.Session()
+SESSION.headers.update({"User-Agent": "FRFR-3D-Docs-AssetPipeline/1.0"})
+
+def digest(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def valid_glb(path: Path) -> bool:
+    if not path.is_file() or path.stat().st_size < 100_000:
+        return False
+    with path.open("rb") as f:
+        header = f.read(12)
+    return len(header) == 12 and header[:4] == b"glTF" and int.from_bytes(header[4:8], "little") == 2
+
+def main() -> None:
+    TARGET.parent.mkdir(parents=True, exist_ok=True)
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {"schema_version": 1, "assets": []}
+    old = next((a for a in registry.get("assets", []) if a.get("id") == ASSET_ID), None)
+    if valid_glb(TARGET) and old and digest(TARGET) == old.get("sha256"):
+        print(f"[cache] verified character: {TARGET}")
+        return
+
+    partial = TARGET.with_suffix(".glb.part")
+    try:
+        with SESSION.get(SOURCE_URL, stream=True, timeout=(30, 180)) as response:
+            response.raise_for_status()
+            with partial.open("wb") as output:
+                for chunk in response.iter_content(1024 * 1024):
+                    if chunk:
+                        output.write(chunk)
+        if not valid_glb(partial):
+            raise IOError("Downloaded character is not a valid GLB v2 file")
+        partial.replace(TARGET)
+    finally:
+        partial.unlink(missing_ok=True)
+
+    record = {
+        "id": ASSET_ID,
+        "local_path": TARGET.relative_to(ROOT).as_posix(),
+        "source_url": SOURCE_URL,
+        "source_page": PAGE_URL,
+        "creator": "vinish.dev",
+        "license": "CC BY 4.0",
+        "attribution": CREDIT,
+        "sha256": digest(TARGET),
+        "file_size_bytes": TARGET.stat().st_size,
+        "format": "glTF Binary (GLB)",
+        "description": "Faceless rigged mannequin, 65-bone Mixamo-compatible skeleton, 36 embedded animation clips including Walk, Pick Up and Idle."
+    }
+    kept = [a for a in registry.get("assets", []) if a.get("id") != ASSET_ID]
+    registry["schema_version"] = max(1, int(registry.get("schema_version", 1)))
+    registry["assets"] = kept + [record]
+    REGISTRY.write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
+    print(f"[download] {TARGET} ({TARGET.stat().st_size:,} bytes)")
+    print(f"[license] {CREDIT}")
+
+if __name__ == "__main__":
+    main()
