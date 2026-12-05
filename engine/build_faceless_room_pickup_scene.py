@@ -143,10 +143,13 @@ def set_group_top_to(objects: list, target_center_xy: tuple[float, float], targe
     group_transform(objects, Matrix.Translation(Vector((0.0, 0.0, target_top_z - high2.z))))
 
 def make_group_anchor(objects: list, name: str) -> bpy.types.Object:
+    _low, _high, center, _dims = bounds(objects)
     anchor = bpy.data.objects.new(name, None)
     bpy.context.scene.collection.objects.link(anchor)
     anchor.empty_display_type = "PLAIN_AXES"
     anchor.empty_display_size = 0.12
+    anchor.location = center
+    bpy.context.view_layer.update()
     for obj in objects:
         world = obj.matrix_world.copy()
         obj.parent = anchor
@@ -490,8 +493,7 @@ def main() -> None:
     )
     group_transform(prop_objects, prop_transform)
     placed_prop_low, placed_prop_high, _prop_c, placed_prop_dims = bounds(prop_meshes)
-    group_transform(prop_objects, Matrix.Translation(Vector((0.0, 0.0, target_desk_top - placed_prop_low.z)))
-                    @ Matrix.Translation(Vector((0.0, 0.0, floor_z + 0.0 - placed_prop_low.z)) if False else Vector((0.0, 0.0, 0.0))))
+    group_transform(prop_objects, Matrix.Translation(Vector((0.0, 0.0, target_desk_top - placed_prop_low.z))))
     # Explicit center placement avoids a drifting prop origin if the source model origin is not central.
     _plow, _phigh, _pc, _pd = bounds(prop_meshes)
     prop_low2, prop_high2, prop_center2, _prop_dims2 = bounds(prop_meshes)
