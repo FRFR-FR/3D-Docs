@@ -1,0 +1,51 @@
+name: Setup Blender Environment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Restore Blender and pip cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tools/blender
+            ~/.cache/pip
+          key: blender-5.2.5-linux-x64-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            blender-5.2.5-linux-x64-${{ runner.os }}-
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xz-utils libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+
+      - name: Install Blender 5.2.5 LTS if not cached
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .tools
+          if [ ! -x .tools/blender/blender ]; then
+            curl -fL --retry 3 https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz -o /tmp/blender.tar.xz
+            mkdir -p /tmp/blender-unpack
+            tar -xJf /tmp/blender.tar.xz -C /tmp/blender-unpack
+            extracted="$(find /tmp/blender-unpack -maxdepth 1 -type d -name 'blender-*' | head -n 1)"
+            test -n "$extracted"
+            mv "$extracted" .tools/blender
+          fi
+          .tools/blender/blender --version
+
+      - name: Install host Python packages
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+
+      - name: Verify Blender Python
+        run: .tools/blender/blender --background --python-expr "import bpy; print('Blender Python:', bpy.app.version_string)"
