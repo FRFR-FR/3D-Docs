@@ -1,0 +1,10 @@
+{
+  "episode_id": "example",
+  "title": "Replace with documentary title",
+  "fps": 24,
+  "resolution": [1280, 720],
+  "frame_start": 1,
+  "frame_end": 240,
+  "output": "output/example",
+  "assets": []
+}
