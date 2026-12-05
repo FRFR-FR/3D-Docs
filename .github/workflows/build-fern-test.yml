@@ -1,0 +1,83 @@
+name: Build 10s Documentary Asset Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      render:
+        description: Render the 10-second MP4 after building the scene
+        required: true
+        type: boolean
+        default: true
+      resolution:
+        description: Poly Haven model and HDRI texture resolution
+        required: true
+        type: choice
+        options:
+          - 2k
+          - 4k
+        default: 4k
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Restore Blender and asset cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tools/blender
+            ~/.cache/pip
+            assets/library/polyhaven
+          key: fern-test-\${{ runner.os }}-\${{ inputs.resolution }}-\${{ hashFiles('engine/polyhaven_sync.py', 'requirements.txt') }}
+          restore-keys: |
+            fern-test-\${{ runner.os }}-\${{ inputs.resolution }}-
+
+      - name: Install Blender and FFmpeg
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xz-utils libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+          mkdir -p .tools/blender
+          if [ ! -x .tools/blender/blender ]; then
+            curl -fL --retry 3 https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz -o /tmp/blender.tar.xz
+            mkdir -p /tmp/blender-unpack
+            tar -xJf /tmp/blender.tar.xz -C /tmp/blender-unpack
+            blender_bin="$(find /tmp/blender-unpack -type f -name blender -perm /111 -print -quit)"
+            test -n "$blender_bin"
+            cp -a "$(dirname "$blender_bin")/." .tools/blender/
+          fi
+          .tools/blender/blender --version
+
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+
+      - name: Download licensed Poly Haven assets
+        env:
+          POLYHAVEN_RESOLUTION: \${{ inputs.resolution }}
+        run: python engine/polyhaven_sync.py
+
+      - name: Assemble Blender scene
+        run: .tools/blender/blender --background --python engine/build_fern_test_scene.py
+
+      - name: Render 10-second MP4
+        if: \${{ inputs.render }}
+        run: .tools/blender/blender --background output/fern_style_test/fern_style_test.blend -a
+
+      - name: Upload scene, render and asset provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: fern-documentary-test-\${{ inputs.resolution }}
+          path: |
+            output/fern_style_test/fern_style_test.blend
+            output/fern_style_test/fern_style_test.mp4
+            assets/asset_registry.json
+          if-no-files-found: error
+          retention-days: 14
