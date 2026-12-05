@@ -1,6 +1,6 @@
 """Assemble an original 10-second cinematic documentary establishing shot."""
 from __future__ import annotations
-import json, os, sys
+import hashlib, json, os, sys
 from pathlib import Path
 import bpy
 from mathutils import Vector
@@ -24,6 +24,12 @@ def verify_asset(record):
     path = (ROOT / record["local_path"]).resolve()
     if not path.is_file():
         raise FileNotFoundError(path)
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest().lower() != record["sha256"].lower():
+        raise ValueError(f"SHA-256 mismatch for {record['id']}")
     return path
 
 def clear_scene():
@@ -38,12 +44,12 @@ def import_asset(record, collection):
     if not objects:
         raise RuntimeError(f"No objects found in {path.name}")
     for obj in objects:
-        if obj.name not in collection.objects:
+        if obj.name not in collection.objects.keys():
             collection.objects.link(obj)
     return objects
 
 def bounds(objects):
-    points = [obj.matrix_world @ Vector(corner) for obj in objects for corner in obj.bound_box]
+    points = [obj.matrix_world @ Vector(corner) for obj in objects if obj.type == "MESH" for corner in obj.bound_box]
     if not points:
         raise RuntimeError("Imported geometry has no measurable bounds")
     low = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
@@ -185,8 +191,17 @@ def build():
     add_camera()
 
     key.data.keyframe_insert(data_path="energy", frame=1)
+    key.keyframe_insert(data_path="location", frame=1)
     key.data.energy = 920
+    key.location = (2.0, -2.8, 4.5)
     key.data.keyframe_insert(data_path="energy", frame=END)
+    key.keyframe_insert(data_path="location", frame=END)
+    if key.animation_data and key.animation_data.action:
+        for curve in key.animation_data.action.fcurves:
+            for point in curve.keyframe_points:
+                point.interpolation = "BEZIER"
+                point.handle_left_type = "AUTO_CLAMPED"
+                point.handle_right_type = "AUTO_CLAMPED"
 
     OUT.mkdir(parents=True, exist_ok=True)
     scene.frame_set(1)
