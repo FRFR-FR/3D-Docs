@@ -10,7 +10,7 @@ LIB = ROOT / "assets" / "library" / "polyhaven"
 REGISTRY = ROOT / "assets" / "asset_registry.json"
 API = "https://api.polyhaven.com"
 USER_AGENT = "FRFR-3D-Docs-AssetPipeline/1.0"
-RESOLUTION = os.getenv("POLYHAVEN_RESOLUTION", "4k")
+RESOLUTION = (os.getenv("POLYHAVEN_RESOLUTION") or "4k").strip().lower()
 MODEL_IDS = ("metal_office_desk", "ArmChair_01", "hanging_industrial_lamp")
 HDRI_ID = "abandoned_factory_canteen_01"
 SESSION = requests.Session()
@@ -62,17 +62,28 @@ def download(info: dict[str, Any], target: Path) -> None:
                 raise
             time.sleep(attempt * 2)
 
-def select_resolution(variants: dict, requested: str) -> str:
-    keys = [key for key, value in variants.items() if isinstance(value, dict)]
-    if requested in keys:
-        return requested
-    lower = sorted((key for key in keys if key.endswith("k") and key[:-1].isdigit()
-                    and int(key[:-1]) <= int(requested[:-1])), key=lambda key: int(key[:-1]))
-    if lower:
-        return lower[-1]
-    if not keys:
-        raise RuntimeError("No downloadable resolution")
-    return keys[-1]
+def select_resolution(variants: dict, requested: str | None) -> str:
+    # GitHub push events have no workflow_dispatch inputs; always fall back safely.
+    requested = (requested or "4k").strip().lower()
+    if not requested.endswith("k") or not requested[:-1].isdigit():
+        print(f"[warning] Invalid Poly Haven resolution {requested!r}; using 4k.")
+        requested = "4k"
+    available = []
+    for key, value in variants.items():
+        if isinstance(value, dict) and key.endswith("k") and key[:-1].isdigit():
+            available.append((int(key[:-1]), key))
+    if not available:
+        raise RuntimeError("No numeric downloadable resolution variants found")
+    available.sort()
+    requested_size = int(requested[:-1])
+    eligible = [key for size, key in available if size <= requested_size]
+    if eligible:
+        selected = eligible[-1]
+    else:
+        selected = available[0][1]
+    if selected != requested:
+        print(f"[resolution] Requested {requested}; using available {selected}.")
+    return selected
 
 def model_record(asset_id: str, metadata: dict) -> dict:
     files = get_json(f"{API}/files/{asset_id}")
