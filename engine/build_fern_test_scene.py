@@ -264,7 +264,6 @@ def animate_person(root, armature, pickup_prop, scene):
     root.keyframe_insert(data_path="location", frame=1)
     root.location = destination
     root.keyframe_insert(data_path="location", frame=walk_end)
-    # The imported GLB faces local -Y after the glTF-to-Blender axis conversion.
     root.rotation_euler.z = math.atan2(direction.x, -direction.y)
     root.keyframe_insert(data_path="rotation_euler", frame=1)
     root.keyframe_insert(data_path="rotation_euler", frame=walk_end)
@@ -304,9 +303,10 @@ def build():
     clear_scene()
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 32
+    scene.cycles.samples = 24
     scene.cycles.use_denoising = True
     scene.cycles.preview_samples = 16
+    scene.render.use_persistent_data = True
     scene.render.resolution_x, scene.render.resolution_y = 1280, 720
     scene.render.resolution_percentage = 100
     scene.render.fps = FPS
