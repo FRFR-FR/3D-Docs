@@ -1,6 +1,11 @@
 name: Build 10s Documentary Asset Test
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'engine/build_fern_test_scene.py'
+      - '.github/workflows/build-fern-test.yml'
   workflow_dispatch:
     inputs:
       render:
