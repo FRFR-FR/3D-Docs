@@ -1,0 +1,24 @@
+{
+  "episode_id": "fern_style_test",
+  "title": "Cinematic Documentary Set Test",
+  "duration_seconds": 10,
+  "resolution": [1280, 720],
+  "fps": 24,
+  "frame_start": 1,
+  "frame_end": 240,
+  "assets": [
+    "metal_office_desk",
+    "ArmChair_01",
+    "hanging_industrial_lamp",
+    "abandoned_factory_canteen_01"
+  ],
+  "visual_direction": {
+    "approach": "Original cinematic 3D documentary language using broad modern documentary-animation conventions, not a shot-for-shot imitation.",
+    "composition": "Industrial office vignette with deliberate foreground, midground and background separation.",
+    "lighting": "Warm motivated key, cool fill, hard rim and subdued HDRI ambience.",
+    "camera": "40mm lens, slow 10-second dolly-in, restrained perspective change and shallow depth of field.",
+    "motion": "Purposeful camera movement and a subtle motivated light shift; furniture remains grounded.",
+    "physics": "Passive mesh colliders on imported props and the stage floor."
+  },
+  "output": "output/fern_style_test"
+}
