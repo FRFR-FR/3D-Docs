@@ -202,6 +202,9 @@ def build():
 
     OUT.mkdir(parents=True, exist_ok=True)
     scene.frame_set(1)
+    # Blender 5.x gates valid file formats behind the selected media type.
+    # Set VIDEO before choosing FFMPEG, or the enum is filtered to still images.
+    scene.render.image_settings.media_type = "VIDEO"
     scene.render.image_settings.file_format = "FFMPEG"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.ffmpeg.format = "MPEG4"
