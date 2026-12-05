@@ -1,0 +1,150 @@
+"""Download a curated CC0 Poly Haven pack into the ignored local asset library."""
+from __future__ import annotations
+import hashlib, json, os, time
+from pathlib import Path
+from typing import Any
+import requests
+
+ROOT = Path(__file__).resolve().parents[1]
+LIB = ROOT / "assets" / "library" / "polyhaven"
+REGISTRY = ROOT / "assets" / "asset_registry.json"
+API = "https://api.polyhaven.com"
+USER_AGENT = "FRFR-3D-Docs-AssetPipeline/1.0"
+RESOLUTION = os.getenv("POLYHAVEN_RESOLUTION", "4k")
+MODEL_IDS = ("metal_office_desk", "ArmChair_01", "hanging_industrial_lamp")
+HDRI_ID = "abandoned_factory_canteen_01"
+SESSION = requests.Session()
+SESSION.headers.update({"User-Agent": USER_AGENT})
+
+def get_json(url: str) -> dict[str, Any]:
+    response = SESSION.get(url, timeout=(20, 90))
+    response.raise_for_status()
+    data = response.json()
+    if not isinstance(data, dict):
+        raise TypeError(f"Expected JSON object from {url}")
+    return data
+
+def hash_file(path: Path, algorithm: str = "sha256") -> str:
+    digest = hashlib.new(algorithm)
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def download(info: dict[str, Any], target: Path) -> None:
+    url = info.get("url")
+    if not url or not url.startswith("https://"):
+        raise ValueError("Refusing invalid asset URL")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    expected = info.get("md5")
+    if target.is_file() and target.stat().st_size and (not expected or hash_file(target, "md5") == expected):
+        print(f"[cache] {target}")
+        return
+    partial = target.with_suffix(target.suffix + ".part")
+    for attempt in range(1, 4):
+        try:
+            with SESSION.get(url, stream=True, timeout=(30, 180)) as response:
+                response.raise_for_status()
+                with partial.open("wb") as output:
+                    for chunk in response.iter_content(1024 * 1024):
+                        if chunk:
+                            output.write(chunk)
+            if partial.stat().st_size == 0:
+                raise IOError("Empty download")
+            if expected and hash_file(partial, "md5") != expected:
+                raise IOError(f"MD5 mismatch: {target.name}")
+            partial.replace(target)
+            print(f"[download] {target} ({target.stat().st_size:,} bytes)")
+            return
+        except Exception:
+            partial.unlink(missing_ok=True)
+            if attempt == 3:
+                raise
+            time.sleep(attempt * 2)
+
+def select_resolution(variants: dict, requested: str) -> str:
+    keys = [key for key, value in variants.items() if isinstance(value, dict)]
+    if requested in keys:
+        return requested
+    lower = sorted((key for key in keys if key.endswith("k") and key[:-1].isdigit()
+                    and int(key[:-1]) <= int(requested[:-1])), key=lambda key: int(key[:-1]))
+    if lower:
+        return lower[-1]
+    if not keys:
+        raise RuntimeError("No downloadable resolution")
+    return keys[-1]
+
+def model_record(asset_id: str, metadata: dict) -> dict:
+    files = get_json(f"{API}/files/{asset_id}")
+    variants = files.get("blend", {})
+    resolution = select_resolution(variants, RESOLUTION)
+    blend_info = variants[resolution].get("blend")
+    if not blend_info:
+        raise RuntimeError(f"{asset_id}: no .blend file at {resolution}")
+    folder = LIB / asset_id
+    blend_path = folder / f"{asset_id}.blend"
+    download(blend_info, blend_path)
+    for relative, dependency in (blend_info.get("include") or {}).items():
+        relative_path = Path(relative)
+        if relative_path.is_absolute() or ".." in relative_path.parts:
+            raise ValueError(f"Unsafe dependency path: {relative}")
+        download(dependency, folder / relative_path)
+    authors = metadata.get("authors") or {}
+    creator = ", ".join(authors.keys()) if authors else "Poly Haven contributor"
+    return {
+        "id": asset_id,
+        "local_path": blend_path.relative_to(ROOT).as_posix(),
+        "source_url": f"https://polyhaven.com/a/{asset_id}",
+        "creator": creator,
+        "license": "CC0 1.0",
+        "attribution": f"{creator} / Poly Haven (CC0 1.0)",
+        "sha256": hash_file(blend_path),
+        "resolution": resolution,
+        "file_size_bytes": blend_path.stat().st_size,
+        "polyhaven_metadata": {
+            "name": metadata.get("name", asset_id),
+            "description": metadata.get("description", ""),
+            "polycount": metadata.get("polycount"),
+            "max_resolution": metadata.get("max_resolution")
+        }
+    }
+
+def hdri_record() -> dict:
+    files = get_json(f"{API}/files/{HDRI_ID}")
+    variants = files.get("hdri", {})
+    resolution = select_resolution(variants, RESOLUTION)
+    info = variants[resolution].get("hdr")
+    if not info:
+        raise RuntimeError(f"{HDRI_ID}: HDR unavailable at {resolution}")
+    target = LIB / HDRI_ID / f"{HDRI_ID}_{resolution}.hdr"
+    download(info, target)
+    return {
+        "id": HDRI_ID, "local_path": target.relative_to(ROOT).as_posix(),
+        "source_url": f"https://polyhaven.com/a/{HDRI_ID}",
+        "creator": "Poly Haven contributor", "license": "CC0 1.0",
+        "attribution": "Poly Haven (CC0 1.0)", "sha256": hash_file(target),
+        "resolution": resolution, "file_size_bytes": target.stat().st_size, "type": "hdri"
+    }
+
+def main() -> None:
+    LIB.mkdir(parents=True, exist_ok=True)
+    models = get_json(f"{API}/assets?t=models")
+    hdris = get_json(f"{API}/assets?t=hdris")
+    missing = [asset_id for asset_id in MODEL_IDS if asset_id not in models]
+    if missing:
+        raise RuntimeError(f"Poly Haven model IDs not found: {missing}")
+    if HDRI_ID not in hdris:
+        raise RuntimeError(f"Poly Haven HDRI not found: {HDRI_ID}")
+    records = [model_record(asset_id, models[asset_id]) for asset_id in MODEL_IDS]
+    records.append(hdri_record())
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {"schema_version": 1, "assets": []}
+    replaced = set(MODEL_IDS + (HDRI_ID,))
+    retained = [entry for entry in registry.get("assets", []) if entry.get("id") not in replaced]
+    registry["schema_version"] = max(1, int(registry.get("schema_version", 1)))
+    registry["assets"] = retained + records
+    registry["powered_by"] = "Poly Haven"
+    REGISTRY.write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
+    print(f"Imported asset files: {len(MODEL_IDS)} models + 1 HDRI. Powered by Poly Haven.")
+
+if __name__ == "__main__":
+    main()
