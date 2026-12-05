@@ -40,9 +40,9 @@ jobs:
             .tools/blender
             ~/.cache/pip
             assets/library/polyhaven
-          key: fern-test-${{ runner.os }}-${{ inputs.resolution }}-${{ hashFiles('engine/polyhaven_sync.py', 'requirements.txt') }}
+          key: blender-5.2.5-linux-x64-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
           restore-keys: |
-            fern-test-${{ runner.os }}-${{ inputs.resolution }}-
+            blender-5.2.5-linux-x64-${{ runner.os }}-
 
       - name: Install Blender and FFmpeg
         shell: bash
