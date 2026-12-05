@@ -1,0 +1,75 @@
+name: Download reference video
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "Creator-authorised direct MP4 download URL"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  download-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install browser
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Download MP4 in Chromium
+        env:
+          VIDEO_URL: ${{ inputs.video_url }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from playwright.sync_api import sync_playwright
+
+          url = os.environ["VIDEO_URL"].strip()
+          parsed = urlparse(url)
+          host = (parsed.hostname or "").lower()
+          if parsed.scheme != "https" or not (host == "sf-converter.com" or host.endswith(".sf-converter.com")):
+              raise SystemExit("Refusing URL: only HTTPS sf-converter.com download hosts are allowed.")
+
+          out = Path("reference-video.mp4")
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              context = browser.new_context(accept_downloads=True)
+              page = context.new_page()
+              try:
+                  with page.expect_download(timeout=180000) as pending:
+                      page.goto(url, wait_until="domcontentloaded", timeout=180000)
+                  download = pending.value
+                  print("Browser received:", download.suggested_filename)
+                  download.save_as(str(out))
+              finally:
+                  browser.close()
+
+          if not out.exists() or out.stat().st_size < 1_000_000:
+              raise SystemExit("Download missing or unexpectedly small; no artifact will be published.")
+          with out.open("rb") as f:
+              signature = f.read(16)
+          if not (signature[4:8] == b"ftyp" or signature.startswith(b"\x00\x00\x00")):
+              raise SystemExit(f"Downloaded file does not look like an MP4. Header: {signature!r}")
+          print(f"Saved {out} ({out.stat().st_size:,} bytes)")
+          PY
+
+      - name: Upload downloaded reference as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: reference-video-mp4
+          path: reference-video.mp4
+          if-no-files-found: error
+          retention-days: 7
