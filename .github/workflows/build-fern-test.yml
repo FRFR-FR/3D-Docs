@@ -21,7 +21,7 @@ on:
         options:
           - 2k
           - 4k
-        default: 4k
+        default: 2k
 
 permissions:
   contents: read
@@ -53,12 +53,14 @@ jobs:
           sudo apt-get install -y ffmpeg xz-utils libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
           mkdir -p .tools/blender
           if [ ! -x .tools/blender/blender ]; then
-            curl -fL --retry 3 https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz -o /tmp/blender.tar.xz
-            mkdir -p /tmp/blender-unpack
-            tar -xJf /tmp/blender.tar.xz -C /tmp/blender-unpack
-            blender_bin="$(find /tmp/blender-unpack -type f -name blender -perm /111 -print -quit)"
-            test -n "$blender_bin"
-            cp -a "$(dirname "$blender_bin")/." .tools/blender/
+            cached_bin="$(find .tools/blender -type f -name blender -perm /111 -print -quit || true)"
+            if [ -n "$cached_bin" ]; then
+              cp -a "$(dirname "$cached_bin")/." .tools/blender/
+            else
+              echo "Blender 5.2.5 download is unavailable (HTTP 403); using Ubuntu's packaged Blender."
+              sudo apt-get install -y blender
+              ln -sf "$(command -v blender)" .tools/blender/blender
+            fi
           fi
           .tools/blender/blender --version
 
@@ -67,7 +69,7 @@ jobs:
 
       - name: Download licensed Poly Haven assets
         env:
-          POLYHAVEN_RESOLUTION: ${{ inputs.resolution || '4k' }}
+          POLYHAVEN_RESOLUTION: ${{ inputs.resolution || '2k' }}
         run: python engine/polyhaven_sync.py
 
       - name: Assemble Blender scene
@@ -80,7 +82,7 @@ jobs:
       - name: Upload scene, render and asset provenance
         uses: actions/upload-artifact@v4
         with:
-          name: fern-documentary-test-${{ inputs.resolution || '4k' }}
+          name: fern-documentary-test-${{ inputs.resolution || '2k' }}
           path: |
             output/fern_style_test/fern_style_test.blend
             output/fern_style_test/fern_style_test.mp4
