@@ -11,7 +11,7 @@ REGISTRY = ROOT / "assets" / "asset_registry.json"
 API = "https://api.polyhaven.com"
 USER_AGENT = "FRFR-3D-Docs-AssetPipeline/1.0"
 RESOLUTION = (os.getenv("POLYHAVEN_RESOLUTION") or "2k").strip().lower()
-MODEL_IDS = ("metal_office_desk", "ArmChair_01", "hanging_industrial_lamp")
+MODEL_IDS = ("metal_office_desk", "ArmChair_01", "hanging_industrial_lamp", "wooden_crate_01")
 HDRI_ID = "abandoned_factory_canteen_01"
 SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": USER_AGENT})
@@ -32,18 +32,13 @@ def hash_file(path: Path, algorithm: str = "sha256") -> str:
     return digest.hexdigest()
 
 def validate_download(path: Path) -> None:
-    """Reject an API response that is not a real Blender project file."""
     if path.suffix.lower() != ".blend":
         return
     with path.open("rb") as stream:
         header = stream.read(12)
     if len(header) < 12 or header[:7] != b"BLENDER":
-        raise IOError(
-            f"Poly Haven returned an invalid .blend payload for {path.name}; "
-            f"expected BLENDER file signature, received {header[:12]!r}"
-        )
-    version = header[9:12].decode("ascii", errors="replace")
-    print(f"[validate] {path.name}: Blender file signature OK (format {version})")
+        raise IOError(f"Invalid Blender project file: {path.name}; header={header[:12]!r}")
+    print(f"[validate] {path.name}: Blender file signature OK")
 
 def download(info: dict[str, Any], target: Path) -> None:
     url = info.get("url")
@@ -79,10 +74,9 @@ def download(info: dict[str, Any], target: Path) -> None:
             time.sleep(attempt * 2)
 
 def select_resolution(variants: dict, requested: str | None) -> str:
-    # GitHub push events have no workflow_dispatch inputs; always fall back safely.
     requested = (requested or "2k").strip().lower()
     if not requested.endswith("k") or not requested[:-1].isdigit():
-        print(f"[warning] Invalid Poly Haven resolution {requested!r}; using 2k.")
+        print(f"[warning] Invalid resolution {requested!r}; using 2k.")
         requested = "2k"
     available = []
     for key, value in variants.items():
@@ -93,10 +87,7 @@ def select_resolution(variants: dict, requested: str | None) -> str:
     available.sort()
     requested_size = int(requested[:-1])
     eligible = [key for size, key in available if size <= requested_size]
-    if eligible:
-        selected = eligible[-1]
-    else:
-        selected = available[0][1]
+    selected = eligible[-1] if eligible else available[0][1]
     if selected != requested:
         print(f"[resolution] Requested {requested}; using available {selected}.")
     return selected
@@ -119,14 +110,10 @@ def model_record(asset_id: str, metadata: dict) -> dict:
     authors = metadata.get("authors") or {}
     creator = ", ".join(authors.keys()) if authors else "Poly Haven contributor"
     return {
-        "id": asset_id,
-        "local_path": blend_path.relative_to(ROOT).as_posix(),
-        "source_url": f"https://polyhaven.com/a/{asset_id}",
-        "creator": creator,
-        "license": "CC0 1.0",
-        "attribution": f"{creator} / Poly Haven (CC0 1.0)",
-        "sha256": hash_file(blend_path),
-        "resolution": resolution,
+        "id": asset_id, "local_path": blend_path.relative_to(ROOT).as_posix(),
+        "source_url": f"https://polyhaven.com/a/{asset_id}", "creator": creator,
+        "license": "CC0 1.0", "attribution": f"{creator} / Poly Haven (CC0 1.0)",
+        "sha256": hash_file(blend_path), "resolution": resolution,
         "file_size_bytes": blend_path.stat().st_size,
         "polyhaven_metadata": {
             "name": metadata.get("name", asset_id),
@@ -161,7 +148,7 @@ def main() -> None:
     if missing:
         raise RuntimeError(f"Poly Haven model IDs not found: {missing}")
     if HDRI_ID not in hdris:
-        raise RuntimeError(f"Poly Haven HDRI not found: {HDRI_ID}")
+        raise RuntimeError(f"{HDRI_ID} HDRI not found")
     records = [model_record(asset_id, models[asset_id]) for asset_id in MODEL_IDS]
     records.append(hdri_record())
     registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {"schema_version": 1, "assets": []}
