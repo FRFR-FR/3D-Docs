@@ -51,3 +51,11 @@ Place an authorised video file in references/videos/. The planned analyser will 
 
 ## Current status
 This is an initial scaffold. The Actions workflow must be run before Blender is available on its runner; no render has been started.
+
+## 10-second human-motion test
+
+Run **Build 10s Documentary Human Pickup Test** from the Actions tab. It reuses the existing 2K Poly Haven office/factory set, imports one licensed faceless mannequin and a small CC0 wooden crate, and renders a 10-second 1280×720 MP4 at 24 fps.
+
+The original room assets remain in the scene: metal office desk, upholstered armchair, hanging industrial lamp and abandoned-factory canteen HDRI. The imported mannequin uses its embedded Walk, Pick Up and Idle clips; a hand attachment constraint makes the imported crate follow the right hand as it is lifted. Camera and lighting stay in the same cinematic setup, with framing adjusted slightly for the full character action.
+
+The mannequin is a third-party licensed asset, not Fern's proprietary model. It is a smooth faceless 65-bone character by vinish.dev with 36 embedded animation clips. Required credit: "Mannequin Man" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. The wooden crate and original room assets are CC0 from Poly Haven. Asset source, licence and SHA-256 records are preserved in the workflow artifact.
