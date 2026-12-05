@@ -1,0 +1,11 @@
+assets/library/
+references/videos/
+references/frames/
+output/
+cache/
+.tools/
+__pycache__/
+*.py[cod]
+*.blend1
+*.tmp
+.DS_Store
