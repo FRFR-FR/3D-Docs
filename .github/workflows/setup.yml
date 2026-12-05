@@ -24,10 +24,10 @@ jobs:
           restore-keys: |
             blender-5.2.5-linux-x64-${{ runner.os }}-
 
-      - name: Install system libraries
+      - name: Install system libraries and FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y xz-utils libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+          sudo apt-get install -y ffmpeg xz-utils libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
 
       - name: Install Blender 5.2.5 LTS if not cached
         shell: bash
@@ -47,5 +47,7 @@ jobs:
       - name: Install host Python packages
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
-      - name: Verify Blender Python
-        run: .tools/blender/blender --background --python-expr "import bpy; print('Blender Python:', bpy.app.version_string)"
+      - name: Verify Blender Python and FFmpeg
+        run: |
+          .tools/blender/blender --background --python-expr "import bpy; print('Blender Python:', bpy.app.version_string)"
+          ffmpeg -version | head -n 1
