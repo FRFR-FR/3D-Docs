@@ -68,6 +68,7 @@ def stage_asset(objects, target_width, location):
         matrix.translation.z += -low.z * factor
         matrix.translation += offset
         obj.matrix_world = matrix
+        obj.scale = obj.scale * factor
 
 def add_passive_collision(obj, friction=0.75):
     if obj.type != "MESH":
