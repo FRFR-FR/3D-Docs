@@ -1,4 +1,4 @@
-name: Build 10s Documentary Asset Test
+name: Build 10s Documentary Human Pickup Test
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
     paths:
       - 'engine/build_fern_test_scene.py'
       - 'engine/polyhaven_sync.py'
+      - 'engine/character_sync.py'
       - '.github/workflows/build-fern-test.yml'
   workflow_dispatch:
     inputs:
@@ -15,12 +16,11 @@ on:
         type: boolean
         default: true
       resolution:
-        description: Poly Haven model and HDRI texture resolution
+        description: Poly Haven model and HDRI texture resolution (HD 2K)
         required: true
         type: choice
         options:
           - 2k
-          - 4k
         default: 2k
 
 permissions:
@@ -41,9 +41,10 @@ jobs:
             .tools/blender
             ~/.cache/pip
             assets/library/polyhaven
-          key: blender-5.2.5-linux-x64-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+            assets/library/characters
+          key: blender-5.2.5-human-pickup-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
           restore-keys: |
-            blender-5.2.5-linux-x64-${{ runner.os }}-
+            blender-5.2.5-human-pickup-${{ runner.os }}-
 
       - name: Install Blender 5.2.5 and FFmpeg
         shell: bash
@@ -130,6 +131,9 @@ jobs:
           POLYHAVEN_RESOLUTION: ${{ inputs.resolution || '2k' }}
         run: python engine/polyhaven_sync.py
 
+      - name: Download licensed rigged mannequin and motion clips
+        run: python engine/character_sync.py
+
       - name: Assemble Blender scene
         run: .tools/blender/blender --background --python engine/build_fern_test_scene.py
 
@@ -138,8 +142,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          project="output/fern_style_test/fern_style_test.blend"
-          video="output/fern_style_test/fern_style_test.mp4"
+          project="output/fern_character_pickup_test/fern_character_pickup_test.blend"
+          video="output/fern_character_pickup_test/fern_character_pickup_test.mp4"
           test -s "$project"
           .tools/blender/blender --background "$project" -a
           test -s "$video"
@@ -148,7 +152,7 @@ jobs:
       - name: Upload scene, render and asset provenance
         uses: actions/upload-artifact@v4
         with:
-          name: fern-documentary-test-${{ inputs.resolution || '2k' }}
+          name: fern-human-pickup-2k
           path: |
             output/fern_style_test/fern_style_test.blend
             output/fern_style_test/fern_style_test.mp4
