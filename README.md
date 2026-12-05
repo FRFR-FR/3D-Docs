@@ -1,0 +1,45 @@
+# 3D Docs — Reusable Documentary Engine
+
+Python + Blender scaffold for cinematic, asset-first 3D documentaries.
+
+## Non-negotiable pipeline rules
+- No procedural subject/object creation. Python may import assets and configure scene settings, cameras, lights, materials, animation and rendering, but must not generate meshes or primitives as subjects.
+- Reuse before download. Track assets in assets/asset_registry.json and verify SHA-256 when supplied.
+- Record source URL, creator, license and attribution. Prefer CC0/public-domain assets; “free download” does not automatically mean unrestricted use.
+- Keep large models/textures outside Git. Use persistent storage or a self-hosted runner for the long-term library.
+- Analyse only reference videos you own, have permission to use, or can access through an authorised download route. This project will not bypass platform download restrictions.
+
+## Blender version
+Pinned to Blender 5.2.5 LTS. Blender lists the 5.2 LTS line as supported through July 2028: https://www.blender.org/download/lts/
+
+## Setup
+1. Open the repository Actions tab.
+2. Run “Setup Blender Environment”.
+3. The workflow downloads Blender if it is not in the Actions cache, installs host-side Python dependencies, and reports the version.
+4. The next workflow run can restore the cached installation.
+
+GitHub-hosted runners are fresh virtual machines. A cache can avoid downloading Blender again, but does not create a permanent machine installation. A self-hosted runner with a persistent disk is required for a truly persistent software install and multi-GB asset library. This setup workflow does not install software on your Android phone.
+
+## Layout
+- engine/: Blender import and scene scripts
+- assets/asset_registry.json: asset metadata
+- assets/library/: persistent local asset files (ignored by Git)
+- config/: reusable render defaults
+- episodes/: per-video configuration
+- references/videos/: authorised reference files (ignored by Git)
+- .github/workflows/: setup automation
+
+## Register assets
+Add an entry to assets/asset_registry.json with id, local_path, source_url, creator, license, attribution and sha256. Put the downloaded asset at the specified local path. Supported imports: BLEND, GLB, GLTF, FBX and OBJ. The importer refuses missing files or incomplete license metadata.
+
+## Build an episode
+Copy episodes/example/episode.json, change the values, and list registered asset IDs. Run:
+blender -b --python engine/render_scene.py -- episodes/example/episode.json
+
+The starter script imports registered assets and saves a .blend project. It does not create substitute objects or automatically download assets. Render templates, lighting rigs and camera presets will be expanded after the reference-analysis stage.
+
+## Reference analysis
+Place an authorised video file in references/videos/. The planned analyser will detect shots and analyse framing, camera motion, lighting, palette, depth of field and editing rhythm. Long videos need adaptive frame sampling and dense inspection around cuts/motion changes. The goal is to learn general cinematographic techniques, not reproduce protected sequences shot-for-shot.
+
+## Current status
+This is an initial scaffold. The Actions workflow must be run before Blender is available on its runner; no render has been started.
