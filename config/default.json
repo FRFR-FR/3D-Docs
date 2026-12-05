@@ -1,0 +1,18 @@
+{
+  "blender_version": "5.2.5",
+  "render": {
+    "resolution_x": 1280,
+    "resolution_y": 720,
+    "resolution_percentage": 100,
+    "fps": 24,
+    "engine": "CYCLES",
+    "samples": 64,
+    "color_management": "AgX"
+  },
+  "asset_policy": {
+    "procedural_subject_creation": false,
+    "require_license_metadata": true,
+    "verify_sha256": true,
+    "reuse_existing_assets": true
+  }
+}
