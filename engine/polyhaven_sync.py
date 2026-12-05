@@ -10,7 +10,7 @@ LIB = ROOT / "assets" / "library" / "polyhaven"
 REGISTRY = ROOT / "assets" / "asset_registry.json"
 API = "https://api.polyhaven.com"
 USER_AGENT = "FRFR-3D-Docs-AssetPipeline/1.0"
-RESOLUTION = (os.getenv("POLYHAVEN_RESOLUTION") or "4k").strip().lower()
+RESOLUTION = (os.getenv("POLYHAVEN_RESOLUTION") or "2k").strip().lower()
 MODEL_IDS = ("metal_office_desk", "ArmChair_01", "hanging_industrial_lamp")
 HDRI_ID = "abandoned_factory_canteen_01"
 SESSION = requests.Session()
@@ -64,10 +64,10 @@ def download(info: dict[str, Any], target: Path) -> None:
 
 def select_resolution(variants: dict, requested: str | None) -> str:
     # GitHub push events have no workflow_dispatch inputs; always fall back safely.
-    requested = (requested or "4k").strip().lower()
+    requested = (requested or "2k").strip().lower()
     if not requested.endswith("k") or not requested[:-1].isdigit():
-        print(f"[warning] Invalid Poly Haven resolution {requested!r}; using 4k.")
-        requested = "4k"
+        print(f"[warning] Invalid Poly Haven resolution {requested!r}; using 2k.")
+        requested = "2k"
     available = []
     for key, value in variants.items():
         if isinstance(value, dict) and key.endswith("k") and key[:-1].isdigit():
