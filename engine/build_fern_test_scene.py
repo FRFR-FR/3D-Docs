@@ -127,11 +127,8 @@ def add_camera():
         camera.keyframe_insert(data_path="location", frame=frame)
         camera.keyframe_insert(data_path="rotation_euler", frame=frame)
     camera.data.dof.focus_distance = 7.0
-    for curve in camera.animation_data.action.fcurves:
-        for key in curve.keyframe_points:
-            key.interpolation = "BEZIER"
-            key.handle_left_type = "AUTO_CLAMPED"
-            key.handle_right_type = "AUTO_CLAMPED"
+    # Blender 5.x layered Actions do not expose the legacy fcurves API.
+    # Keep Blender's native Bezier interpolation for these camera keys.
     return camera
 
 def configure_world(record):
@@ -197,12 +194,7 @@ def build():
     key.location = (2.0, -2.8, 4.5)
     key.data.keyframe_insert(data_path="energy", frame=END)
     key.keyframe_insert(data_path="location", frame=END)
-    if key.animation_data and key.animation_data.action:
-        for curve in key.animation_data.action.fcurves:
-            for point in curve.keyframe_points:
-                point.interpolation = "BEZIER"
-                point.handle_left_type = "AUTO_CLAMPED"
-                point.handle_right_type = "AUTO_CLAMPED"
+    # Preserve Blender 5.x native Bezier interpolation for light animation.
 
     OUT.mkdir(parents=True, exist_ok=True)
     scene.frame_set(1)
