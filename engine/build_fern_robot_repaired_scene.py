@@ -103,15 +103,43 @@ def stage_asset(objects, target_width, location):
         obj.scale = obj.scale * factor
 
 def make_group_root(objects, collection, name, location):
+    # Snapshot imported geometry and update the new parent before assigning it.
+    before_low, before_high = bounds(objects)
+    before_low = before_low.copy()
+    before_high = before_high.copy()
+
     root = bpy.data.objects.new(name, None)
     collection.objects.link(root)
     root.empty_display_type = "PLAIN_AXES"
     root.empty_display_size = 0.12
     root.location = location
+    bpy.context.view_layer.update()
+    parent_world = root.matrix_world.copy()
+    if abs(float(parent_world.to_3x3().determinant())) < 1e-8:
+        raise RuntimeError(f"{name}: singular parent world matrix")
+
     for obj in objects:
-        world = obj.matrix_world.copy()
+        original_world = obj.matrix_world.copy()
         obj.parent = root
-        obj.matrix_world = world
+        obj.matrix_parent_inverse = Matrix.Identity(4)
+        obj.matrix_world = original_world
+    bpy.context.view_layer.update()
+
+    after_low, after_high = bounds(objects)
+    low_error = (after_low - before_low).length
+    high_error = (after_high - before_high).length
+    if max(low_error, high_error) > 0.005:
+        raise RuntimeError(
+            f"{name}: parenting changed imported geometry world bounds: "
+            f"low_error={low_error:.6f}m; high_error={high_error:.6f}m; "
+            f"before=({tuple(before_low)}, {tuple(before_high)}); "
+            f"after=({tuple(after_low)}, {tuple(after_high)}); "
+            f"parent_world={tuple(tuple(float(v) for v in row) for row in parent_world)}"
+        )
+    print(
+        f"[parent] {name}: world bounds preserved (low={low_error:.6f}m, "
+        f"high={high_error:.6f}m)"
+    )
     return root
 
 def add_passive_collision(obj, friction=0.75, kinematic=False):
