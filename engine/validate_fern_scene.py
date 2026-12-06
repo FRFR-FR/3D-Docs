@@ -370,6 +370,24 @@ def main():
     )
     contact_crate_position = crate_root.matrix_world.translation.copy()
 
+    # The crate must not begin moving merely because the hand is nearby:
+    # it stays planted through the reach and only rises at the lift phase.
+    pre_lift_positions = []
+    pre_lift_frames = sorted(set((contact, contact + 3, contact + 8, lift - 1)))
+    for frame in pre_lift_frames:
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        pre_lift_positions.append(crate_root.matrix_world.translation.copy())
+    pre_lift_drift = max(
+        (position - contact_crate_position).length for position in pre_lift_positions
+    )
+    record(
+        "crate_stationary_after_contact_before_lift",
+        pre_lift_drift <= 0.005,
+        f"pre-lift drift={pre_lift_drift:.4f}m across frames={pre_lift_frames}",
+        {"pre_lift_max_drift_m": round(pre_lift_drift, 5)}
+    )
+
     follow_errors = []
     follow_positions = []
     follow_frames = (contact + 3, contact + 8, lift, hold, min(scene.frame_end, hold + 20))
@@ -394,6 +412,22 @@ def main():
         0.38 <= crate_lift <= 0.50,
         f"crate rises {crate_lift:.3f}m from contact to hold",
         {"crate_lift_m": round(crate_lift, 4)}
+    )
+
+    hold_positions = []
+    hold_frames = sorted(set((hold, min(scene.frame_end, hold + 20), scene.frame_end)))
+    for frame in hold_frames:
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        hold_positions.append(crate_root.matrix_world.translation.copy())
+    hold_drift = max(
+        (position - hold_positions[0]).length for position in hold_positions
+    )
+    record(
+        "crate_stable_during_hold",
+        hold_drift <= 0.005,
+        f"post-lift hold drift={hold_drift:.4f}m across frames={hold_frames}",
+        {"hold_max_drift_m": round(hold_drift, 5)}
     )
 
     scene.frame_set(1)
