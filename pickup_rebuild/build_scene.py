@@ -728,7 +728,7 @@ def build() -> None:
     attach.influence = 1.0
     attach.keyframe_insert(data_path="influence", frame=contact_frame)
     attach.keyframe_insert(data_path="influence", frame=END)
-    set_interpolation(grip_root, ("location",), "LINEAR") if grip_root.animation_data else None
+    set_interpolation(grip_root, ('constraints["PICKUP | zero-offset follow hand"].influence',), "LINEAR")
 
     floor = add_stage_floor(set_collection)
     key = add_area_light("LIGHT | warm soft key", (1.7, -3.4, 4.8), (1.3, -0.2, 0.9), 1050, (1.0, 0.77, 0.58), 4.2)
