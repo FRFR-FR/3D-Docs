@@ -1,6 +1,6 @@
 """Download a curated CC0 Poly Haven pack into the ignored local asset library."""
 from __future__ import annotations
-import hashlib, json, os, time
+import hashlib, json, os, shutil, subprocess, time
 from pathlib import Path
 from typing import Any
 import requests
@@ -32,13 +32,38 @@ def hash_file(path: Path, algorithm: str = "sha256") -> str:
     return digest.hexdigest()
 
 def validate_download(path: Path) -> None:
+    """Validate native Blender files and Blender's native Zstandard-compressed .blend files."""
     if path.suffix.lower() != ".blend":
         return
     with path.open("rb") as stream:
         header = stream.read(12)
-    if len(header) < 12 or header[:7] != b"BLENDER":
-        raise IOError(f"Invalid Blender project file: {path.name}; header={header[:12]!r}")
-    print(f"[validate] {path.name}: Blender file signature OK")
+    if len(header) < 12:
+        raise IOError(f"Truncated Blender project file: {path.name}")
+
+    # Blender can store .blend projects with native Zstandard compression. These
+    # begin with the standard Zstd frame magic rather than the uncompressed
+    # BLENDER signature. Verify the compressed frame before passing it to Blender.
+    if header[:7] == b"BLENDER":
+        print(f"[validate] {path.name}: native Blender signature OK")
+        return
+    if header[:4] == b"\\x28\\xb5\\x2f\\xfd":
+        zstd = shutil.which("zstd")
+        if not zstd:
+            raise RuntimeError("The zstd verifier is required for compressed Poly Haven .blend files")
+        result = subprocess.run(
+            [zstd, "-t", str(path)],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            raise IOError(
+                f"Invalid Zstandard-compressed Blender file: {path.name}; "
+                f"{result.stderr.strip() or result.stdout.strip()}"
+            )
+        print(f"[validate] {path.name}: Zstandard frame integrity OK; Blender-native compressed .blend")
+        return
+    raise IOError(f"Invalid Blender project file: {path.name}; header={header[:12]!r}")
 
 def download(info: dict[str, Any], target: Path) -> None:
     url = info.get("url")
