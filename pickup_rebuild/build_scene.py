@@ -216,16 +216,22 @@ def make_crate_grip_root(crate_root, crate_objects, collection):
     grip_root.location = grip
 
     previous_world = crate_root.matrix_world.copy()
+    parent_world = grip_root.matrix_world.copy()
+    local_matrix = parent_world.inverted_safe() @ previous_world
     crate_root.parent = grip_root
-    crate_root.matrix_parent_inverse = grip_root.matrix_world.inverted()
-    crate_root.matrix_world = previous_world
+    crate_root.matrix_parent_inverse = Matrix.Identity(4)
+    crate_root.matrix_basis = local_matrix
     bpy.context.view_layer.update()
 
     actual_low, actual_high = world_bounds(crate_objects, evaluated=False)
     expected = Vector(((actual_low.x + actual_high.x) * 0.5, (actual_low.y + actual_high.y) * 0.5, actual_high.z))
     error = (grip_root.matrix_world.translation - expected).length
     if error > 0.015:
-        raise RuntimeError(f"Crate grip root moved during parenting: {error:.4f}m")
+        raise RuntimeError(
+            f"Crate grip root moved during parenting: {error:.4f}m; "
+            f"grip={tuple(grip)}; actual={tuple(grip_root.matrix_world.translation)}; "
+            f"expected={tuple(expected)}; local={tuple(tuple(float(v) for v in row) for row in local_matrix)}"
+        )
     height = float(actual_high.z - actual_low.z)
     if not 0.20 <= height <= 0.65:
         raise RuntimeError(f"Imported crate height is implausible: {height:.3f}m")
