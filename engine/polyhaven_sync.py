@@ -1,6 +1,6 @@
 """Download a curated CC0 Poly Haven pack into the ignored local asset library."""
 from __future__ import annotations
-import hashlib, json, os, shutil, subprocess, time
+import gzip, hashlib, json, os, shutil, subprocess, time
 from pathlib import Path
 from typing import Any
 import requests
@@ -32,7 +32,7 @@ def hash_file(path: Path, algorithm: str = "sha256") -> str:
     return digest.hexdigest()
 
 def validate_download(path: Path) -> None:
-    """Validate native Blender files and Blender's native Zstandard-compressed .blend files."""
+    """Verify native and compressed Blender project files before importing them."""
     if path.suffix.lower() != ".blend" and not path.name.lower().endswith(".blend.part"):
         return
     with path.open("rb") as stream:
@@ -40,29 +40,57 @@ def validate_download(path: Path) -> None:
     if len(header) < 12:
         raise IOError(f"Truncated Blender project file: {path.name}")
 
-    # Blender can store .blend projects with native Zstandard compression. These
-    # begin with the standard Zstd frame magic rather than the uncompressed
-    # BLENDER signature. Verify the compressed frame before passing it to Blender.
     if header[:7] == b"BLENDER":
         print(f"[validate] {path.name}: native Blender signature OK")
         return
+
+    # Recent Poly Haven .blend downloads can use Zstandard framing.
     if header[:4] == bytes((0x28, 0xB5, 0x2F, 0xFD)):
         zstd = shutil.which("zstd")
         if not zstd:
             raise RuntimeError("The zstd verifier is required for compressed Poly Haven .blend files")
-        result = subprocess.run(
-            [zstd, "-t", str(path)],
-            check=False,
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode != 0:
+        test = subprocess.run([zstd, "-t", str(path)], check=False, capture_output=True, text=True)
+        if test.returncode != 0:
             raise IOError(
-                f"Invalid Zstandard-compressed Blender file: {path.name}; "
-                f"{result.stderr.strip() or result.stdout.strip()}"
+                f"Invalid Zstandard Blender payload: {path.name}; "
+                f"{test.stderr.strip() or test.stdout.strip()}"
             )
-        print(f"[validate] {path.name}: Zstandard frame integrity OK; Blender-native compressed .blend")
+        # Also make sure the decompressed payload is actually a Blender project.
+        process = subprocess.Popen(
+            [zstd, "-dcq", str(path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        try:
+            inner_header = process.stdout.read(12) if process.stdout else b""
+        finally:
+            if process.stdout:
+                process.stdout.close()
+            process.terminate()
+            process.wait(timeout=10)
+        if inner_header[:7] != b"BLENDER":
+            raise IOError(f"Zstandard payload does not contain a Blender project: {path.name}")
+        print(f"[validate] {path.name}: Zstandard stream and Blender payload OK")
         return
+
+    # Older Poly Haven projects may be GZIP-wrapped .blend files.
+    if header[:2] == bytes((0x1F, 0x8B)):
+        gzip_bin = shutil.which("gzip")
+        if not gzip_bin:
+            raise RuntimeError("The gzip verifier is required for compressed Poly Haven .blend files")
+        test = subprocess.run([gzip_bin, "-t", str(path)], check=False, capture_output=True, text=True)
+        if test.returncode != 0:
+            raise IOError(
+                f"Invalid GZIP Blender payload: {path.name}; "
+                f"{test.stderr.strip() or test.stdout.strip()}"
+            )
+        with gzip.open(path, "rb") as stream:
+            inner_header = stream.read(12)
+        if inner_header[:7] != b"BLENDER":
+            raise IOError(f"GZIP payload does not contain a Blender project: {path.name}")
+        print(f"[validate] {path.name}: GZIP stream and Blender payload OK")
+        return
+
     raise IOError(f"Invalid Blender project file: {path.name}; header={header[:12]!r}")
 
 def download(info: dict[str, Any], target: Path) -> None:
