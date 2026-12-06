@@ -262,13 +262,18 @@ def make_grip_root(objects, collection):
     root.empty_display_type = "SPHERE"
     root.empty_display_size = 0.035
     root.location = grip
+    root.matrix_world = Matrix.Translation(grip)
+
+    # Preserve every mesh's world transform explicitly. Blender parenting
+    # otherwise retains the child's local transform, which adds the parent's
+    # translation a second time and moves the crate away from its staged spot.
+    parent_inverse = root.matrix_world.inverted()
     for obj in objects:
         world = obj.matrix_world.copy()
         obj.parent = root
+        obj.matrix_parent_inverse = parent_inverse
         obj.matrix_world = world
 
-    # Re-measure after parenting: the anchor must still be the actual
-    # world-space top centre, independent of the asset's original origin.
     bpy.context.view_layer.update()
     actual_low, actual_high = world_bounds(objects)
     expected_grip = Vector((
