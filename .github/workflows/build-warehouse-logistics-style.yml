@@ -113,6 +113,12 @@ jobs:
           fi
           "$BLENDER_BIN" --threads 2 --background --python-expr "import bpy; assert bpy.app.version >= (5,2,5); print('BLENDER_OK', bpy.app.version_string)"
 
+      - name: Save verified Blender binary cache before asset or scene work
+        uses: actions/cache/save@v4
+        with:
+          path: .tools/blender
+          key: blender-5.2.5-warehouse-logistics-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+
       - name: Compile standalone render scripts
         run: |
           set -euo pipefail

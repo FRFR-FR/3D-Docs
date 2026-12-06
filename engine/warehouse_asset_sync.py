@@ -126,7 +126,8 @@ def main() -> None:
     extra = manifest.get("extras", {})
     if extra.get("license") != "CC0-1.0" or "CC0 1.0 Universal" not in license_text:
         raise RuntimeError("Warehouse CC0 license verification failed; refusing import")
-    if "no generative AI model produced the geometry or textures directly" not in license_text:
+    normalized_license = " ".join(license_text.split()).casefold()
+    if "no generative ai model produced the geometry or textures directly" not in normalized_license:
         raise RuntimeError("Warehouse origin disclosure differs from researched source")
     if int(manifest.get("triangles", 0)) != 37992 or int(manifest.get("texture_px", 0)) != 2048:
         raise RuntimeError(f"Warehouse technical manifest changed: {manifest}")
