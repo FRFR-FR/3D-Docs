@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +38,15 @@ def get_mesh_bounds(objects, evaluated=False):
     low = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
     high = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     return low, high
+
+
+def bounds_corners(low, high):
+    return [
+        Vector((x, y, z))
+        for x in (low.x, high.x)
+        for y in (low.y, high.y)
+        for z in (low.z, high.z)
+    ]
 
 
 def has_aabb_penetration(a, b, epsilon=0.012):
@@ -93,9 +103,12 @@ def main():
         "output_format",
         scene.frame_start == 1 and scene.frame_end == 240 and scene.render.fps == 24
         and scene.render.resolution_x == 1280 and scene.render.resolution_y == 720
-        and scene.render.resolution_percentage == 100,
+        and scene.render.resolution_percentage == 100
+        and scene.render.engine == "CYCLES" and scene.cycles.samples >= 16
+        and scene.cycles.use_denoising,
         f"frames={scene.frame_start}-{scene.frame_end}, fps={scene.render.fps}, "
-        f"resolution={scene.render.resolution_x}x{scene.render.resolution_y}@{scene.render.resolution_percentage}%"
+        f"resolution={scene.render.resolution_x}x{scene.render.resolution_y}@{scene.render.resolution_percentage}%, "
+        f"engine={scene.render.engine}, samples={scene.cycles.samples}, denoising={scene.cycles.use_denoising}"
     )
 
     if str(scene.get("human_asset_id", "")) != "fern_casual_human":
@@ -165,6 +178,38 @@ def main():
         f"dimensions={tuple(round(float(v), 3) for v in human_dimensions)}m; "
         f"height error={height_error:.3f}m; narrow horizontal dimension={horizontal_depth:.3f}m",
         {"dimensions_m": [round(float(v), 4) for v in human_dimensions], "height_error_m": round(height_error, 4)}
+    )
+
+    # Project full-body and crate bounds through the actual camera at the
+    # approach, contact and hold beats. A technically valid render is useless
+    # if the acting subject or prop is cropped out of frame.
+    camera_ranges = []
+    framing_frames = sorted(set((walk_start, (walk_start + walk_end) // 2, contact, hold)))
+    for frame in framing_frames:
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        human_low, human_high = get_mesh_bounds(human_meshes, evaluated=True)
+        crate_low, crate_high = get_mesh_bounds(crate_meshes, evaluated=True)
+        points = bounds_corners(human_low, human_high) + bounds_corners(crate_low, crate_high)
+        projected = [world_to_camera_view(scene, scene.camera, point) for point in points]
+        xs = [float(point.x) for point in projected]
+        ys = [float(point.y) for point in projected]
+        depths = [float(point.z) for point in projected]
+        camera_ranges.append({
+            "frame": frame, "min_x": min(xs), "max_x": max(xs),
+            "min_y": min(ys), "max_y": max(ys), "min_depth": min(depths),
+        })
+    frame_coverage_ok = all(
+        item["min_x"] >= -0.02 and item["max_x"] <= 1.02
+        and item["min_y"] >= -0.02 and item["max_y"] <= 1.02
+        and item["min_depth"] > 0.0
+        for item in camera_ranges
+    )
+    record(
+        "camera_subject_and_prop_framing",
+        frame_coverage_ok,
+        f"projected full-body and crate bounds at frames={framing_frames}: {camera_ranges}",
+        {"projected_bounds": camera_ranges}
     )
 
     expected_x = float(scene["expected_path_x"])
