@@ -6,13 +6,14 @@ on:
     paths:
       - 'engine/build_fern_test_scene.py'
       - 'engine/benchmark_fern_test_scene.py'
+      - 'engine/validate_fern_scene.py'
       - 'engine/polyhaven_sync.py'
       - 'engine/character_sync.py'
       - '.github/workflows/build-fern-test.yml'
   workflow_dispatch:
     inputs:
       render:
-        description: Render the 10-second MP4 after building the scene
+        description: Render the 10-second MP4 after all scene checks pass
         required: true
         type: boolean
         default: true
@@ -25,7 +26,7 @@ on:
         default: 2k
 
 concurrency:
-  group: fern-human-pickup-${{ github.ref }}
+  group: fern-human-pickup-\${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -47,9 +48,9 @@ jobs:
             ~/.cache/pip
             assets/library/polyhaven
             assets/library/characters
-          key: blender-5.2.5-human-pickup-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          key: blender-5.2.5-human-pickup-\${{ runner.os }}-\${{ hashFiles('requirements.txt') }}
           restore-keys: |
-            blender-5.2.5-human-pickup-${{ runner.os }}-
+            blender-5.2.5-human-pickup-\${{ runner.os }}-
 
       - name: Install Blender 5.2.5 and FFmpeg
         shell: bash
@@ -77,10 +78,10 @@ jobs:
               "https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
             )
             installed="false"
-            for url in "${urls[@]}"; do
+            for url in "\${urls[@]}"; do
               echo "Trying verified Blender mirror: $url"
               rm -f "$archive"
-              if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 1500 \
+              if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 1500 \\
                     -A "FRFR-3D-Docs-build/1.0" "$url" -o "$archive"; then
                 echo "Mirror download failed; trying the next mirror."
                 continue
@@ -116,7 +117,7 @@ jobs:
               mkdir -p .tools/blender
             done
             if [ "$installed" != "true" ]; then
-              echo "ERROR: Could not install the required Blender $EXPECTED_VERSION from either mirror."
+              echo "ERROR: Could not install Blender $EXPECTED_VERSION from either mirror."
               exit 1
             fi
           fi
@@ -129,29 +130,43 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
-      - name: Download licensed Poly Haven assets
+      - name: Download and verify licensed 2K set assets
         env:
-          POLYHAVEN_RESOLUTION: ${{ inputs.resolution || '2k' }}
+          POLYHAVEN_RESOLUTION: \${{ inputs.resolution || '2k' }}
         run: python engine/polyhaven_sync.py
 
-      - name: Download licensed rigged mannequin and motion clips
+      - name: Download and verify smooth clothed human
         run: python engine/character_sync.py
 
-      - name: Assemble Blender scene
+      - name: Assemble straight-walk and pickup scene
         run: .tools/blender/blender --background --python engine/build_fern_test_scene.py
 
-      - name: Benchmark representative pickup frame
-        if: ${{ github.event_name == 'push' || inputs.render }}
-        timeout-minutes: 4
-        shell: bash
+      - name: Validate movement, hand contact, placement and collisions
+        timeout-minutes: 8
         run: |
           set -euo pipefail
           project="output/fern_character_pickup_test/fern_character_pickup_test.blend"
           test -s "$project"
-          .tools/blender/blender --background "$project" --python engine/benchmark_fern_test_scene.py -- --frame 150 --max-seconds 180
+          .tools/blender/blender --background "$project" --python engine/validate_fern_scene.py
+          test -s "output/fern_character_pickup_test/scene_validation.json"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("output/fern_character_pickup_test/scene_validation.json").read_text())
+          assert report["status"] == "passed", report
+          assert all(item["passed"] for item in report["checks"]), report
+          print("Scene quality gates: PASS")
+          PY
+
+      - name: Benchmark representative pickup frame
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          project="output/fern_character_pickup_test/fern_character_pickup_test.blend"
+          .tools/blender/blender --background "$project" --python engine/benchmark_fern_test_scene.py -- --max-seconds 180
+          test -n "$(find output/fern_character_pickup_test/benchmark -maxdepth 1 -name '*.png' -size +0c -print -quit)"
 
       - name: Render 10-second MP4
-        if: ${{ github.event_name == 'push' || inputs.render }}
         timeout-minutes: 150
         shell: bash
         run: |
@@ -161,15 +176,32 @@ jobs:
           test -s "$project"
           .tools/blender/blender --background "$project" -a
           test -s "$video"
-          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of default=noprint_wrappers=1 "$video"
+          ffprobe -count_frames -v error -select_streams v:0 \\
+            -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames \\
+            -show_entries format=duration,size -of json "$video" > /tmp/video_probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          info = json.loads(Path("/tmp/video_probe.json").read_text())
+          stream = info["streams"][0]
+          duration = float(info["format"]["duration"])
+          frames = int(stream.get("nb_read_frames", 0))
+          assert stream["codec_name"] == "h264", stream
+          assert (stream["width"], stream["height"]) == (1280, 720), stream
+          assert stream["r_frame_rate"] == "24/1", stream
+          assert frames == 240, f"Expected 240 frames, got {frames}"
+          assert abs(duration - 10.0) < 0.03, f"Expected 10s, got {duration}"
+          print(f"VIDEO VERIFIED: {frames} frames, {duration:.3f}s, 1280x720 @ 24fps, H.264")
+          PY
 
-      - name: Upload scene, benchmark, render and asset provenance
+      - name: Upload verified scene, report, render and asset provenance
         uses: actions/upload-artifact@v4
         with:
-          name: fern-human-pickup-2k
+          name: fern-human-pickup-2k-verified
           path: |
             output/fern_character_pickup_test/fern_character_pickup_test.blend
             output/fern_character_pickup_test/fern_character_pickup_test.mp4
+            output/fern_character_pickup_test/scene_validation.json
             output/fern_character_pickup_test/benchmark/*.png
             assets/asset_registry.json
           if-no-files-found: error

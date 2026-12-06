@@ -1,74 +1,143 @@
-"""Download the CC BY 4.0 rigged mannequin and its embedded motion clips."""
+"""Fetch and validate the smooth CC0 clothed human used by the documentary test."""
 from __future__ import annotations
-import hashlib, json
+import hashlib
+import json
+import struct
 from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "assets" / "library" / "characters" / "mannequin-man.glb"
+TARGET = ROOT / "assets" / "library" / "characters" / "casual-walker.glb"
 REGISTRY = ROOT / "assets" / "asset_registry.json"
-ASSET_ID = "fern_mannequin_man"
-SOURCE_URL = "https://models.vinish.dev/animations/mannequin-man.glb"
-PAGE_URL = "https://vinish.dev/free-3d-models/character-animations"
-CREDIT = '"Mannequin Man" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0'
+ASSET_ID = "fern_casual_human"
+SOURCE_URL = "https://tevy.dev/models/casual-walker/v1/lod0.glb"
+SOURCE_PAGE = "https://tevy.dev/models/casual-walker"
+EXPECTED_SHA256 = "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7"
+EXPECTED_BYTES = 1_789_516
 SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": "FRFR-3D-Docs-AssetPipeline/1.0"})
 
-def digest(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
-def valid_glb(path: Path) -> bool:
-    if not path.is_file() or path.stat().st_size < 100_000:
-        return False
-    with path.open("rb") as f:
-        header = f.read(12)
-    return len(header) == 12 and header[:4] == b"glTF" and int.from_bytes(header[4:8], "little") == 2
+def read_glb_document(path: Path) -> dict:
+    with path.open("rb") as stream:
+        header = stream.read(12)
+        if len(header) != 12 or header[:4] != b"glTF":
+            raise IOError("Character asset is not a GLB file")
+        version, total_length = struct.unpack("<II", header[4:12])
+        if version != 2 or total_length != path.stat().st_size:
+            raise IOError("Character asset has an invalid GLB v2 header")
+        remaining = total_length - 12
+        while remaining >= 8:
+            chunk_header = stream.read(8)
+            if len(chunk_header) != 8:
+                break
+            chunk_length, chunk_type = struct.unpack("<II", chunk_header)
+            chunk = stream.read(chunk_length)
+            remaining -= 8 + chunk_length
+            if chunk_type == 0x4E4F534A:
+                return json.loads(chunk.decode("utf-8").rstrip(" \t\r\n\0"))
+    raise IOError("Character GLB has no JSON document")
+
+def validate_character(path: Path) -> tuple[int, list[str], list[str]]:
+    document = read_glb_document(path)
+    skins = document.get("skins", [])
+    nodes = document.get("nodes", [])
+    animations = document.get("animations", [])
+    bone_count = max((len(skin.get("joints", [])) for skin in skins), default=0)
+    animation_names = [str(action.get("name", "")) for action in animations]
+    normalized = {name.casefold() for name in animation_names}
+    if bone_count < 50:
+        raise RuntimeError(f"Expected a full humanoid rig (50+ bones); found {bone_count}")
+    if not {"walk", "idle"}.issubset(normalized):
+        raise RuntimeError(f"Character is missing native Walk/Idle clips: {animation_names}")
+    joint_names = sorted({
+        str(nodes[index].get("name", ""))
+        for skin in skins
+        for index in skin.get("joints", [])
+        if 0 <= index < len(nodes) and nodes[index].get("name")
+    })
+    def norm(value: str) -> str:
+        return "".join(ch for ch in value.casefold() if ch.isalnum()).replace("mixamorig", "")
+    names = {norm(name) for name in joint_names}
+    required_aliases = (
+        {"righthand", "handr", "rhand"},
+        {"leftfoot", "footl", "lfoot"},
+        {"rightfoot", "footr", "rfoot"},
+    )
+    missing = [sorted(group) for group in required_aliases if not any(
+        any(name == alias or name.endswith(alias) for alias in group) for name in names
+    )]
+    if missing:
+        raise RuntimeError(f"Character bone map is incomplete; missing aliases {missing}; found: {joint_names}")
+    return bone_count, animation_names, joint_names
 
 def main() -> None:
     TARGET.parent.mkdir(parents=True, exist_ok=True)
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {"schema_version": 1, "assets": []}
-    old = next((a for a in registry.get("assets", []) if a.get("id") == ASSET_ID), None)
-    if valid_glb(TARGET) and old and digest(TARGET) == old.get("sha256"):
-        print(f"[cache] verified character: {TARGET}")
-        return
+    old_registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {
+        "schema_version": 1, "assets": []
+    }
+    if TARGET.is_file() and TARGET.stat().st_size == EXPECTED_BYTES:
+        current_sha = sha256(TARGET)
+    else:
+        current_sha = ""
+    if current_sha != EXPECTED_SHA256:
+        partial = TARGET.with_suffix(".glb.part")
+        try:
+            with SESSION.get(SOURCE_URL, stream=True, timeout=(30, 180)) as response:
+                response.raise_for_status()
+                with partial.open("wb") as output:
+                    for chunk in response.iter_content(1024 * 1024):
+                        if chunk:
+                            output.write(chunk)
+            if partial.stat().st_size != EXPECTED_BYTES:
+                raise IOError(
+                    f"Unexpected character file size: {partial.stat().st_size}; expected {EXPECTED_BYTES}"
+                )
+            downloaded_sha = sha256(partial)
+            if downloaded_sha.lower() != EXPECTED_SHA256:
+                raise IOError(f"Character SHA-256 mismatch: {downloaded_sha}")
+            read_glb_document(partial)
+            partial.replace(TARGET)
+        finally:
+            partial.unlink(missing_ok=True)
+    if TARGET.stat().st_size != EXPECTED_BYTES or sha256(TARGET).lower() != EXPECTED_SHA256:
+        raise IOError("Cached character failed size/SHA-256 verification")
 
-    partial = TARGET.with_suffix(".glb.part")
-    try:
-        with SESSION.get(SOURCE_URL, stream=True, timeout=(30, 180)) as response:
-            response.raise_for_status()
-            with partial.open("wb") as output:
-                for chunk in response.iter_content(1024 * 1024):
-                    if chunk:
-                        output.write(chunk)
-        if not valid_glb(partial):
-            raise IOError("Downloaded character is not a valid GLB v2 file")
-        partial.replace(TARGET)
-    finally:
-        partial.unlink(missing_ok=True)
-
+    bone_count, animation_names, joint_names = validate_character(TARGET)
     record = {
         "id": ASSET_ID,
         "local_path": TARGET.relative_to(ROOT).as_posix(),
         "source_url": SOURCE_URL,
-        "source_page": PAGE_URL,
-        "creator": "vinish.dev",
-        "license": "CC BY 4.0",
-        "attribution": CREDIT,
-        "sha256": digest(TARGET),
+        "source_page": SOURCE_PAGE,
+        "creator": "tevy.dev",
+        "license": "CC0 1.0",
+        "attribution": "Casual Walker by tevy.dev (CC0 1.0; attribution not required)",
+        "sha256": EXPECTED_SHA256,
         "file_size_bytes": TARGET.stat().st_size,
         "format": "glTF Binary (GLB)",
-        "description": "Faceless rigged mannequin, 65-bone Mixamo-compatible skeleton, 36 embedded animation clips including Walk, Pick Up and Idle."
+        "description": "Clothed human in a grey hoodie, jeans and trainers; continuous skinned geometry and a 56-bone humanoid rig.",
+        "bone_count": bone_count,
+        "animation_names": animation_names,
+        "joint_names": joint_names,
+        "purpose": "visible_human_character",
     }
-    kept = [a for a in registry.get("assets", []) if a.get("id") != ASSET_ID]
-    registry["schema_version"] = max(1, int(registry.get("schema_version", 1)))
-    registry["assets"] = kept + [record]
-    REGISTRY.write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
-    print(f"[download] {TARGET} ({TARGET.stat().st_size:,} bytes)")
-    print(f"[license] {CREDIT}")
+    preserved = [
+        item for item in old_registry.get("assets", [])
+        if item.get("id") not in {ASSET_ID, "fern_mannequin_man", "fern_pickup_motion_source"}
+    ]
+    old_registry["schema_version"] = max(1, int(old_registry.get("schema_version", 1)))
+    old_registry["assets"] = preserved + [record]
+    REGISTRY.write_text(json.dumps(old_registry, indent=2) + "\n", encoding="utf-8")
+    print(f"[human] Verified {bone_count}-bone clothed human; embedded clips: {animation_names}")
+    print(f"[human] Joint map: {joint_names}")
+    print(f"[human] SHA-256: {EXPECTED_SHA256}")
+    print("[license] CC0 1.0; no attribution required")
 
 if __name__ == "__main__":
     main()

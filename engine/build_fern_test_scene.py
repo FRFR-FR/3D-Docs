@@ -1,24 +1,32 @@
-"""Build an original 10-second documentary scene with a faceless human walk-and-pickup action."""
+"""Build the 10-second human walk-and-pickup scene with physical placement gates."""
 from __future__ import annotations
-import hashlib, json, math, os, sys
+import hashlib
+import json
+import math
+import os
+import re
+import sys
 from pathlib import Path
+
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "assets" / "asset_registry.json"
 OUT = ROOT / "output" / "fern_character_pickup_test"
 FPS, SECONDS = 24, 10
 END = FPS * SECONDS
+HUMAN_ID = "fern_casual_human"
 
 def load_records():
     data = json.loads(REGISTRY.read_text(encoding="utf-8"))
     return {item["id"]: item for item in data.get("assets", [])}
 
 def verify_asset(record):
-    for field in ("local_path", "source_url", "creator", "license", "attribution", "sha256"):
-        if not record.get(field):
-            raise ValueError(f"{record.get('id')} missing provenance field: {field}")
+    required = ("local_path", "source_url", "creator", "license", "attribution", "sha256")
+    missing = [field for field in required if not record.get(field)]
+    if missing:
+        raise ValueError(f"{record.get('id')} missing provenance fields: {missing}")
     if record["license"] not in {"CC0 1.0", "CC BY 4.0"}:
         raise ValueError(f"Unapproved asset license: {record['license']}")
     path = (ROOT / record["local_path"]).resolve()
@@ -48,48 +56,20 @@ def import_asset(record, collection):
             collection.objects.link(obj)
     return objects
 
-def bounds(objects):
-    points = [obj.matrix_world @ Vector(corner) for obj in objects if obj.type == "MESH" for corner in obj.bound_box]
+def world_bounds(objects):
+    points = [
+        obj.matrix_world @ Vector(corner)
+        for obj in objects if obj.type == "MESH"
+        for corner in obj.bound_box
+    ]
     if not points:
         raise RuntimeError("Imported geometry has no measurable bounds")
     low = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
     high = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     return low, high
 
-def import_rigged_character(record, collection):
-    path = verify_asset(record)
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(path))
-    imported = [obj for obj in bpy.data.objects if obj not in before]
-    if not imported:
-        raise RuntimeError(f"No objects imported from character: {path.name}")
-    for obj in imported:
-        for old_collection in list(obj.users_collection):
-            old_collection.objects.unlink(obj)
-        collection.objects.link(obj)
-    armature = next((obj for obj in imported if obj.type == "ARMATURE"), None)
-    if armature is None:
-        raise RuntimeError("The mannequin GLB contains no armature")
-    root = armature
-    imported_set = set(imported)
-    while root.parent is not None and root.parent in imported_set:
-        root = root.parent
-    mesh_objects = [obj for obj in imported if obj.type == "MESH"]
-    if not mesh_objects:
-        raise RuntimeError("The mannequin GLB contains no skinned mesh")
-    low, _ = bounds(mesh_objects)
-    root.location.z -= low.z
-    tune_character_materials(mesh_objects)
-    for image in bpy.data.images:
-        if image.source == "FILE" and image.filepath:
-            try:
-                image.pack()
-            except Exception:
-                pass
-    return root, armature, imported
-
 def stage_asset(objects, target_width, location):
-    low, high = bounds(objects)
+    low, high = world_bounds(objects)
     dimensions = high - low
     factor = target_width / max(dimensions.x, dimensions.y, 0.001)
     center = (low + high) * 0.5
@@ -102,17 +82,130 @@ def stage_asset(objects, target_width, location):
         obj.matrix_world = matrix
         obj.scale = obj.scale * factor
 
-def make_group_root(objects, collection, name, location):
-    root = bpy.data.objects.new(name, None)
-    collection.objects.link(root)
-    root.empty_display_type = "PLAIN_AXES"
-    root.empty_display_size = 0.12
-    root.location = location
-    for obj in objects:
+def set_smooth_interpolation(obj, paths=("location",)):
+    animation = obj.animation_data
+    if not animation or not animation.action:
+        return
+    for curve in getattr(animation.action, "fcurves", []):
+        if curve.data_path not in paths:
+            continue
+        for point in curve.keyframe_points:
+            point.interpolation = "BEZIER"
+            point.handle_left_type = "AUTO_CLAMPED"
+            point.handle_right_type = "AUTO_CLAMPED"
+
+def normalized_bone_name(value):
+    value = value.casefold().replace("mixamorig", "")
+    return re.sub(r"[^a-z0-9]", "", value)
+
+def find_bone(armature, aliases, required=True):
+    alias_set = {normalized_bone_name(alias) for alias in aliases}
+    scored = []
+    for bone in armature.data.bones:
+        key = normalized_bone_name(bone.name)
+        score = 0
+        if key in alias_set:
+            score = 100
+        elif any(key.endswith(alias) for alias in alias_set):
+            score = 80
+        elif any(alias.endswith(key) for alias in alias_set if len(key) >= 4):
+            score = 50
+        if score:
+            scored.append((score, bone.name))
+    if scored:
+        scored.sort(reverse=True)
+        return scored[0][1]
+    if required:
+        raise RuntimeError(f"Could not map required humanoid bone from {aliases}; available: {[b.name for b in armature.data.bones]}")
+    return None
+
+def find_action(name_fragment):
+    matches = [action for action in bpy.data.actions if name_fragment.casefold() in action.name.casefold()]
+    if not matches:
+        raise RuntimeError(
+            f"Missing native {name_fragment!r} action; available actions: {sorted(a.name for a in bpy.data.actions)}"
+        )
+    exact = [action for action in matches if action.name.casefold() == name_fragment.casefold()]
+    return exact[0] if exact else matches[0]
+
+def add_nla_strip(track, action, start_frame, repeat=1.0, scale=1.0):
+    strip = track.strips.new(action.name, int(start_frame), action)
+    slots = getattr(action, "slots", None)
+    if slots is not None and len(slots) and hasattr(strip, "action_slot"):
+        strip.action_slot = slots[0]
+    strip.blend_type = "REPLACE"
+    strip.extrapolation = "NOTHING"
+    strip.repeat = float(repeat)
+    strip.scale = float(scale)
+    strip.blend_in = 6.0
+    strip.blend_out = 6.0
+    return strip
+
+def import_human(record, collection):
+    path = verify_asset(record)
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    imported = [obj for obj in bpy.data.objects if obj not in before]
+    if not imported:
+        raise RuntimeError("The clothed human GLB imported no objects")
+    imported_set = set(imported)
+    for obj in imported:
+        for old_collection in list(obj.users_collection):
+            old_collection.objects.unlink(obj)
+        collection.objects.link(obj)
+    armature = next((obj for obj in imported if obj.type == "ARMATURE"), None)
+    meshes = [obj for obj in imported if obj.type == "MESH"]
+    if armature is None or not meshes:
+        raise RuntimeError("The visible human needs both a skinned mesh and an armature")
+    skin_bones = len(armature.data.bones)
+    if skin_bones < 50:
+        raise RuntimeError(f"Visible model is not a full humanoid rig: {skin_bones} bones")
+    names = {bone.name for bone in armature.data.bones}
+    right_hand = find_bone(armature, ("RightHand", "Hand_R", "HandR", "RHand"))
+    left_foot = find_bone(armature, ("LeftFoot", "Foot_L", "FootL", "LFoot"), required=False)
+    right_foot = find_bone(armature, ("RightFoot", "Foot_R", "FootR", "RFoot"), required=False)
+
+    controller = bpy.data.objects.new("CHARACTER | straight-walk root controller", None)
+    collection.objects.link(controller)
+    controller.empty_display_type = "PLAIN_AXES"
+    controller.empty_display_size = 0.25
+    roots = [obj for obj in imported if obj.parent not in imported_set]
+    if not roots:
+        raise RuntimeError("Could not identify the imported character root nodes")
+    for obj in roots:
         world = obj.matrix_world.copy()
-        obj.parent = root
+        obj.parent = controller
         obj.matrix_world = world
-    return root
+
+    low, high = world_bounds(meshes)
+    height = high.z - low.z
+    if not 1.2 <= height <= 2.2:
+        raise RuntimeError(f"Unexpected human model height: {height:.3f} m")
+    scale = 1.75 / height
+    controller.scale = (scale, scale, scale)
+
+    # The asset is authored facing +Z. The glTF importer may rotate its up-axis;
+    # derive the actual Blender-space forward vector from the imported armature.
+    imported_forward = armature.matrix_world.to_3x3() @ Vector((0.0, 0.0, 1.0))
+    if imported_forward.length < 0.5:
+        raise RuntimeError("Could not determine the imported character's forward axis")
+    controller.rotation_mode = "QUATERNION"
+    controller.rotation_quaternion = imported_forward.normalized().rotation_difference(Vector((0, 1, 0)))
+    controller.location = (1.48, -1.72, 0.0)
+
+    # Preserve the imported material look; only make glossy clothing more natural.
+    seen_materials = set()
+    for obj in meshes:
+        for material in obj.data.materials:
+            if not material or material.name in seen_materials or not material.use_nodes:
+                continue
+            seen_materials.add(material.name)
+            shader = next((node for node in material.node_tree.nodes if node.type == "BSDF_PRINCIPLED"), None)
+            if shader:
+                roughness = shader.inputs.get("Roughness")
+                if roughness is not None:
+                    roughness.default_value = max(0.48, float(roughness.default_value))
+    return controller, armature, meshes, skin_bones, right_hand, left_foot, right_foot, height
 
 def add_passive_collision(obj, friction=0.75):
     if obj.type != "MESH":
@@ -120,20 +213,22 @@ def add_passive_collision(obj, friction=0.75):
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
-    bpy.ops.rigidbody.object_add()
+    if obj.rigid_body is None:
+        bpy.ops.rigidbody.object_add()
     if obj.rigid_body:
         obj.rigid_body.type = "PASSIVE"
+        obj.rigid_body.kinematic = False
         obj.rigid_body.collision_shape = "MESH"
         obj.rigid_body.friction = friction
-        obj.rigid_body.restitution = 0.01
+        obj.rigid_body.restitution = 0.0
         obj.rigid_body.use_margin = True
-        obj.rigid_body.collision_margin = 0.002
+        obj.rigid_body.collision_margin = 0.001
     obj.select_set(False)
 
 def add_stage_floor():
-    bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.03))
+    bpy.ops.mesh.primitive_plane_add(size=100, location=(0, 0, -0.025))
     floor = bpy.context.object
-    floor.name = "STAGE | charcoal microcement floor"
+    floor.name = "COLLIDER | passive floor"
     material = bpy.data.materials.new("STAGE | charcoal microcement")
     material.diffuse_color = (0.025, 0.032, 0.04, 1)
     material.use_nodes = True
@@ -143,6 +238,20 @@ def add_stage_floor():
     floor.data.materials.append(material)
     add_passive_collision(floor, 0.9)
     return floor
+
+def make_grip_root(objects, collection):
+    low, high = world_bounds(objects)
+    grip = Vector(((low.x + high.x) * 0.5, (low.y + high.y) * 0.5, high.z))
+    root = bpy.data.objects.new("PROP | crate grip-point origin", None)
+    collection.objects.link(root)
+    root.empty_display_type = "SPHERE"
+    root.empty_display_size = 0.035
+    root.location = grip
+    for obj in objects:
+        world = obj.matrix_world.copy()
+        obj.parent = root
+        obj.matrix_world = world
+    return root, grip, high.z - low.z
 
 def add_area_light(name, location, target, energy, color, size):
     data = bpy.data.lights.new(name, "AREA")
@@ -157,20 +266,14 @@ def add_camera():
     data = bpy.data.cameras.new("CAMERA | 40mm documentary lens")
     data.lens, data.sensor_width = 40, 36
     data.dof.use_dof = True
-    data.dof.aperture_fstop = 4.0
-    camera = bpy.data.objects.new("CAMERA | slow investigative push", data)
+    data.dof.aperture_fstop = 4.5
+    camera = bpy.data.objects.new("CAMERA | full-body pickup coverage", data)
     bpy.context.scene.collection.objects.link(camera)
     bpy.context.scene.camera = camera
-    shots = (
-        (1, (4.8, -7.6, 4.1), (0.45, -0.15, 1.0)),
-        (END, (3.3, -5.1, 2.9), (0.45, -0.15, 1.05))
-    )
-    for frame, position, target in shots:
-        camera.location = position
-        camera.rotation_euler = (Vector(target) - camera.location).to_track_quat("-Z", "Y").to_euler()
-        camera.keyframe_insert(data_path="location", frame=frame)
-        camera.keyframe_insert(data_path="rotation_euler", frame=frame)
-    camera.data.dof.focus_distance = 7.0
+    target = (1.48, -0.35, 0.9)
+    camera.location = (4.9, -5.3, 3.0)
+    camera.rotation_euler = (Vector(target) - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera.data.dof.focus_distance = (Vector(target) - camera.location).length
     return camera
 
 def configure_world(record):
@@ -186,107 +289,20 @@ def configure_world(record):
     links.new(environment.outputs["Color"], background.inputs["Color"])
     background.inputs["Strength"].default_value = 0.18
 
-def tune_character_materials(mesh_objects):
-    """Retain dark joint details and neutralize the mannequin's bright blue body finish."""
-    seen = set()
-    for obj in mesh_objects:
-        for material in obj.data.materials:
-            if material is None or material.name in seen:
-                continue
-            seen.add(material.name)
-            material.diffuse_color = (0.24, 0.26, 0.27, 1.0)
-            if not material.use_nodes:
-                continue
-            shader = next((n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
-            if shader is None:
-                continue
-            base = shader.inputs.get("Base Color")
-            if base is not None:
-                rgba = tuple(base.default_value)
-                if max(rgba[:3]) > 0.16:
-                    base.default_value = (0.24, 0.26, 0.27, 1.0)
-            roughness = shader.inputs.get("Roughness")
-            if roughness is not None:
-                roughness.default_value = 0.72
-            metallic = shader.inputs.get("Metallic")
-            if metallic is not None:
-                metallic.default_value = 0.0
-
-def find_action(name_fragment):
-    matches = [action for action in bpy.data.actions if name_fragment.casefold() in action.name.casefold()]
-    if not matches:
-        available = sorted(action.name for action in bpy.data.actions)
-        raise RuntimeError(f"Missing character animation {name_fragment!r}. Available actions: {available}")
-    exact = [action for action in matches if action.name.casefold() == name_fragment.casefold()]
-    return exact[0] if exact else matches[0]
-
-def add_nla_strip(track, action, start_frame, repeat=1.0):
-    strip = track.strips.new(action.name, int(start_frame), action)
-    slots = getattr(action, "slots", None)
-    if slots is not None and len(slots) and hasattr(strip, "action_slot"):
-        strip.action_slot = slots[0]
-    strip.blend_type = "REPLACE"
-    strip.extrapolation = "NOTHING"
-    strip.repeat = float(repeat)
-    strip.blend_in = 0.0
-    strip.blend_out = 0.0
-    return strip
-
-def animate_person(root, armature, pickup_prop, scene):
-    walk_action = find_action("Walk")
-    pickup_action = find_action("Pick Up")
-    idle_action = find_action("Idle")
-
-    animation_data = armature.animation_data_create()
-    for old_track in list(animation_data.nla_tracks):
-        animation_data.nla_tracks.remove(old_track)
-    animation_data.action = None
-    track = animation_data.nla_tracks.new()
-    track.name = "DOCUMENTARY PERFORMANCE | walk, pick up, idle"
-
-    walk_strip = add_nla_strip(track, walk_action, 1, repeat=4.0)
-    scene.frame_set(1)
-    bpy.context.view_layer.update()
-    walk_end = int(math.ceil(walk_strip.frame_end))
-
-    pickup_start = walk_end + 1
-    pickup_strip = add_nla_strip(track, pickup_action, pickup_start, repeat=1.0)
-    pickup_end = int(math.ceil(pickup_strip.frame_end))
-    idle_start = pickup_end + 1
-    remaining = max(1, END - idle_start + 1)
-    idle_duration = max(1.0, float(idle_action.frame_range[1] - idle_action.frame_range[0]))
-    add_nla_strip(track, idle_action, idle_start, repeat=max(1.0, (remaining + 2) / idle_duration))
-
-    start = Vector((2.65, -0.15, 0.0))
-    destination = Vector((1.22, -0.72, 0.0))
-    direction = destination - start
-    root.location = start
-    root.keyframe_insert(data_path="location", frame=1)
-    root.location = destination
-    root.keyframe_insert(data_path="location", frame=walk_end)
-    root.rotation_euler.z = math.atan2(direction.x, -direction.y)
-    root.keyframe_insert(data_path="rotation_euler", frame=1)
-    root.keyframe_insert(data_path="rotation_euler", frame=walk_end)
-
-    hand_name = next((name for name in ("mixamorig:RightHand", "mixamorigRightHand", "RightHand") if name in armature.pose.bones), None)
-    if hand_name is None:
-        available = [bone.name for bone in armature.pose.bones]
-        raise RuntimeError(f"Right-hand bone not found. Available bones: {available[:30]}")
-    action_start, action_end = pickup_action.frame_range
-    contact_frame = int(round(pickup_start + (action_end - action_start) * 0.62))
-    scene.frame_set(contact_frame)
-    bpy.context.view_layer.update()
-    hand_world = armature.matrix_world @ armature.pose.bones[hand_name].matrix
-    child_of = pickup_prop.constraints.new("CHILD_OF")
-    child_of.name = "PROP ATTACH | right hand after pickup"
-    child_of.target = armature
-    child_of.subtarget = hand_name
-    child_of.inverse_matrix = hand_world.inverted() @ pickup_prop.matrix_world
-    for frame, influence in ((contact_frame - 2, 0.0), (contact_frame + 2, 1.0)):
-        child_of.influence = influence
-        child_of.keyframe_insert(data_path="influence", frame=frame)
-    print(f"Character timing: Walk 1-{walk_end}; Pick Up {pickup_start}-{pickup_end}; Idle {idle_start}-{END}.")
-    print(f"Animation clips: {walk_action.name}, {pickup_action.name}, {idle_action.name}; pickup bone: {hand_name}.")
+def keyframe_hand_target(target, start_position, grip_position, walk_end, contact_frame, lift_frame, hold_frame):
+    keys = (
+        (walk_end, start_position),
+        (walk_end + 4, start_position),
+        (contact_frame, grip_position),
+        (contact_frame + 2, grip_position),
+        (lift_frame, grip_position + Vector((0.0, 0.0, 0.46))),
+        (hold_frame, grip_position + Vector((0.0, 0.0, 0.46))),
+        (END, grip_position + Vector((0.0, 0.0, 0.46))),
+    )
+    for frame, position in keys:
+        target.location = position
+        target.keyframe_insert(data_path="location", frame=frame)
+    set_smooth_interpolation(target, ("location",))
 
 def build():
     if bpy.app.version < (5, 2, 5):
@@ -294,11 +310,11 @@ def build():
     pack = load_records()
     required = (
         "metal_office_desk", "ArmChair_01", "hanging_industrial_lamp",
-        "abandoned_factory_canteen_01", "wooden_crate_01", "fern_mannequin_man"
+        "abandoned_factory_canteen_01", "wooden_crate_01", HUMAN_ID
     )
     missing = [asset_id for asset_id in required if asset_id not in pack]
     if missing:
-        raise RuntimeError(f"Run both asset download steps first; missing: {missing}")
+        raise RuntimeError(f"Required licensed assets are missing: {missing}")
 
     clear_scene()
     scene = bpy.context.scene
@@ -314,7 +330,7 @@ def build():
     scene.view_settings.view_transform = "AgX"
     scene.render.film_transparent = False
     scene.render.use_motion_blur = True
-    scene.render.motion_blur_shutter = 0.35
+    scene.render.motion_blur_shutter = 0.28
     scene.render.threads_mode = "FIXED"
     scene.render.threads = max(1, min(8, os.cpu_count() or 2))
     scene.render.use_stamp = False
@@ -322,7 +338,7 @@ def build():
     configure_world(pack["abandoned_factory_canteen_01"])
     props = bpy.data.collections.new("SET | imported CC0 assets")
     scene.collection.children.link(props)
-    characters = bpy.data.collections.new("CHARACTER | licensed faceless mannequin")
+    characters = bpy.data.collections.new("CHARACTER | clothed CC0 human")
     scene.collection.children.link(characters)
 
     desk = import_asset(pack["metal_office_desk"], props)
@@ -332,26 +348,155 @@ def build():
     stage_asset(desk, 2.05, (0.0, 0.0, 0.0))
     stage_asset(chair, 0.92, (0.0, -1.35, 0.0))
     stage_asset(lamp, 0.95, (0.0, 0.08, 2.75))
-    stage_asset(crate, 0.34, (0.86, -0.86, 0.0))
+    stage_asset(crate, 0.34, (1.58, -0.13, 0.0))
+
     for obj in desk + chair + lamp + crate:
         add_passive_collision(obj)
-    pickup_prop = make_group_root(crate, props, "PROP | imported wooden crate pickup", (0.86, -0.86, 0.0))
+    grip_root, grip_position, crate_height = make_grip_root(crate, props)
+    if not 0.18 <= crate_height <= 0.65:
+        raise RuntimeError(f"Pickup prop dimensions are implausible: height={crate_height:.3f}m")
 
-    person_root, person_rig, person_objects = import_rigged_character(pack["fern_mannequin_man"], characters)
-    animate_person(person_root, person_rig, pickup_prop, scene)
+    (
+        controller, armature, human_meshes, bone_count, hand_name,
+        left_foot_name, right_foot_name, measured_height
+    ) = import_human(pack[HUMAN_ID], characters)
 
-    add_stage_floor()
-    key = add_area_light("LIGHT | warm motivated key", (1.5, -3.2, 4.8), (0, 0, 1), 850, (1.0, 0.73, 0.48), 4.0)
-    add_area_light("LIGHT | cool fill", (-3.5, -0.5, 2.8), (0, 0, 1), 520, (0.48, 0.64, 1.0), 3.0)
-    add_area_light("LIGHT | hard rim", (0, 3.5, 4.2), (0, 0, 1), 1100, (1.0, 0.84, 0.62), 2.2)
+    walk_action = find_action("walk")
+    idle_action = find_action("idle")
+    animation_data = armature.animation_data_create()
+    for old_track in list(animation_data.nla_tracks):
+        animation_data.nla_tracks.remove(old_track)
+    animation_data.action = None
+    track = animation_data.nla_tracks.new()
+    track.name = "HUMAN PERFORMANCE | walk to pickup and idle"
+    walk_strip = add_nla_strip(track, walk_action, 1, repeat=3.0, scale=FPS / 30.0)
+    walk_end = int(math.ceil(walk_strip.frame_end))
+    idle_start = max(1, walk_end - 6)
+    remaining = END - idle_start + 1
+    idle_length = max(1.0, float(idle_action.frame_range[1] - idle_action.frame_range[0]))
+    add_nla_strip(track, idle_action, idle_start, repeat=max(1.0, (remaining / (idle_length * (FPS / 30.0))) + 1.0), scale=FPS / 30.0)
+
+    walk_start = Vector((1.48, -1.72, 0.0))
+    walk_stop = Vector((1.48, -0.42, 0.0))
+    path_direction = (walk_stop - walk_start).normalized()
+    controller.location = walk_start
+    controller.keyframe_insert(data_path="location", frame=1)
+    controller.location = walk_stop
+    controller.keyframe_insert(data_path="location", frame=walk_end)
+    set_smooth_interpolation(controller, ("location",))
+
+    # Check the actual imported forward vector before the animation is saved.
+    scene.frame_set(walk_end)
+    bpy.context.view_layer.update()
+    hand_bone = armature.pose.bones.get(hand_name)
+    if hand_bone is None:
+        raise RuntimeError(f"Right hand pose bone is missing: {hand_name}")
+    hand_start = armature.matrix_world @ Vector(hand_bone.tail)
+
+    # The crate is staged beside the character's straight path. Its root is at
+    # the upper grip point, not its geometric centre, so the contact check is exact.
+    grip_position = grip_root.matrix_world.translation.copy()
+    horizontal_reach = math.hypot(grip_position.x - walk_stop.x, grip_position.y - walk_stop.y)
+    if horizontal_reach > 0.48:
+        raise RuntimeError(f"Crate is outside a normal arm reach: horizontal gap={horizontal_reach:.3f}m")
+    if abs(grip_position.z - crate_height) > 0.03:
+        raise RuntimeError("Crate grip origin is not at the top centre of the object")
+
+    hand_target = bpy.data.objects.new("IK TARGET | right hand crate grip", None)
+    characters.objects.link(hand_target)
+    hand_target.empty_display_type = "SPHERE"
+    hand_target.empty_display_size = 0.045
+    hand_target.location = hand_start
+
+    pole_target = bpy.data.objects.new("IK POLE | right elbow", None)
+    characters.objects.link(pole_target)
+    pole_target.empty_display_type = "CIRCLE"
+    pole_target.empty_display_size = 0.12
+    pole_target.location = (walk_stop.x + 0.52, walk_stop.y + 0.12, 0.95)
+
+    ik = hand_bone.constraints.new("IK")
+    ik.name = "QUALITY GATE | right hand reaches the actual crate grip"
+    ik.target = hand_target
+    ik.pole_target = pole_target
+    ik.chain_count = 3
+    ik.use_tail = True
+    ik.use_stretch = False
+    ik.influence = 0.0
+    ik.keyframe_insert(data_path="influence", frame=walk_end)
+    ik.influence = 1.0
+    ik.keyframe_insert(data_path="influence", frame=walk_end + 4)
+
+    contact_frame = walk_end + 36
+    lift_frame = contact_frame + 16
+    hold_frame = contact_frame + 30
+    keyframe_hand_target(
+        hand_target, hand_start, grip_position, walk_end,
+        contact_frame, lift_frame, hold_frame
+    )
+
+    # The crate remains on the floor until the hand reaches the grip point.
+    # It then follows the very same IK target, with no preserved spatial offset.
+    attach = grip_root.constraints.new("COPY_LOCATION")
+    attach.name = "QUALITY GATE | zero-offset hand-to-crate attachment"
+    attach.target = hand_target
+    attach.use_offset = False
+    attach.owner_space = "WORLD"
+    attach.target_space = "WORLD"
+    attach.influence = 0.0
+    attach.keyframe_insert(data_path="influence", frame=contact_frame - 1)
+    attach.influence = 1.0
+    attach.keyframe_insert(data_path="influence", frame=contact_frame + 1)
+
+    # Subtle head tracking keeps the character visually engaged with the action.
+    head_name = find_bone(armature, ("Head", "head"))
+    head = armature.pose.bones[head_name]
+    head.rotation_mode = "XYZ"
+    scene.frame_set(walk_end)
+    base_head_rotation = head.rotation_euler.copy()
+    head.rotation_euler = base_head_rotation
+    head.keyframe_insert(data_path="rotation_euler", frame=walk_end)
+    head.rotation_euler = (base_head_rotation.x + math.radians(-3), base_head_rotation.y, base_head_rotation.z)
+    head.keyframe_insert(data_path="rotation_euler", frame=contact_frame)
+    head.rotation_euler = base_head_rotation
+    head.keyframe_insert(data_path="rotation_euler", frame=lift_frame + 8)
+
+    floor = add_stage_floor()
+    key = add_area_light("LIGHT | warm motivated key", (1.5, -3.2, 4.8), (1.2, -0.2, 0.9), 850, (1.0, 0.73, 0.48), 4.0)
+    add_area_light("LIGHT | cool fill", (-3.5, -0.5, 2.8), (1.2, -0.2, 0.9), 520, (0.48, 0.64, 1.0), 3.0)
+    add_area_light("LIGHT | hard rim", (0.0, 3.5, 4.2), (1.2, -0.2, 0.9), 1100, (1.0, 0.84, 0.62), 2.2)
     add_camera()
-
     key.data.keyframe_insert(data_path="energy", frame=1)
     key.keyframe_insert(data_path="location", frame=1)
     key.data.energy = 920
     key.location = (2.0, -2.8, 4.5)
     key.data.keyframe_insert(data_path="energy", frame=END)
     key.keyframe_insert(data_path="location", frame=END)
+
+    # Metadata consumed by the independent hard-gate validator.
+    scene["human_asset_id"] = HUMAN_ID
+    scene["human_controller_name"] = controller.name
+    scene["human_armature_name"] = armature.name
+    scene["human_mesh_names"] = json.dumps([obj.name for obj in human_meshes])
+    scene["hand_bone_name"] = hand_name
+    scene["left_foot_bone_name"] = left_foot_name or ""
+    scene["right_foot_bone_name"] = right_foot_name or ""
+    scene["hand_target_name"] = hand_target.name
+    scene["crate_root_name"] = grip_root.name
+    scene["crate_mesh_names"] = json.dumps([obj.name for obj in crate])
+    scene["static_collision_mesh_names"] = json.dumps([obj.name for obj in desk + chair + lamp])
+    scene["floor_collision_name"] = floor.name
+    scene["walk_start_frame"] = 1
+    scene["walk_end_frame"] = walk_end
+    scene["pickup_contact_frame"] = contact_frame
+    scene["pickup_lift_frame"] = lift_frame
+    scene["pickup_hold_frame"] = hold_frame
+    scene["benchmark_frame"] = min(END, hold_frame + 8)
+    scene["expected_path_x"] = float(walk_start.x)
+    scene["expected_path_y_direction"] = 1.0
+    scene["expected_character_height_m"] = 1.75
+    scene["expected_crate_height_m"] = float(crate_height)
+    scene["expected_contact_tolerance_m"] = 0.07
+    scene["quality_gate_version"] = "2.0"
 
     OUT.mkdir(parents=True, exist_ok=True)
     scene.frame_set(1)
@@ -366,15 +511,16 @@ def build():
     scene.render.filepath = str(OUT / "fern_character_pickup_test.mp4")
     scene.render.use_file_extension = True
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "fern_character_pickup_test.blend"))
-    print("Scene built: existing factory set + imported CC0 crate + CC BY 4.0 rigged mannequin.")
-    print(f"Character credit: {pack['fern_mannequin_man']['attribution']}")
-    print(f"Duration: {SECONDS}s / {END} frames at {FPS} fps. Output: {scene.render.filepath}")
+    print(f"[human] Clothed CC0 character: {bone_count} bones, height {measured_height:.3f}m")
+    print(f"[walk] Straight path {tuple(walk_start)} -> {tuple(walk_stop)}; frames 1-{walk_end}")
+    print(f"[pickup] Crate grip {tuple(grip_position)}; human hand {hand_name}; contact frame {contact_frame}")
+    print(f"[pickup] Lift frame {lift_frame}; hold frame {hold_frame}; crate height {crate_height:.3f}m")
+    print(f"[render] Duration {SECONDS}s / {END} frames at {FPS} fps, 1280x720")
+    print(f"[license] {pack[HUMAN_ID]['attribution']}")
 
 if __name__ == "__main__":
     try:
         build()
-        if "--render" in sys.argv:
-            bpy.ops.render.render(animation=True)
     except Exception:
         import traceback
         traceback.print_exc()
