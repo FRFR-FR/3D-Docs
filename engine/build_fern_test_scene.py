@@ -304,16 +304,50 @@ def import_human(record, collection):
         for old_track in list(armature.animation_data.nla_tracks):
             armature.animation_data.nla_tracks.remove(old_track)
 
-    # Align the source's real +Z forward axis to the scene's +Y walk path
-    # before measuring height. Measuring before rotation can select the wrong axis.
-    imported_forward = armature.matrix_world.to_3x3() @ Vector((0.0, 0.0, 1.0))
-    if imported_forward.length < 0.5:
-        raise RuntimeError("Could not determine the imported character's forward axis")
+    # The GLB is authored Y-up and +Z-forward (its vendor dimensions are
+    # X=width, Y=height, Z=depth). Align BOTH its up and forward axes. Rotating
+    # only +Z can turn the character upside down when the importer has already
+    # converted the GLTF Y-up basis to Blender Z-up.
+    imported_basis = armature.matrix_world.to_3x3()
+    source_up_raw = imported_basis @ Vector((0.0, 1.0, 0.0))
+    source_forward_raw = imported_basis @ Vector((0.0, 0.0, 1.0))
+    if source_up_raw.length < 0.5 or source_forward_raw.length < 0.5:
+        raise RuntimeError("Could not determine the imported character's up/forward axes")
+    source_forward = source_forward_raw.normalized()
+    source_up = source_up_raw.normalized()
+    source_up = (source_up - source_forward * source_up.dot(source_forward)).normalized()
+    if abs(source_up.dot(source_forward)) > 0.01:
+        raise RuntimeError("Imported up and forward axes are not orthogonal")
+
+    source_right = source_up.cross(source_forward).normalized()
+    target_up = Vector((0.0, 0.0, 1.0))
+    target_forward = Vector((0.0, 1.0, 0.0))
+    target_right = target_up.cross(target_forward).normalized()
+    source_basis = Matrix((source_right, source_up, source_forward)).transposed()
+    target_basis = Matrix((target_right, target_up, target_forward)).transposed()
+    orientation_correction = (target_basis @ source_basis.transposed()).to_quaternion()
+
     controller.rotation_mode = "QUATERNION"
-    controller.rotation_quaternion = imported_forward.normalized().rotation_difference(Vector((0, 1, 0)))
+    controller.rotation_quaternion = orientation_correction
     controller.location = (0.0, 0.0, 0.0)
     bpy.context.scene.frame_set(1)
     bpy.context.view_layer.update()
+
+    aligned_up = (controller.rotation_quaternion @ source_up).normalized()
+    aligned_forward = (controller.rotation_quaternion @ source_forward).normalized()
+    up_dot = float(aligned_up.dot(target_up))
+    forward_dot = float(aligned_forward.dot(target_forward))
+    if up_dot < 0.999 or forward_dot < 0.999:
+        raise RuntimeError(
+            f"Character basis alignment failed: up dot={up_dot:.5f}, "
+            f"forward dot={forward_dot:.5f}; source up={tuple(source_up)}, "
+            f"source forward={tuple(source_forward)}"
+        )
+    print(
+        f"[human] Aligned asset Y-up/+Z-forward basis to scene Z-up/+Y-forward; "
+        f"up dot={up_dot:.5f}, forward dot={forward_dot:.5f}; "
+        f"source world up={tuple(source_up_raw)}, source world forward={tuple(source_forward_raw)}"
+    )
 
     low, high = evaluated_world_bounds(meshes)
     dimensions = high - low
@@ -326,9 +360,9 @@ def import_human(record, collection):
     horizontal_depth = min(source_dimensions[0], source_dimensions[1])
     if horizontal_depth > height * 0.65:
         raise RuntimeError(
-            "Human proportions are implausible after axis correction: "
+            "Human proportions are implausible after full up/forward basis correction: "
             f"height={height:.3f}m, narrow horizontal dimension={horizontal_depth:.3f}m, "
-            f"bounds={source_dimensions}"
+            f"bounds={source_dimensions}; expected source approx 1.37x1.79x0.38m"
         )
 
     scale = 1.75 / height
