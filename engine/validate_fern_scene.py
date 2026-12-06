@@ -185,21 +185,22 @@ def main():
     # if the acting subject or prop is cropped out of frame.
     camera_ranges = []
     framing_frames = sorted(set((walk_start, (walk_start + walk_end) // 2, contact, hold)))
-    for frame in framing_frames:
-        scene.frame_set(frame)
-        bpy.context.view_layer.update()
-        human_low, human_high = get_mesh_bounds(human_meshes, evaluated=True)
-        crate_low, crate_high = get_mesh_bounds(crate_meshes, evaluated=True)
-        points = bounds_corners(human_low, human_high) + bounds_corners(crate_low, crate_high)
-        projected = [world_to_camera_view(scene, scene.camera, point) for point in points]
-        xs = [float(point.x) for point in projected]
-        ys = [float(point.y) for point in projected]
-        depths = [float(point.z) for point in projected]
-        camera_ranges.append({
-            "frame": frame, "min_x": min(xs), "max_x": max(xs),
-            "min_y": min(ys), "max_y": max(ys), "min_depth": min(depths),
-        })
-    frame_coverage_ok = all(
+    if camera_ok:
+        for frame in framing_frames:
+            scene.frame_set(frame)
+            bpy.context.view_layer.update()
+            human_low, human_high = get_mesh_bounds(human_meshes, evaluated=True)
+            crate_low, crate_high = get_mesh_bounds(crate_meshes, evaluated=True)
+            points = bounds_corners(human_low, human_high) + bounds_corners(crate_low, crate_high)
+            projected = [world_to_camera_view(scene, scene.camera, point) for point in points]
+            xs = [float(point.x) for point in projected]
+            ys = [float(point.y) for point in projected]
+            depths = [float(point.z) for point in projected]
+            camera_ranges.append({
+                "frame": frame, "min_x": min(xs), "max_x": max(xs),
+                "min_y": min(ys), "max_y": max(ys), "min_depth": min(depths),
+            })
+    frame_coverage_ok = camera_ok and all(
         item["min_x"] >= -0.02 and item["max_x"] <= 1.02
         and item["min_y"] >= -0.02 and item["max_y"] <= 1.02
         and item["min_depth"] > 0.0
