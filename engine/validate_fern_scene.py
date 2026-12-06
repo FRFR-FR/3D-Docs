@@ -373,10 +373,15 @@ def main():
         or obj.rigid_body.type != "PASSIVE"
         or obj.rigid_body.collision_shape != "MESH"
     ]
+    non_kinematic_crate = [
+        obj.name for obj in crate_meshes
+        if obj.rigid_body is not None and not obj.rigid_body.kinematic
+    ]
     record(
         "physical_collision_bodies",
-        not missing_collision,
-        f"{len(collision_objects)} passive mesh colliders; missing={missing_collision}"
+        not missing_collision and not non_kinematic_crate,
+        f"{len(collision_objects)} passive mesh colliders; missing={missing_collision}; "
+        f"crate colliders not animation-driven={non_kinematic_crate}"
     )
 
     scene.frame_set(contact - 2)
