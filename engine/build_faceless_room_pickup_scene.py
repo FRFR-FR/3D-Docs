@@ -172,24 +172,45 @@ def create_rigged_faceless_character(rig_path: Path):
     while root.parent is not None and root.parent in imported_set:
         root = root.parent
 
-    figure_meshes = [
+    # This mannequin GLB includes an auxiliary Icosphere alongside the actual rigged body.
+    # Select only meshes with an Armature modifier targeting the imported native rig.
+    imported_meshes = [
         obj for obj in imported
         if obj.type == "MESH" and not obj.hide_render
     ]
+    figure_meshes = [
+        obj for obj in imported_meshes
+        if obj.vertex_groups and any(
+            modifier.type == "ARMATURE" and modifier.object == rig
+            for modifier in obj.modifiers
+        )
+    ]
     if not figure_meshes:
-        raise RuntimeError("Native faceless mannequin GLB contains no visible mesh geometry")
+        summary = [
+            {
+                "name": obj.name,
+                "vertex_groups": len(obj.vertex_groups),
+                "armature_targets": [
+                    modifier.object.name if modifier.object else None
+                    for modifier in obj.modifiers if modifier.type == "ARMATURE"
+                ],
+            }
+            for obj in imported_meshes
+        ]
+        raise RuntimeError(
+            f"Native faceless mannequin contains no mesh skinned to its imported rig: {summary}"
+        )
+
+    # Remove auxiliary, unskinned mesh geometry such as the source Icosphere.
+    # It is not part of the character and must never appear in the final shot.
+    for auxiliary in imported_meshes:
+        if auxiliary not in figure_meshes:
+            log(f"Removing auxiliary unskinned mannequin mesh: {auxiliary.name}")
+            bpy.data.objects.remove(auxiliary, do_unlink=True)
 
     bone_names = {bone.name for bone in rig.data.bones}
     skin_report = []
     for obj in figure_meshes:
-        armature_modifiers = [
-            modifier for modifier in obj.modifiers
-            if modifier.type == "ARMATURE" and modifier.object == rig
-        ]
-        if not armature_modifiers or not obj.vertex_groups:
-            raise RuntimeError(
-                f"Native mannequin mesh is not already skinned to its imported rig: {obj.name}"
-            )
         matching_groups = {group.name for group in obj.vertex_groups} & bone_names
         used_groups = set()
         for vertex in obj.data.vertices:
@@ -200,6 +221,11 @@ def create_rigged_faceless_character(rig_path: Path):
                         used_groups.add(group_name)
         if not used_groups:
             raise RuntimeError(f"Native mannequin mesh has no bone-weight assignments: {obj.name}")
+        if len(used_groups) < 12:
+            raise RuntimeError(
+                f"Native mannequin mesh uses too few deform bones: "
+                f"{obj.name} -> {len(used_groups)}"
+            )
         skin_report.append({
             "mesh": obj.name,
             "vertices": len(obj.data.vertices),
