@@ -201,6 +201,34 @@ def main():
         {"crate_bottom_z_m": round(crate_low.z, 4), "crate_top_z_m": round(crate_high.z, 4)}
     )
 
+    # The crate must stay put while the character is still approaching it.
+    stationary_frames = sorted(set((
+        walk_start,
+        (walk_start + walk_end) // 2,
+        walk_end,
+        max(walk_end, contact - 2),
+    )))
+    stationary_positions = []
+    for frame in stationary_frames:
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        stationary_positions.append(crate_root.matrix_world.translation.copy())
+    reference_position = stationary_positions[0]
+    precontact_drift = max(
+        (position - reference_position).length for position in stationary_positions
+    )
+    if precontact_drift > 0.005:
+        raise RuntimeError(
+            f"Crate moves before hand contact: drift={precontact_drift:.4f}m "
+            f"at frames={stationary_frames}"
+        )
+    record(
+        "crate_stationary_until_contact",
+        True,
+        f"pre-contact root drift={precontact_drift:.4f}m across frames={stationary_frames}",
+        {"precontact_max_drift_m": round(precontact_drift, 5)}
+    )
+
     # Contact must be made at the actual hand end-effector; the object may not
     # preserve a remote Child-Of offset or jump toward the hand.
     scene.frame_set(contact)
