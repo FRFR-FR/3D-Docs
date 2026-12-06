@@ -148,6 +148,15 @@ jobs:
           print(f"Asset manifest passed: {len(ids)} unique records; native faceless mannequin licence and SHA-256 verified.")
           PY
 
+      - name: Clean isolated output from older attempts
+        shell: bash
+        run: |
+          set -euo pipefail
+          # This is only the new 5-second test output directory. Original renders
+          # and the successful legacy scene are stored elsewhere and are untouched.
+          rm -rf output/faceless_interior_pickup_test
+          mkdir -p output/faceless_interior_pickup_test
+
       - name: Assemble separate faceless interior scene
         run: .tools/blender/blender --background --python engine/build_faceless_room_pickup_scene.py
 

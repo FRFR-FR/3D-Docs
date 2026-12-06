@@ -30,6 +30,8 @@ ROOM_ID = "grab3d_hotel_room_2k"
 RIG_ID = "fern_mannequin_man"
 DESK_ID = "metal_office_desk"
 PROP_ID = "wooden_crate_01"
+CRATE_SUPPORT_MARGIN_M = 0.06
+DESK_FRONT_REACH_OFFSET_M = 0.08
 
 def log(message: str) -> None:
     print(f"[FACELESS_INTERIOR] {message}", flush=True)
@@ -405,6 +407,11 @@ def main() -> None:
     scene.cycles.samples = 24
     scene.cycles.use_denoising = True
     scene.cycles.preview_samples = 16
+    scene.cycles.use_adaptive_sampling = True
+    scene.cycles.adaptive_threshold = 0.015
+    scene.cycles.max_bounces = 6
+    scene.cycles.diffuse_bounces = 2
+    scene.cycles.glossy_bounces = 2
     scene.render.use_persistent_data = True
     scene.render.resolution_x, scene.render.resolution_y = 1280, 720
     scene.render.resolution_percentage = 100
@@ -567,12 +574,52 @@ def main() -> None:
     person_root.rotation_euler.z = yaw
     person_root.keyframe_insert(data_path="rotation_euler", frame=walk_end)
 
-    # Place the imported desk directly under the hand/crate contact point.
+    # Solve the tabletop layout from the measured imported desk/crate dimensions.
+    # The hand stays at the crate center; the desk shifts around it so the crate has
+    # a real support margin instead of being staged on the front edge.
+    target_desk_width = 1.45
+    desk_xy_scale = target_desk_width / max(desk_dims.x, 0.001)
+    planned_desk_depth = desk_dims.y * desk_xy_scale
+    planned_crate_width = prop_dims.x * crate_scale
+    planned_crate_depth = prop_dims.y * crate_scale
+    planned_x_margin = (target_desk_width - planned_crate_width) * 0.5
+    available_y_offset = (
+        (planned_desk_depth - planned_crate_depth) * 0.5
+        - CRATE_SUPPORT_MARGIN_M
+    )
+    if planned_x_margin < CRATE_SUPPORT_MARGIN_M:
+        raise RuntimeError(
+            f"Imported crate is too wide for a safe desk support margin: "
+            f"crate_half_width={planned_crate_width/2:.3f}m; "
+            f"desk_half_width={target_desk_width/2:.3f}m; "
+            f"available_margin={planned_x_margin:.3f}m; "
+            f"required={CRATE_SUPPORT_MARGIN_M:.3f}m"
+        )
+    if available_y_offset < 0.0:
+        raise RuntimeError(
+            f"Imported crate is too deep for the desk: "
+            f"desk_depth={planned_desk_depth:.3f}m; "
+            f"crate_depth={planned_crate_depth:.3f}m; "
+            f"required_edge_clearance={CRATE_SUPPORT_MARGIN_M:.3f}m"
+        )
+    # Keep a small reach-side offset while retaining at least 60 mm of support
+    # clearance on every edge. The offset is calculated, not hard-coded against
+    # the current model's particular dimensions.
+    desk_front_offset = min(
+        DESK_FRONT_REACH_OFFSET_M,
+        available_y_offset * 0.40,
+    )
+    log(
+        f"Desk/crate layout solver: desk={target_desk_width:.3f}x"
+        f"{planned_desk_depth:.3f}m; crate={planned_crate_width:.3f}x"
+        f"{planned_crate_depth:.3f}m; desk_front_offset={desk_front_offset:.3f}m; "
+        f"minimum_required_support={CRATE_SUPPORT_MARGIN_M:.3f}m"
+    )
     set_group_top_to(
         desk_objects,
-        (hand_position.x, hand_position.y + 0.20),
+        (hand_position.x, hand_position.y + desk_front_offset),
         target_desk_top,
-        target_width=1.45,
+        target_width=target_desk_width,
     )
     placed_desk_low, placed_desk_high, _desk_center, _desk_dims = bounds(desk_meshes)
     desk_floor_error = placed_desk_low.z - floor_z
@@ -598,17 +645,26 @@ def main() -> None:
         raise RuntimeError(
             f"Imported crate is not resting on the tabletop: gap={crate_table_gap:.3f}m"
         )
-    if (
-        placed_prop_low.x < placed_desk_low.x + 0.015
-        or placed_prop_high.x > placed_desk_high.x - 0.015
-        or placed_prop_low.y < placed_desk_low.y + 0.015
-        or placed_prop_high.y > placed_desk_high.y - 0.015
-    ):
+    support_margins = {
+        "left_x": float(placed_prop_low.x - placed_desk_low.x),
+        "right_x": float(placed_desk_high.x - placed_prop_high.x),
+        "front_y": float(placed_prop_low.y - placed_desk_low.y),
+        "back_y": float(placed_desk_high.y - placed_prop_high.y),
+    }
+    minimum_support_margin = min(support_margins.values())
+    if minimum_support_margin < CRATE_SUPPORT_MARGIN_M:
         raise RuntimeError(
-            "Imported crate does not fit fully on the desk surface: "
+            "Imported crate does not have the required desk support clearance: "
+            f"margins={json.dumps(support_margins)}; "
+            f"minimum={minimum_support_margin:.4f}m; "
+            f"required={CRATE_SUPPORT_MARGIN_M:.4f}m; "
             f"crate=({tuple(placed_prop_low)}, {tuple(placed_prop_high)}); "
             f"desk=({tuple(placed_desk_low)}, {tuple(placed_desk_high)})"
         )
+    log(
+        f"Desk/crate support margins passed: {json.dumps(support_margins)}; "
+        f"minimum={minimum_support_margin:.3f}m"
+    )
     prop_anchor = make_group_anchor(prop_objects, "PROP | imported CC0 wooden crate")
     scene.frame_set(contact_frame)
     bpy.context.view_layer.update()
@@ -729,6 +785,8 @@ def main() -> None:
     scene["desk_top_z"] = float(target_desk_top)
     scene["expected_forward_world"] = json.dumps([float(v) for v in travel_direction])
     scene["expected_contact_tolerance_m"] = 0.08
+    scene["crate_support_margin_m"] = CRATE_SUPPORT_MARGIN_M
+    scene["desk_front_reach_offset_m"] = float(desk_front_offset)
     scene["character_z_adjustment_m"] = float(character_z_adjustment)
 
     report = {
@@ -751,6 +809,9 @@ def main() -> None:
             "hand_bone": hand_name,
             "contact_error_m": round(contact_error, 4),
             "crate_on_table_gap_m": round(crate_table_gap, 4),
+            "support_margins_m": {key: round(value, 4) for key, value in support_margins.items()},
+            "minimum_support_margin_m": round(minimum_support_margin, 4),
+            "desk_front_reach_offset_m": round(desk_front_offset, 4),
             "prop_in_front": True,
             "camera_on_front_side": True,
         },

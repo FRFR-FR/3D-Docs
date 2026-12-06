@@ -273,14 +273,21 @@ def main():
     crate_gap = prop_low.z - desk_high.z
     if abs(crate_gap) > 0.025:
         raise RuntimeError(f"Crate is not resting on the tabletop: gap={crate_gap:.3f}m")
-    support_margin = 0.015
-    if (
-        prop_low.x < desk_low.x + support_margin
-        or prop_high.x > desk_high.x - support_margin
-        or prop_low.y < desk_low.y + support_margin
-        or prop_high.y > desk_high.y - support_margin
-    ):
-        raise RuntimeError("Crate does not fit fully within the imported desk's support surface")
+    support_margin = float(scene["crate_support_margin_m"])
+    support_margins = {
+        "left_x": float(prop_low.x - desk_low.x),
+        "right_x": float(desk_high.x - prop_high.x),
+        "front_y": float(prop_low.y - desk_low.y),
+        "back_y": float(desk_high.y - prop_high.y),
+    }
+    minimum_support_margin = min(support_margins.values())
+    if minimum_support_margin < support_margin - 0.002:
+        raise RuntimeError(
+            "Crate support clearance is below the required minimum: "
+            f"margins={json.dumps(support_margins)}; "
+            f"minimum={minimum_support_margin:.4f}m; "
+            f"required={support_margin:.4f}m"
+        )
     if (
         desk_low.x < room_low.x + 0.05 or desk_high.x > room_high.x - 0.05
         or desk_low.y < room_low.y + 0.05 or desk_high.y > room_high.y - 0.05
@@ -289,7 +296,9 @@ def main():
     record(
         checks, "desk_crate_support_and_placement", True,
         f"desk bottom={desk_low.z:.3f}m; tabletop={desk_high.z:.3f}m; "
-        f"crate/table gap={crate_gap:.3f}m"
+        f"crate/table gap={crate_gap:.3f}m; "
+        f"minimum support margin={minimum_support_margin:.3f}m; "
+        f"edge margins={json.dumps(support_margins)}"
     )
 
     collider_failures = [
