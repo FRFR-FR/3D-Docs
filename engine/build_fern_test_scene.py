@@ -20,7 +20,13 @@ HUMAN_ID = "fern_casual_human"
 
 def load_records():
     data = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    return {item["id"]: item for item in data.get("assets", [])}
+    assets = data.get("assets", [])
+    if not isinstance(assets, list):
+        raise TypeError("Asset registry 'assets' must be a JSON array")
+    ids = [item.get("id") for item in assets if isinstance(item, dict)]
+    if len(ids) != len(assets) or len(ids) != len(set(ids)):
+        raise ValueError("Asset registry contains malformed or duplicate asset IDs")
+    return {item["id"]: item for item in assets}
 
 def verify_asset(record):
     required = ("local_path", "source_url", "creator", "license", "attribution", "sha256")
@@ -29,7 +35,13 @@ def verify_asset(record):
         raise ValueError(f"{record.get('id')} missing provenance fields: {missing}")
     if record["license"] not in {"CC0 1.0", "CC BY 4.0"}:
         raise ValueError(f"Unapproved asset license: {record['license']}")
+    if not str(record["source_url"]).startswith("https://"):
+        raise ValueError(f"Asset source must be HTTPS: {record['source_url']}")
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", str(record["sha256"])):
+        raise ValueError(f"Asset SHA-256 is malformed: {record.get('id')}")
     path = (ROOT / record["local_path"]).resolve()
+    if not path.is_relative_to(ROOT.resolve()):
+        raise ValueError(f"Asset path escapes the repository: {record['local_path']}")
     if not path.is_file():
         raise FileNotFoundError(path)
     digest = hashlib.sha256()
@@ -201,6 +213,7 @@ def import_human(record, collection):
         raise RuntimeError(f"Visible model is not a full humanoid rig: {skin_bones} bones")
     names = {bone.name for bone in armature.data.bones}
     right_hand = find_bone(armature, ("RightHand", "Hand_R", "HandR", "RHand"))
+    hips = find_bone(armature, ("Hips", "Hip", "Pelvis"), required=False)
     left_foot = find_bone(armature, ("LeftFoot", "Foot_L", "FootL", "LFoot"), required=False)
     right_foot = find_bone(armature, ("RightFoot", "Foot_R", "FootR", "RFoot"), required=False)
 
@@ -288,7 +301,7 @@ def import_human(record, collection):
                 roughness = shader.inputs.get("Roughness")
                 if roughness is not None:
                     roughness.default_value = max(0.48, float(roughness.default_value))
-    return controller, armature, meshes, skin_bones, right_hand, left_foot, right_foot, height, ground_offset
+    return controller, armature, meshes, skin_bones, right_hand, left_foot, right_foot, hips, height, ground_offset
 
 def add_passive_collision(obj, friction=0.75):
     if obj.type != "MESH":
@@ -464,7 +477,7 @@ def build():
 
     (
         controller, armature, human_meshes, bone_count, hand_name,
-        left_foot_name, right_foot_name, measured_height, ground_offset
+        left_foot_name, right_foot_name, hips_name, measured_height, ground_offset
     ) = import_human(pack[HUMAN_ID], characters)
 
     walk_action = find_action("walk")
@@ -650,6 +663,7 @@ def build():
     scene["hand_bone_name"] = hand_name
     scene["left_foot_bone_name"] = left_foot_name or ""
     scene["right_foot_bone_name"] = right_foot_name or ""
+    scene["hips_bone_name"] = hips_name or ""
     scene["hand_target_name"] = hand_target.name
     scene["crate_root_name"] = grip_root.name
     scene["crate_mesh_names"] = json.dumps([obj.name for obj in crate])
