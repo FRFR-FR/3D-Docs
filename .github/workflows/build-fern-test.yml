@@ -26,7 +26,7 @@ on:
         default: 2k
 
 concurrency:
-  group: fern-human-pickup-\${{ github.ref }}
+  group: fern-human-pickup-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -48,9 +48,9 @@ jobs:
             ~/.cache/pip
             assets/library/polyhaven
             assets/library/characters
-          key: blender-5.2.5-human-pickup-\${{ runner.os }}-\${{ hashFiles('requirements.txt') }}
+          key: blender-5.2.5-human-pickup-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
           restore-keys: |
-            blender-5.2.5-human-pickup-\${{ runner.os }}-
+            blender-5.2.5-human-pickup-${{ runner.os }}-
 
       - name: Install Blender 5.2.5 and FFmpeg
         shell: bash
@@ -78,10 +78,10 @@ jobs:
               "https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
             )
             installed="false"
-            for url in "\${urls[@]}"; do
+            for url in "${urls[@]}"; do
               echo "Trying verified Blender mirror: $url"
               rm -f "$archive"
-              if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 1500 \\
+              if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 1500 \
                     -A "FRFR-3D-Docs-build/1.0" "$url" -o "$archive"; then
                 echo "Mirror download failed; trying the next mirror."
                 continue
@@ -132,7 +132,7 @@ jobs:
 
       - name: Download and verify licensed 2K set assets
         env:
-          POLYHAVEN_RESOLUTION: \${{ inputs.resolution || '2k' }}
+          POLYHAVEN_RESOLUTION: ${{ inputs.resolution || '2k' }}
         run: python engine/polyhaven_sync.py
 
       - name: Download and verify smooth clothed human
@@ -176,8 +176,8 @@ jobs:
           test -s "$project"
           .tools/blender/blender --background "$project" -a
           test -s "$video"
-          ffprobe -count_frames -v error -select_streams v:0 \\
-            -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames \\
+          ffprobe -count_frames -v error -select_streams v:0 \
+            -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames \
             -show_entries format=duration,size -of json "$video" > /tmp/video_probe.json
           python - <<'PY'
           import json
