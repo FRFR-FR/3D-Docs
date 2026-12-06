@@ -120,18 +120,56 @@ def set_linear_interpolation(obj, paths=("location",)):
 
 
 def stage_asset(objects, target_width, location):
+    """Scale/position an imported asset as one hierarchy without double transforms."""
     low, high = world_bounds(objects)
     dimensions = high - low
     factor = target_width / max(dimensions.x, dimensions.y, 0.001)
     center = (low + high) * 0.5
     offset = Vector(location)
-    for obj in objects:
-        matrix = obj.matrix_world.copy()
-        matrix.translation = (matrix.translation - center) * factor
-        matrix.translation.z += -low.z * factor
-        matrix.translation += offset
-        obj.matrix_world = matrix
-        obj.scale = obj.scale * factor
+    object_set = set(objects)
+    top_level = [obj for obj in objects if obj.parent not in object_set]
+    if not top_level:
+        raise RuntimeError("Imported set asset has no top-level objects")
+
+    root = bpy.data.objects.new("STAGE ROOT | imported asset group", None)
+    bpy.context.scene.collection.objects.link(root)
+    root.empty_display_type = "PLAIN_AXES"
+    root.empty_display_size = 0.12
+    for obj in top_level:
+        world = obj.matrix_world.copy()
+        obj.parent = root
+        obj.matrix_parent_inverse = Matrix.Identity(4)
+        obj.matrix_world = world
+
+    root.scale = (factor, factor, factor)
+    root.location = (
+        offset.x - center.x * factor,
+        offset.y - center.y * factor,
+        offset.z - low.z * factor,
+    )
+    bpy.context.view_layer.update()
+
+    placed_low, placed_high = world_bounds(objects)
+    placed_dimensions = placed_high - placed_low
+    horizontal_center = Vector(((placed_low.x + placed_high.x) * 0.5,
+                                (placed_low.y + placed_high.y) * 0.5))
+    expected_center = Vector((offset.x, offset.y))
+    if abs(float(placed_low.z - offset.z)) > 0.006:
+        raise RuntimeError(
+            f"Imported asset ground placement failed: bottom z={placed_low.z:.4f}m, "
+            f"expected={offset.z:.4f}m"
+        )
+    if (horizontal_center - expected_center).length > 0.01:
+        raise RuntimeError(
+            f"Imported asset centring failed: center={tuple(horizontal_center)}, "
+            f"expected={tuple(expected_center)}"
+        )
+    if abs(max(placed_dimensions.x, placed_dimensions.y) - target_width) > 0.015:
+        raise RuntimeError(
+            f"Imported asset scale failed: width={max(placed_dimensions.x, placed_dimensions.y):.3f}m, "
+            f"expected={target_width:.3f}m"
+        )
+    return root
 
 def set_smooth_interpolation(obj, paths=("location",)):
     animation = obj.animation_data
@@ -349,7 +387,11 @@ def make_grip_root(objects, collection):
     # otherwise retains the child's local transform, which adds the parent's
     # translation a second time and moves the crate away from its staged spot.
     parent_inverse = root.matrix_world.inverted()
-    for obj in objects:
+    object_set = set(objects)
+    top_level = [obj for obj in objects if obj.parent not in object_set]
+    if not top_level:
+        raise RuntimeError("Crate hierarchy has no top-level objects")
+    for obj in top_level:
         world = obj.matrix_world.copy()
         obj.parent = root
         obj.matrix_parent_inverse = parent_inverse
