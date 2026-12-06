@@ -1,0 +1,196 @@
+name: Build Pre-Rigged Human Two-Hand Pickup
+
+on:
+  push:
+    branches:
+      - fern-human-characters-pickup-repair-20261207
+    paths:
+      - 'engine/build_fern_human_pickup.py'
+      - 'engine/benchmark_fern_human_pickup.py'
+      - 'engine/character_sync.py'
+      - 'engine/polyhaven_sync.py'
+      - 'engine/build_fern_robot_repaired_scene.py'
+      - '.github/workflows/build-fern-human-pickup.yml'
+  workflow_dispatch:
+    inputs:
+      render:
+        description: Render the verified 10-second MP4
+        required: true
+        type: boolean
+        default: true
+      resolution:
+        description: Imported model and HDRI resolution
+        required: true
+        type: choice
+        options:
+          - 2k
+          - 4k
+        default: 2k
+
+concurrency:
+  group: fern-human-pickup-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-human-pickup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      OMP_NUM_THREADS: "4"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OMP_WAIT_POLICY: "PASSIVE"
+    steps:
+      - name: Check out human pickup branch
+        uses: actions/checkout@v4
+
+      - name: Restore Blender and imported asset cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tools/blender
+            ~/.cache/pip
+            assets/library/polyhaven
+            assets/library/characters
+          key: blender-5.2.5-pre-rigged-human-pickup-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            blender-5.2.5-pre-rigged-human-pickup-${{ runner.os }}-
+
+      - name: Install verified Blender 5.2.5 and FFmpeg
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xz-utils zstd gzip libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+          mkdir -p .tools/blender
+          BLENDER_BIN=".tools/blender/blender"
+          EXPECTED_VERSION="5.2.5"
+          if [ -x "$BLENDER_BIN" ]; then
+            cached_version="$("$BLENDER_BIN" --version 2>/dev/null | head -n 1 || true)"
+            if [[ "$cached_version" != *"$EXPECTED_VERSION"* ]]; then
+              rm -rf .tools/blender
+              mkdir -p .tools/blender
+            fi
+          fi
+          if [ ! -x "$BLENDER_BIN" ]; then
+            archive="/tmp/blender-5.2.5-linux-x64.tar.xz"
+            urls=(
+              "https://mirror.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+              "https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+            )
+            installed="false"
+            for url in "${urls[@]}"; do
+              rm -f "$archive"
+              if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 1500 "$url" -o "$archive"; then
+                continue
+              fi
+              bytes="$(stat -c '%s' "$archive")"
+              if [ "$bytes" -lt 300000000 ] || ! xz -t "$archive"; then
+                continue
+              fi
+              rm -rf /tmp/blender-unpack
+              mkdir -p /tmp/blender-unpack
+              if ! tar -xJf "$archive" -C /tmp/blender-unpack; then
+                continue
+              fi
+              blender_bin="$(find /tmp/blender-unpack -type f -name blender -perm /111 -print -quit || true)"
+              if [ -z "$blender_bin" ]; then
+                continue
+              fi
+              cp -a "$(dirname "$blender_bin")/." .tools/blender/
+              actual_version="$("$BLENDER_BIN" --version 2>/dev/null | head -n 1 || true)"
+              if [[ "$actual_version" == *"$EXPECTED_VERSION"* ]]; then
+                installed="true"
+                break
+              fi
+              rm -rf .tools/blender
+              mkdir -p .tools/blender
+            done
+            if [ "$installed" != "true" ]; then
+              echo "ERROR: Blender $EXPECTED_VERSION could not be installed from the verified mirrors."
+              exit 1
+            fi
+          fi
+          version="$("$BLENDER_BIN" --version | head -n 1)"
+          echo "Verified renderer: $version"
+          [[ "$version" == *"$EXPECTED_VERSION"* ]]
+          "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5, 2, 5); print('Blender Python:', bpy.app.version_string)"
+
+      - name: Verify only the required download dependency
+        run: |
+          python - <<'PY'
+          try:
+              import requests
+              print("requests available; no unused image/video packages installed")
+          except ImportError:
+              import subprocess, sys
+              subprocess.check_call([sys.executable, "-m", "pip", "install", "--user", "requests>=2.32,<3"])
+          PY
+
+      - name: Download original CC0 environment assets
+        env:
+          POLYHAVEN_RESOLUTION: ${{ inputs.resolution || '2k' }}
+        run: python engine/polyhaven_sync.py
+
+      - name: Download and verify all pre-rigged human models
+        run: python engine/character_sync.py
+
+      - name: Assemble floor-standing humans and two-hand pickup
+        run: .tools/blender/blender --background --threads 4 --python engine/build_fern_human_pickup.py
+
+      - name: Benchmark floor contact and both palms
+        if: ${{ github.event_name == 'push' || inputs.render }}
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          project="output/fern_human_pickup_repaired/fern_human_pickup_repaired.blend"
+          test -s "$project"
+          .tools/blender/blender --background --threads 4 "$project" --python engine/benchmark_fern_human_pickup.py
+
+      - name: Render and verify 10-second 720p MP4
+        if: ${{ github.event_name == 'push' || inputs.render }}
+        timeout-minutes: 165
+        shell: bash
+        run: |
+          set -euo pipefail
+          project="output/fern_human_pickup_repaired/fern_human_pickup_repaired.blend"
+          video="output/fern_human_pickup_repaired/fern_human_pickup_repaired.mp4"
+          test -s "$project"
+          .tools/blender/blender --background --threads 4 "$project" -a
+          test -s "$video"
+          ffprobe -count_frames -v error \
+            -show_entries stream=codec_name,width,height,r_frame_rate,avg_frame_rate,nb_read_frames \
+            -show_entries format=duration,size -of json "$video" > /tmp/fern_human_pickup_probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          info = json.loads(Path("/tmp/fern_human_pickup_probe.json").read_text())
+          videos = [stream for stream in info["streams"] if stream.get("codec_name") == "h264"]
+          assert len(videos) == 1, info
+          video = videos[0]
+          assert (video["width"], video["height"]) == (1280, 720), video
+          assert video["r_frame_rate"] == "24/1" and video["avg_frame_rate"] == "24/1", video
+          assert int(video.get("nb_read_frames", 0)) == 240, video
+          duration = float(info["format"]["duration"])
+          size = int(info["format"].get("size", 0))
+          assert abs(duration - 10.0) < 0.03, duration
+          assert size > 500_000, size
+          print(f"VERIFIED MP4: 1280x720, 24fps, 240 frames, {duration:.3f}s, {size:,} bytes")
+          PY
+
+      - name: Upload human pickup scene, MP4, validation and credits
+        uses: actions/upload-artifact@v4
+        with:
+          name: fern-pre-rigged-humans-two-hand-pickup-720p
+          path: |
+            output/fern_human_pickup_repaired/fern_human_pickup_repaired.blend
+            output/fern_human_pickup_repaired/fern_human_pickup_repaired.mp4
+            output/fern_human_pickup_repaired/mechanics_validation.json
+            output/fern_human_pickup_repaired/human_asset_credits.txt
+            output/fern_human_pickup_repaired/benchmark/*.png
+            assets/asset_registry.json
+          if-no-files-found: error
+          retention-days: 14
