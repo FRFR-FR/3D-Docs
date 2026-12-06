@@ -28,18 +28,20 @@ def kick(t):
     return (math.sin(phase) * env + click) * 1.15
 
 def clap(t, seed):
-    rng = random.Random(seed)
-    noise = rng.uniform(-1.0, 1.0)
+    phase = (seed % 17) * 0.13
+    noise = (math.sin(2.0 * math.pi * 1730.0 * t + phase)
+             + 0.55 * math.sin(2.0 * math.pi * 2910.0 * t + phase * 1.7))
     env = math.exp(-28.0 * t) * (0.65 + 0.35 * math.sin(2.0 * math.pi * 17.0 * t) ** 2)
     snap = math.sin(2.0 * math.pi * 190.0 * t) * math.exp(-34.0 * t) * 0.24
-    return (noise * env * 0.7 + snap)
+    return noise * env * 0.34 + snap
 
 def hat(t, seed, open_hat=False):
-    rng = random.Random(seed)
-    n = rng.uniform(-1.0, 1.0)
+    phase = (seed % 23) * 0.09
     decay = 10.0 if open_hat else 85.0
-    tonal = 0.12 * math.sin(2.0 * math.pi * 7800.0 * t)
-    return (n + tonal) * math.exp(-decay * t)
+    metallic = (math.sin(2.0 * math.pi * 7400.0 * t + phase)
+                + 0.6 * math.sin(2.0 * math.pi * 9300.0 * t + phase * 1.4)
+                + 0.35 * math.sin(2.0 * math.pi * 12100.0 * t + phase * 2.1))
+    return metallic * math.exp(-decay * t)
 
 def bell(t, note):
     env = math.exp(-5.8 * t)
