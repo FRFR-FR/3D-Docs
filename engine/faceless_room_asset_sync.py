@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download external, licensed room and faceless-clothed character assets for a separate test."""
+"""Download the external CC0 furnished room; the native faceless mannequin is fetched separately."""
 from __future__ import annotations
 
 import hashlib
@@ -27,16 +27,7 @@ SOURCES = [
         "attribution": "Hotel Room by Grab3D (CC0 1.0; 2K PBR download)",
         "description": "Complete 3D hotel-room interior with walls, floor, bed, luggage rack, desk, kettle and armchair; full-quality 2K PBR textures."
     },
-    {
-        "id": "innerscene_abstract_white_man",
-        "path": "assets/library/characters/abstract-white-man-standing.glb",
-        "url": "https://www.innerscene.com/api/library/abstract-white-man-3d-person-standing-9e06c5d7/download",
-        "source_page": "https://www.innerscene.com/tools/library/3d-parts/abstract-white-man-3d-person-standing-9e06c5d7",
-        "creator": "Innerscene, adapted from MakeHuman CC0 assets",
-        "license": "CC0 1.0",
-        "attribution": "Abstract white man by Innerscene, adapted from MakeHuman CC0 assets (CC0 1.0)",
-        "description": "Faceless matte-white architectural scale man in a T-shirt, jeans and trainers; static imported mesh, approximately 112k triangles, 1.80 m tall. It will be rigged to an independently imported licensed humanoid skeleton for animation."
-    }
+
 ]
 
 def sha256(path: Path) -> str:
@@ -140,7 +131,11 @@ def download(source: dict) -> dict:
 def main() -> None:
     registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {"schema_version": 1, "assets": []}
     replacements = {source["id"] for source in SOURCES}
-    retained = [item for item in registry.get("assets", []) if item.get("id") not in replacements]
+    obsolete_ids = {"innerscene_abstract_white_man", "fern_casual_human"}
+    retained = [
+        item for item in registry.get("assets", [])
+        if item.get("id") not in replacements | obsolete_ids
+    ]
     downloaded = [download(source) for source in SOURCES]
     registry["schema_version"] = max(1, int(registry.get("schema_version", 1)))
     registry["assets"] = retained + downloaded
@@ -151,7 +146,7 @@ def main() -> None:
     temporary.write_text(encoded, encoding="utf-8")
     json.loads(temporary.read_text(encoding="utf-8"))
     temporary.replace(REGISTRY)
-    print("[asset-manifest] Registered 2 external CC0 assets.", flush=True)
+    print("[asset-manifest] Registered the CC0 furnished room; character geometry comes from the native rigged mannequin.", flush=True)
 
 if __name__ == "__main__":
     main()

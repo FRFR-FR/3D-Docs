@@ -27,7 +27,20 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install Blender 5.3.0, FFmpeg and asset verifiers
+      - name: Restore Blender and 2K asset cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tools/blender
+            ~/.cache/pip
+            assets/library/polyhaven
+            assets/library/interiors
+            assets/library/characters
+          key: blender-5.2.5-faceless-interior-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            blender-5.2.5-faceless-interior-${{ runner.os }}-
+
+      - name: Install Blender 5.2.5, FFmpeg and asset verifiers
         shell: bash
         run: |
           set -euo pipefail
@@ -37,14 +50,29 @@ jobs:
           command -v gzip
           mkdir -p .tools/blender
           BLENDER_BIN=".tools/blender/blender"
-          EXPECTED_VERSION="5.3.0"
-          archive="/tmp/blender-5.3.0-linux-x64.tar.xz"
+          EXPECTED_VERSION="5.2.5"
+          if [ -x "$BLENDER_BIN" ]; then
+            cached_version="$("$BLENDER_BIN" --version 2>/dev/null | head -n 1 || true)"
+            if [[ "$cached_version" != *"$EXPECTED_VERSION"* ]]; then
+              echo "Discarding incompatible cached Blender: $cached_version"
+              rm -rf .tools/blender
+              mkdir -p .tools/blender
+            fi
+          fi
+          archive="/tmp/blender-5.2.5-linux-x64.tar.xz"
           urls=(
-            "https://mirror.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
-            "https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
+            "https://mirror.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+            "https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
           )
           installed="false"
+          if [ -x "$BLENDER_BIN" ]; then
+            installed="true"
+            echo "Using verified cached Blender $EXPECTED_VERSION"
+          fi
           for url in "${urls[@]}"; do
+            if [[ "$installed" == "true" ]]; then
+              break
+            fi
             echo "Trying Blender mirror: $url"
             rm -f "$archive"
             if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 1500 -A "FRFR-3D-Docs-FacelessInterior/1.0" "$url" -o "$archive"; then
@@ -73,7 +101,7 @@ jobs:
             mkdir -p .tools/blender
           done
           [[ "$installed" == "true" ]] || { echo "Blender $EXPECTED_VERSION install failed"; exit 1; }
-          "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5,3,0); print(bpy.app.version_string)"
+          "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5,2,5); print(bpy.app.version_string)"
 
       - name: Install minimal asset downloader dependency
         run: python -m pip install --upgrade "requests>=2.32,<3"
@@ -103,7 +131,7 @@ jobs:
           registry_path=Path("assets/asset_registry.json")
           data=json.loads(registry_path.read_text(encoding="utf-8"))
           ids={x["id"] for x in data.get("assets", [])}
-          required={"grab3d_hotel_room_2k","innerscene_abstract_white_man","fern_casual_human","metal_office_desk","wooden_crate_01"}
+          required={"grab3d_hotel_room_2k","fern_mannequin_man","metal_office_desk","wooden_crate_01"}
           assert required <= ids, f"Missing registry records: {sorted(required-ids)}"
           if len(ids) != len(data.get("assets", [])):
               raise SystemExit("Duplicate asset IDs found in registry")
@@ -115,7 +143,9 @@ jobs:
                   raise SystemExit(f"Missing asset: {item['id']} -> {path}")
               digest=hashlib.sha256(path.read_bytes()).hexdigest()
               assert digest == item["sha256"], f"SHA-256 mismatch: {item['id']}"
-          print(f"Asset manifest passed: {len(ids)} unique records with verified files and SHA-256 hashes.")
+          mannequin=next(item for item in data["assets"] if item["id"]=="fern_mannequin_man")
+          assert mannequin["license"]=="CC BY 4.0", mannequin
+          print(f"Asset manifest passed: {len(ids)} unique records; native faceless mannequin licence and SHA-256 verified.")
           PY
 
       - name: Assemble separate faceless interior scene
@@ -151,7 +181,7 @@ jobs:
           rm -f "$video"
           .tools/blender/blender --background "$project" -a
           test -s "$video"
-          ffprobe -count_frames -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames,codec_type -show_entries format=duration,size -of json "$video" > output/faceless_interior_pickup_test/ffprobe.json
+          ffprobe -count_frames -v error -show_entries stream=codec_type,codec_name,pix_fmt,width,height,r_frame_rate,avg_frame_rate,nb_read_frames -show_entries format=duration,size -of json "$video" > output/faceless_interior_pickup_test/ffprobe.json
           python - <<'PY'
           import json
           from pathlib import Path
@@ -165,11 +195,13 @@ jobs:
           assert stream["codec_name"]=="h264", stream
           assert (stream["width"],stream["height"])==(1280,720), stream
           assert stream["r_frame_rate"]=="24/1", stream
+          assert stream["avg_frame_rate"]=="24/1", stream
+          assert stream["pix_fmt"]=="yuv420p", stream
           assert frames==120, f"Expected 120 frames, got {frames}"
           assert abs(duration-5.0)<0.08, f"Expected 5.0s, got {duration}"
           assert size>100000, f"MP4 looks incomplete: {size} bytes"
           assert not any(s["codec_type"]=="audio" for s in info["streams"]), info["streams"]
-          print(f"VIDEO VERIFIED: {frames} frames, {duration:.3f}s, 1280x720 @24fps, H.264, silent, {size:,} bytes")
+          print(f"VIDEO VERIFIED: {frames} frames, {duration:.3f}s, 1280x720 yuv420p @24fps, H.264, silent, {size:,} bytes")
           PY
 
       - name: Upload validated MP4, editable scene and QA package
