@@ -48,11 +48,11 @@ jobs:
             ~/.cache/pip
             assets/library/polyhaven
             assets/library/characters
-          key: blender-5.2.5-human-pickup-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          key: blender-5.3.0-human-pickup-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
           restore-keys: |
             blender-5.2.5-human-pickup-${{ runner.os }}-
 
-      - name: Install Blender 5.2.5 and FFmpeg
+      - name: Install Blender 5.3.0 and FFmpeg
         shell: bash
         run: |
           set -euo pipefail
@@ -60,7 +60,7 @@ jobs:
           sudo apt-get install -y ffmpeg xz-utils zstd gzip libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
           mkdir -p .tools/blender
           BLENDER_BIN=".tools/blender/blender"
-          EXPECTED_VERSION="5.2.5"
+          EXPECTED_VERSION="5.3.0"
 
           if [ -x "$BLENDER_BIN" ]; then
             cached_version="$("$BLENDER_BIN" --version 2>/dev/null | head -n 1 || true)"
@@ -72,10 +72,10 @@ jobs:
           fi
 
           if [ ! -x "$BLENDER_BIN" ]; then
-            archive="/tmp/blender-5.2.5-linux-x64.tar.xz"
+            archive="/tmp/blender-5.3.0-linux-x64.tar.xz"
             urls=(
-              "https://mirror.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
-              "https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+              "https://mirror.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
+              "https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
             )
             installed="false"
             for url in "${urls[@]}"; do
@@ -125,7 +125,7 @@ jobs:
           version="$("$BLENDER_BIN" --version | head -n 1)"
           echo "Verified renderer: $version"
           [[ "$version" == *"$EXPECTED_VERSION"* ]]
-          "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5, 2, 5), bpy.app.version_string; print('Blender Python:', bpy.app.version_string)"
+          "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5, 3, 0), bpy.app.version_string; print('Blender Python:', bpy.app.version_string)"
 
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt

@@ -144,7 +144,7 @@ def add_nla_strip(track, action, start_frame, repeat=1.0, scale=1.0):
 def import_human(record, collection):
     path = verify_asset(record)
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(path))
+    bpy.ops.import_scene.gltf(filepath=str(path), import_ktx_texture=True)
     imported = [obj for obj in bpy.data.objects if obj not in before]
     if not imported:
         raise RuntimeError("The clothed human GLB imported no objects")
@@ -305,8 +305,8 @@ def keyframe_hand_target(target, start_position, grip_position, walk_end, contac
     set_smooth_interpolation(target, ("location",))
 
 def build():
-    if bpy.app.version < (5, 2, 5):
-        raise RuntimeError(f"Blender 5.2.5 or newer is required; current runtime is {bpy.app.version_string}")
+    if bpy.app.version < (5, 3, 0):
+        raise RuntimeError(f"Blender 5.3.0 or newer is required for native KTX2 import; current runtime is {bpy.app.version_string}")
     pack = load_records()
     required = (
         "metal_office_desk", "ArmChair_01", "hanging_industrial_lamp",
