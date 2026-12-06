@@ -249,7 +249,6 @@ def import_human(record, collection):
     skin_bones = len(armature.data.bones)
     if skin_bones < 50:
         raise RuntimeError(f"Visible model is not a full humanoid rig: {skin_bones} bones")
-    names = {bone.name for bone in armature.data.bones}
     right_hand = find_bone(armature, ("RightHand", "Hand_R", "HandR", "RHand"))
     hips = find_bone(armature, ("Hips", "Hip", "Pelvis"), required=False)
     left_foot = find_bone(armature, ("LeftFoot", "Foot_L", "FootL", "LFoot"), required=False)
@@ -383,9 +382,8 @@ def make_grip_root(objects, collection):
     root.location = grip
     root.matrix_world = Matrix.Translation(grip)
 
-    # Preserve every mesh's world transform explicitly. Blender parenting
-    # otherwise retains the child's local transform, which adds the parent's
-    # translation a second time and moves the crate away from its staged spot.
+    # Parent only the imported hierarchy roots. Their descendants keep their
+    # existing parent links, while every top-level world transform is preserved.
     parent_inverse = root.matrix_world.inverted()
     object_set = set(objects)
     top_level = [obj for obj in objects if obj.parent not in object_set]
@@ -564,13 +562,11 @@ def build():
     # A neutral-frame ground offset is not sufficient for an animated walk:
     # verify the deformed, skinned surface over the complete approach cycle.
     walk_minimum_z = math.inf
-    walk_maximum_z = -math.inf
     for frame in range(1, walk_end + 1):
         scene.frame_set(frame)
         bpy.context.view_layer.update()
-        animated_low, animated_high = evaluated_world_bounds(human_meshes)
+        animated_low, _ = evaluated_world_bounds(human_meshes)
         walk_minimum_z = min(walk_minimum_z, float(animated_low.z))
-        walk_maximum_z = max(walk_maximum_z, float(animated_high.z))
     gait_ground_adjustment = -walk_minimum_z
     if abs(gait_ground_adjustment) > 0.005:
         ground_offset += gait_ground_adjustment
@@ -728,7 +724,7 @@ def build():
     scene["walk_source_duration_seconds"] = float(source_walk_seconds)
     scene["expected_crate_height_m"] = float(crate_height)
     scene["expected_contact_tolerance_m"] = 0.07
-    scene["quality_gate_version"] = "2.0"
+    scene["quality_gate_version"] = "3.0"
 
     OUT.mkdir(parents=True, exist_ok=True)
     scene.frame_set(1)
