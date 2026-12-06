@@ -45,8 +45,19 @@ def read_glb_document(path: Path) -> dict:
                 return json.loads(chunk.decode("utf-8").rstrip(" \t\r\n\0"))
     raise IOError("Character GLB has no JSON document")
 
-def write_animation_only_glb(source: Path, destination: Path) -> None:
-    """Remove donor geometry and texture extensions; retain skeleton, skin and animation data."""
+def strip_extension_recursive(value, extension_name: str) -> None:
+    """Remove one unsupported glTF extension wherever it is declared."""
+    if isinstance(value, dict):
+        value.pop(extension_name, None)
+        for child in list(value.values()):
+            strip_extension_recursive(child, extension_name)
+    elif isinstance(value, list):
+        for child in value:
+            strip_extension_recursive(child, extension_name)
+
+
+def write_blender_compatible_glb(source: Path, destination: Path) -> None:
+    """Keep the licensed skinned mesh, rig and clips; remove unsupported texture payloads."""
     chunks = []
     with source.open("rb") as stream:
         header = stream.read(12)
@@ -66,21 +77,63 @@ def write_animation_only_glb(source: Path, destination: Path) -> None:
                 raise IOError("Truncated GLB chunk")
             chunks.append((chunk_type, chunk))
             remaining -= 8 + chunk_length
+
     json_chunks = [chunk for kind, chunk in chunks if kind == 0x4E4F534A]
     if len(json_chunks) != 1:
         raise IOError("Expected exactly one GLB JSON chunk")
-    document = json.loads(json_chunks[0].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
-    # The donor's display mesh is discarded by the scene builder. Strip it before import
-    # so Blender never needs the donor's KHR_texture_basisu-compressed display textures.
-    for node in document.get("nodes", []):
-        node.pop("mesh", None)
-    for key in ("meshes", "materials", "textures", "images", "samplers"):
+    document = json.loads(json_chunks[0].decode("utf-8").rstrip(" \t\r\n\0"))
+
+    # Preserve all mesh nodes, primitive attributes, skin bindings, skeleton
+    # nodes and animation channels. Only texture maps are removed because the
+    # Blender build does not decode the source's KHR_texture_basisu payload.
+    for material in document.get("materials", []):
+        pbr = material.get("pbrMetallicRoughness")
+        if isinstance(pbr, dict):
+            pbr.pop("baseColorTexture", None)
+            pbr.pop("metallicRoughnessTexture", None)
+        for field in ("normalTexture", "occlusionTexture", "emissiveTexture"):
+            material.pop(field, None)
+
+    for key in ("textures", "images", "samplers"):
         document.pop(key, None)
+    strip_extension_recursive(document, "KHR_texture_basisu")
+
     for key in ("extensionsUsed", "extensionsRequired"):
         if key in document:
-            document[key] = [name for name in document[key] if name != "KHR_texture_basisu"]
+            document[key] = [
+                name for name in document[key]
+                if name != "KHR_texture_basisu"
+            ]
             if not document[key]:
                 document.pop(key)
+
+    # Fail before Blender import if the source is not a real skinned character.
+    mesh_nodes = [
+        node for node in document.get("nodes", [])
+        if isinstance(node.get("mesh"), int)
+    ]
+    skinned_mesh_nodes = [
+        node for node in mesh_nodes
+        if isinstance(node.get("skin"), int)
+    ]
+    if not document.get("meshes") or not mesh_nodes or not skinned_mesh_nodes:
+        raise RuntimeError(
+            "Character GLB must retain visible mesh nodes with skin bindings; "
+            f"meshes={len(document.get('meshes', []))}, "
+            f"mesh_nodes={len(mesh_nodes)}, skinned_nodes={len(skinned_mesh_nodes)}"
+        )
+
+    accessors = document.get("accessors", [])
+    vertex_count = 0
+    for mesh in document.get("meshes", []):
+        for primitive in mesh.get("primitives", []):
+            position_index = primitive.get("attributes", {}).get("POSITION")
+            if not isinstance(position_index, int) or not 0 <= position_index < len(accessors):
+                raise RuntimeError("Character mesh primitive has no valid POSITION accessor")
+            vertex_count += int(accessors[position_index].get("count", 0))
+    if vertex_count < 1000:
+        raise RuntimeError(f"Character mesh is unexpectedly small: {vertex_count} vertices")
+
     encoded = json.dumps(document, separators=(",", ":")).encode("utf-8")
     encoded += b" " * ((4 - len(encoded) % 4) % 4)
     output_chunks = [(0x4E4F534A, encoded)]
@@ -92,12 +145,34 @@ def write_animation_only_glb(source: Path, destination: Path) -> None:
         for kind, chunk in output_chunks:
             stream.write(struct.pack("<II", len(chunk), kind))
             stream.write(chunk)
+    print(
+        f"[human] Preserved skinned geometry: meshes={len(document['meshes'])}, "
+        f"skinned nodes={len(skinned_mesh_nodes)}, vertices={vertex_count}"
+    )
 
-def validate_character(path: Path) -> tuple[int, list[str], list[str]]:
+def validate_character(path: Path) -> tuple[int, list[str], list[str], int, int]:
     document = read_glb_document(path)
     skins = document.get("skins", [])
     nodes = document.get("nodes", [])
     animations = document.get("animations", [])
+    mesh_defs = document.get("meshes", [])
+    mesh_nodes = [node for node in nodes if isinstance(node.get("mesh"), int)]
+    skinned_mesh_nodes = [node for node in mesh_nodes if isinstance(node.get("skin"), int)]
+    if not mesh_defs or not mesh_nodes or not skinned_mesh_nodes:
+        raise RuntimeError(
+            f"Expected visible skinned character geometry; meshes={len(mesh_defs)}, "
+            f"mesh_nodes={len(mesh_nodes)}, skinned_nodes={len(skinned_mesh_nodes)}"
+        )
+    accessors = document.get("accessors", [])
+    vertex_count = 0
+    for mesh in mesh_defs:
+        for primitive in mesh.get("primitives", []):
+            position_index = primitive.get("attributes", {}).get("POSITION")
+            if not isinstance(position_index, int) or not 0 <= position_index < len(accessors):
+                raise RuntimeError("Character mesh primitive has no valid POSITION accessor")
+            vertex_count += int(accessors[position_index].get("count", 0))
+    if vertex_count < 1000:
+        raise RuntimeError(f"Character mesh is unexpectedly small: {vertex_count} vertices")
     bone_count = max((len(skin.get("joints", [])) for skin in skins), default=0)
     animation_names = [str(action.get("name", "")) for action in animations]
     normalized = {name.casefold() for name in animation_names}
@@ -124,7 +199,7 @@ def validate_character(path: Path) -> tuple[int, list[str], list[str]]:
     )]
     if missing:
         raise RuntimeError(f"Character bone map is incomplete; missing aliases {missing}; found: {joint_names}")
-    return bone_count, animation_names, joint_names
+    return bone_count, animation_names, joint_names, len(mesh_defs), vertex_count
 
 def main() -> None:
     TARGET.parent.mkdir(parents=True, exist_ok=True)
@@ -156,15 +231,15 @@ def main() -> None:
     if SOURCE_CACHE.stat().st_size != EXPECTED_BYTES or sha256(SOURCE_CACHE).lower() != EXPECTED_SHA256:
         raise IOError("Cached source character failed size/SHA-256 verification")
 
-    write_animation_only_glb(SOURCE_CACHE, TARGET)
-    bone_count, animation_names, joint_names = validate_character(TARGET)
+    write_blender_compatible_glb(SOURCE_CACHE, TARGET)
+    bone_count, animation_names, joint_names, mesh_count, vertex_count = validate_character(TARGET)
     output_document = read_glb_document(TARGET)
     used = output_document.get("extensionsUsed", [])
     required = output_document.get("extensionsRequired", [])
     if "KHR_texture_basisu" in used or "KHR_texture_basisu" in required:
         raise RuntimeError("Animation-only GLB still declares unsupported KHR_texture_basisu")
-    if any("KHR_texture_basisu" in json.dumps(node) for node in output_document.get("nodes", [])):
-        raise RuntimeError("Animation-only GLB retained unsupported texture extension references")
+    if "KHR_texture_basisu" in json.dumps(output_document):
+        raise RuntimeError("Blender-compatible GLB retained unsupported KHR_texture_basisu references")
 
     record = {
         "id": ASSET_ID,
@@ -176,9 +251,11 @@ def main() -> None:
         "attribution": "Casual Walker by tevy.dev (CC0 1.0; attribution not required)",
         "sha256": sha256(TARGET),
         "file_size_bytes": TARGET.stat().st_size,
-        "format": "glTF Binary (GLB), animation-only donor (display geometry and textures stripped)",
-        "description": "Imported humanoid skeleton and native animation clips; display geometry is stripped because the separate faceless character mesh is used.",
+        "format": "glTF Binary (GLB), skinned character mesh and native animation clips; texture maps removed for Blender compatibility",
+        "description": "Imported Casual Walker clothed character geometry, humanoid skeleton and native animations; original material base colours are retained.",
         "bone_count": bone_count,
+        "mesh_count": mesh_count,
+        "vertex_count": vertex_count,
         "animation_names": animation_names,
         "joint_names": joint_names,
         "purpose": "animation_rig_source",
@@ -187,9 +264,9 @@ def main() -> None:
     old_registry["schema_version"] = max(1, int(old_registry.get("schema_version", 1)))
     old_registry["assets"] = preserved + [record]
     REGISTRY.write_text(json.dumps(old_registry, indent=2) + "\n", encoding="utf-8")
-    print(f"[human] Verified {bone_count}-bone animation rig; embedded clips: {animation_names}")
+    print(f"[human] Verified {bone_count}-bone skinned character; meshes={mesh_count}, vertices={vertex_count}; clips={animation_names}")
     print(f"[human] Source SHA-256: {EXPECTED_SHA256}")
-    print(f"[human] Stripped rig SHA-256: {sha256(TARGET)}; bytes={TARGET.stat().st_size}")
+    print(f"[human] Blender-compatible character SHA-256: {sha256(TARGET)}; bytes={TARGET.stat().st_size}")
     print("[license] CC0 1.0; no attribution required")
 
 if __name__ == "__main__":
