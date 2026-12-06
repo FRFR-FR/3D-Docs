@@ -1,6 +1,14 @@
 name: Build NEW faceless minimalist interior pickup render
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'engine/build_faceless_room_pickup_scene.py'
+      - 'engine/faceless_room_asset_sync.py'
+      - 'engine/polyhaven_sync.py'
+      - 'engine/character_sync.py'
+      - '.github/workflows/build-new-faceless-interior.yml'
   workflow_dispatch:
 
 permissions:
