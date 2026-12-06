@@ -266,7 +266,25 @@ def make_grip_root(objects, collection):
         world = obj.matrix_world.copy()
         obj.parent = root
         obj.matrix_world = world
-    return root, grip, high.z - low.z
+
+    # Re-measure after parenting: the anchor must still be the actual
+    # world-space top centre, independent of the asset's original origin.
+    bpy.context.view_layer.update()
+    actual_low, actual_high = world_bounds(objects)
+    expected_grip = Vector((
+        (actual_low.x + actual_high.x) * 0.5,
+        (actual_low.y + actual_high.y) * 0.5,
+        actual_high.z,
+    ))
+    actual_grip = root.matrix_world.translation.copy()
+    grip_error = (actual_grip - expected_grip).length
+    if grip_error > 0.015:
+        raise RuntimeError(
+            "Crate grip anchor changed during parenting: "
+            f"anchor={tuple(actual_grip)}, expected_top_centre={tuple(expected_grip)}, "
+            f"error={grip_error:.4f}m"
+        )
+    return root, actual_grip, actual_high.z - actual_low.z
 
 def add_area_light(name, location, target, energy, color, size):
     data = bpy.data.lights.new(name, "AREA")
@@ -416,8 +434,19 @@ def build():
     horizontal_reach = math.hypot(grip_position.x - walk_stop.x, grip_position.y - walk_stop.y)
     if horizontal_reach > 0.48:
         raise RuntimeError(f"Crate is outside a normal arm reach: horizontal gap={horizontal_reach:.3f}m")
-    if abs(grip_position.z - crate_height) > 0.03:
-        raise RuntimeError("Crate grip origin is not at the top centre of the object")
+    crate_low_after_parenting, crate_high_after_parenting = world_bounds(crate)
+    expected_grip = Vector((
+        (crate_low_after_parenting.x + crate_high_after_parenting.x) * 0.5,
+        (crate_low_after_parenting.y + crate_high_after_parenting.y) * 0.5,
+        crate_high_after_parenting.z,
+    ))
+    grip_error = (grip_position - expected_grip).length
+    if grip_error > 0.015:
+        raise RuntimeError(
+            "Crate grip origin is not at the measured top centre: "
+            f"anchor={tuple(grip_position)}, expected={tuple(expected_grip)}, "
+            f"error={grip_error:.4f}m"
+        )
 
     hand_target = bpy.data.objects.new("IK TARGET | right hand crate grip", None)
     characters.objects.link(hand_target)
