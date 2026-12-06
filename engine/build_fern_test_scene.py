@@ -178,11 +178,26 @@ def import_human(record, collection):
         obj.matrix_world = world
 
     low, high = world_bounds(meshes)
-    height = high.z - low.z
-    if not 1.2 <= height <= 2.2:
-        raise RuntimeError(f"Unexpected human model height: {height:.3f} m")
+    dimensions = high - low
+    source_dimensions = tuple(float(axis) for axis in dimensions)
+    if any(not math.isfinite(size) or size <= 0.02 for size in source_dimensions):
+        raise RuntimeError(f"Human model has invalid imported bounds: {source_dimensions}")
+    height = source_dimensions[2]
+    # Imported glTF assets can use different authoring-unit scales. Validate
+    # the model's upright proportions first, then normalize the rig to 1.75 m.
+    if not 0.75 <= height <= 4.0:
+        raise RuntimeError(f"Human model source height is outside safe normalization bounds: {height:.3f} m")
+    horizontal_span = max(source_dimensions[0], source_dimensions[1])
+    if height < horizontal_span * 0.90:
+        raise RuntimeError(
+            f"Human model is not upright in Blender space: bounds={source_dimensions}"
+        )
     scale = 1.75 / height
     controller.scale = (scale, scale, scale)
+    print(
+        f"[human] Source bounds {source_dimensions}; "
+        f"normalized height {height * scale:.3f}m (scale {scale:.5f})"
+    )
 
     # The asset is authored facing +Z. The glTF importer may rotate its up-axis;
     # derive the actual Blender-space forward vector from the imported armature.
