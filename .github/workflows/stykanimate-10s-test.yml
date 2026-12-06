@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
-      STYK_ROOT: ${{ runner.temp }}/StykAnimate-App
-      CARGO_TARGET_DIR: ${{ runner.temp }}/styk-cargo-target
+      STYK_ROOT: ${{ github.workspace }}/../StykAnimate-App
+      CARGO_TARGET_DIR: ${{ github.workspace }}/../styk-cargo-target
       OUTPUT_DIR: output/stykanimate_10s_test
       STYK_COMMIT: 886faaafc199e034b7a12dd2822b6e4073554abc
     steps:
@@ -72,7 +72,7 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            ${{ runner.temp }}/styk-cargo-target
+            ${{ github.workspace }}/../styk-cargo-target
           key: stykanimate-cargo-${{ runner.os }}-886faaafc199e034b7a12dd2822b6e4073554abc-v1
           restore-keys: |
             stykanimate-cargo-${{ runner.os }}-
