@@ -46,7 +46,7 @@ def validate_download(path: Path) -> None:
     if header[:7] == b"BLENDER":
         print(f"[validate] {path.name}: native Blender signature OK")
         return
-    if header[:4] == b"\\x28\\xb5\\x2f\\xfd":
+    if header[:4] == bytes((0x28, 0xB5, 0x2F, 0xFD)):
         zstd = shutil.which("zstd")
         if not zstd:
             raise RuntimeError("The zstd verifier is required for compressed Poly Haven .blend files")
