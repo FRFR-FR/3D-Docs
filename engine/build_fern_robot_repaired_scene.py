@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib, json, math, os, sys
 from pathlib import Path
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "assets" / "asset_registry.json"
