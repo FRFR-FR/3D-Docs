@@ -506,6 +506,44 @@ def build():
     controller.keyframe_insert(data_path="location", frame=walk_end)
     set_linear_interpolation(controller, ("location",))
 
+    # A neutral-frame ground offset is not sufficient for an animated walk:
+    # verify the deformed, skinned surface over the complete approach cycle.
+    walk_minimum_z = math.inf
+    walk_maximum_z = -math.inf
+    for frame in range(1, walk_end + 1):
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        animated_low, animated_high = evaluated_world_bounds(human_meshes)
+        walk_minimum_z = min(walk_minimum_z, float(animated_low.z))
+        walk_maximum_z = max(walk_maximum_z, float(animated_high.z))
+    gait_ground_adjustment = -walk_minimum_z
+    if abs(gait_ground_adjustment) > 0.005:
+        ground_offset += gait_ground_adjustment
+        walk_start.z = ground_offset
+        walk_stop.z = ground_offset
+        controller.location = walk_start
+        controller.keyframe_insert(data_path="location", frame=1)
+        controller.location = walk_stop
+        controller.keyframe_insert(data_path="location", frame=walk_end)
+        set_linear_interpolation(controller, ("location",))
+        print(
+            f"[human] Corrected animated gait ground offset by {gait_ground_adjustment:.4f}m "
+            f"(initial minimum z={walk_minimum_z:.4f}m)"
+        )
+
+    # Re-sample after the correction. A bad rig/animation must stop before IK,
+    # contact placement or rendering, rather than be hidden by a loose tolerance.
+    corrected_minimum_z = math.inf
+    for frame in range(1, walk_end + 1):
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        animated_low, _ = evaluated_world_bounds(human_meshes)
+        corrected_minimum_z = min(corrected_minimum_z, float(animated_low.z))
+    if abs(corrected_minimum_z) > 0.005:
+        raise RuntimeError(
+            f"Animated human is not grounded after gait correction: minimum z={corrected_minimum_z:.4f}m"
+        )
+
     # Check the actual imported forward vector before the animation is saved.
     scene.frame_set(walk_end)
     bpy.context.view_layer.update()
@@ -627,6 +665,8 @@ def build():
     scene["expected_path_y_direction"] = 1.0
     scene["expected_character_height_m"] = 1.75
     scene["expected_ground_offset_m"] = float(ground_offset)
+    scene["gait_ground_adjustment_m"] = float(gait_ground_adjustment)
+    scene["walk_minimum_z_after_correction_m"] = float(corrected_minimum_z)
     scene["expected_walk_speed_mps"] = 1.30
     scene["walk_duration_seconds"] = float(actual_walk_seconds)
     scene["walk_source_duration_seconds"] = float(source_walk_seconds)
