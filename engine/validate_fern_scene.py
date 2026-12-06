@@ -171,7 +171,10 @@ def main():
     expected_z = float(scene.get("expected_ground_offset_m", 0.0))
     path_direction = Vector((0.0, float(scene["expected_path_y_direction"]), 0.0)).normalized()
     path_positions = []
+    body_positions = []
     heading_dots = []
+    hips_name = str(scene.get("hips_bone_name", ""))
+    hips_bone = armature.pose.bones.get(hips_name) if hips_name else None
     path_frames = (walk_start, (walk_start + walk_end) // 2, walk_end)
     for frame in path_frames:
         scene.frame_set(frame)
@@ -179,6 +182,11 @@ def main():
         position = controller.matrix_world.translation.copy()
         forward = (armature.matrix_world.to_3x3() @ Vector((0.0, 0.0, 1.0))).normalized()
         path_positions.append(position)
+        if hips_bone:
+            body_positions.append(armature.matrix_world @ Vector(hips_bone.head))
+        else:
+            body_low, body_high = get_mesh_bounds(human_meshes, evaluated=True)
+            body_positions.append((body_low + body_high) * 0.5)
         heading_dots.append(float(forward.dot(path_direction)))
 
     x_drift = max(abs(position.x - expected_x) for position in path_positions)
@@ -196,6 +204,23 @@ def main():
         f"heading dot min={min(heading_dots):.3f}; monotonic={monotonic}",
         {"forward_travel_m": round(traveled, 4), "x_drift_m": round(x_drift, 4),
          "z_drift_m": round(z_drift, 4), "heading_dots": [round(v, 4) for v in heading_dots]}
+    )
+
+    body_travel = (body_positions[-1] - body_positions[0]).dot(path_direction)
+    body_x_drift = max(abs(position.x - body_positions[0].x) for position in body_positions)
+    body_monotonic = all(
+        (body_positions[index + 1] - body_positions[index]).dot(path_direction) >= -0.03
+        for index in range(len(body_positions) - 1)
+    )
+    body_tracks_root = abs(body_travel - traveled) <= 0.25
+    record(
+        "visible_character_forward_motion",
+        body_travel >= 0.75 and body_x_drift <= 0.10 and body_monotonic and body_tracks_root,
+        f"visible body travel={body_travel:.3f}m; lateral drift={body_x_drift:.3f}m; "
+        f"monotonic={body_monotonic}; root/body travel difference={abs(body_travel - traveled):.3f}m",
+        {"visible_body_travel_m": round(body_travel, 4),
+         "visible_body_lateral_drift_m": round(body_x_drift, 4),
+         "body_root_travel_difference_m": round(abs(body_travel - traveled), 4)}
     )
 
     walk_seconds = (walk_end - walk_start) / float(scene.render.fps)
@@ -240,6 +265,41 @@ def main():
         f"grounded support samples={grounded_ratio:.1%}; floor z={floor_z:.3f}m",
         {"minimum_mesh_clearance_m": round(worst_clearance, 4),
          "grounded_support_ratio": round(grounded_ratio, 3), "floor_z_m": round(float(floor_z), 4)}
+    )
+
+    # The character must remain standing after the walk clip transitions to
+    # idle and throughout the reach/lift/hold beats.
+    post_walk_frames = sorted(set((
+        min(scene.frame_end, walk_end + 6),
+        max(walk_end, contact - 2),
+        contact,
+        lift,
+        hold,
+        min(scene.frame_end, hold + 20),
+    )))
+    post_walk_clearances = []
+    post_walk_support = []
+    for frame in post_walk_frames:
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        body_low, _ = get_mesh_bounds(human_meshes, evaluated=True)
+        post_walk_clearances.append(float(body_low.z - floor_z))
+        if foot_names:
+            post_walk_support.append(min(
+                world_bone_tail(armature, name).z - floor_z for name in foot_names
+            ))
+        else:
+            post_walk_support.append(float(body_low.z - floor_z))
+    post_walk_penetration = min(post_walk_clearances)
+    post_walk_grounded_ratio = sum(z <= 0.20 for z in post_walk_support) / max(1, len(post_walk_support))
+    record(
+        "standing_ground_contact_through_pickup",
+        post_walk_penetration >= -0.035 and post_walk_grounded_ratio >= 0.45,
+        f"max penetration={max(0.0, -post_walk_penetration):.3f}m; "
+        f"grounded support={post_walk_grounded_ratio:.1%}; frames={post_walk_frames}",
+        {"minimum_mesh_clearance_m": round(post_walk_penetration, 4),
+         "grounded_support_ratio": round(post_walk_grounded_ratio, 3),
+         "sample_frames": post_walk_frames}
     )
 
     collision_objects = static_meshes + crate_meshes + [floor]
