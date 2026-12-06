@@ -186,7 +186,7 @@ def main() -> None:
     preserved = [item for item in old_registry.get("assets", []) if item.get("id") not in {ASSET_ID, "fern_mannequin_man", "fern_pickup_motion_source"}]
     old_registry["schema_version"] = max(1, int(old_registry.get("schema_version", 1)))
     old_registry["assets"] = preserved + [record]
-    REGISTRY.write_text(json.dumps(old_registry, indent=2) + "\\n", encoding="utf-8")
+    REGISTRY.write_text(json.dumps(old_registry, indent=2) + "\n", encoding="utf-8")
     print(f"[human] Verified {bone_count}-bone animation rig; embedded clips: {animation_names}")
     print(f"[human] Source SHA-256: {EXPECTED_SHA256}")
     print(f"[human] Stripped rig SHA-256: {sha256(TARGET)}; bytes={TARGET.stat().st_size}")
