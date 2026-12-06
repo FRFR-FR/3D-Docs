@@ -45,7 +45,7 @@ def sha256(path: Path) -> str:
 def load_registry() -> dict:
     payload = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     records = {item["id"]: item for item in payload.get("assets", [])}
-    for asset_id in ("grab3d_warehouse_interior", HAND_TRUCK_ID, "kinemiq_pushing_mannequin"):
+    for asset_id in ("grab3d_warehouse_interior", HAND_TRUCK_ID, "quaternius_ual1_pushing_mannequin"):
         item = records.get(asset_id)
         if not item:
             raise RuntimeError(f"Missing researched asset record: {asset_id}")
@@ -483,7 +483,7 @@ def main() -> None:
     log(f"Imported separate 2K hand truck: {len(equipment_meshes)} meshes; bounds={tuple(round(v,3) for v in truck_dims)}; wheels={[o.name for o in wheel_objects]}")
     log(f"Measured imported hand-truck handle: A={tuple(round(v,3) for v in handle_world_a)}; B={tuple(round(v,3) for v in handle_world_b) if handle_world_b else 'single'}")
 
-    character_record = records["kinemiq_pushing_mannequin"]
+    character_record = records["quaternius_ual1_pushing_mannequin"]
     rig_objects = import_glb(character_record["_resolved_path"])
     rig, skinned_meshes = get_character(rig_objects)
     left_bone, right_bone = find_hand_bones(rig)

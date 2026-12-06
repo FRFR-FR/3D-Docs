@@ -17,8 +17,11 @@ HAND_TRUCK_PAGE = "https://grab3d.com/models/tools/hand-truck/"
 HAND_TRUCK_MANIFEST = "https://grab3d.com/dl/hand-truck/manifest.json"
 HAND_TRUCK_LICENSE = "https://grab3d.com/dl/hand-truck/LICENSE.txt"
 HAND_TRUCK_GLB = "https://grab3d.com/dl/hand-truck/hand-truck.glb"
-PUSH_PAGE = "https://kinemiq.app/animations/move-pushing-c13/"
-PUSH_GLB = "https://kinemiq.app/kq-ajax/?action=kinemiq_comm_file&f=glb&id=c13"
+MANNEQUIN_PAGE = "https://quaternius.com/packs/universalanimationlibrary.html"
+MANNEQUIN_LICENSE = "https://github.com/WaviestSun/atelier-packs/releases/download/characters-1/License.txt"
+MANNEQUIN_GLB = "https://github.com/WaviestSun/atelier-packs/releases/download/characters-1/UAL1_Standard.glb"
+MANNEQUIN_SHA256 = "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997"
+MANNEQUIN_BYTES = 7618436
 
 def log(message: str) -> None:
     print(f"[WAREHOUSE_ASSETS] {message}", flush=True)
@@ -58,16 +61,22 @@ def fetch_bytes(url: str, referer: str | None = None, timeout: int = 90) -> byte
     raise RuntimeError(f"Could not retrieve {url}: {last_error}") from last_error
 
 def download(url: str, target: Path, *, referer: str | None = None,
-             expected_size: int | None = None) -> dict:
+             expected_size: int | None = None, expected_sha256: str | None = None) -> dict:
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.is_file() and target.stat().st_size > 0:
-        if expected_size is None or target.stat().st_size == expected_size:
-            log(f"[cache] {target.name}: {target.stat().st_size:,} bytes; SHA-256 {sha256(target)}")
-            return {"path": target, "sha256": sha256(target), "bytes": target.stat().st_size}
+        cached_size = target.stat().st_size
+        cached_hash = sha256(target)
+        if (expected_size is None or cached_size == expected_size) and (expected_sha256 is None or cached_hash == expected_sha256):
+            log(f"[cache] {target.name}: {cached_size:,} bytes; SHA-256 {cached_hash}")
+            return {"path": target, "sha256": cached_hash, "bytes": cached_size}
+        target.unlink()
+        log(f"[cache] rejected stale/corrupt {target.name}; re-downloading")
     payload = fetch_bytes(url, referer=referer)
     if expected_size is not None and len(payload) != expected_size:
         raise RuntimeError(f"{target.name}: expected {expected_size:,} bytes, got {len(payload):,}")
     digest = hashlib.sha256(payload).hexdigest()
+    if expected_sha256 is not None and digest != expected_sha256:
+        raise RuntimeError(f"{target.name}: SHA-256 mismatch; expected {expected_sha256}, got {digest}")
     partial = target.with_suffix(target.suffix + ".part")
     partial.write_bytes(payload)
     partial.replace(target)
@@ -172,18 +181,23 @@ def main() -> None:
     if truck_info["mesh_count"] < 3:
         raise RuntimeError(f"Hand truck GLB is missing its frame and two wheel meshes: {truck_info}")
 
-    # The selected clip is a normal logistics action.
-    push_path = LIB / "kinemiq-move-pushing.glb"
-    push = download(PUSH_GLB, push_path, referer=PUSH_PAGE)
-    push_info = parse_glb(push_path)
-    if push_info["mesh_count"] < 1 or push_info["skin_count"] < 1:
-        raise RuntimeError(f"Pushing GLB lacks a skinned character mesh: {push_info}")
-    if push_info["max_joint_count"] < 50:
-        raise RuntimeError(f"Pushing GLB skeleton is incomplete: {push_info['joint_counts']}")
-    if push_info["animation_count"] < 1:
-        raise RuntimeError("Pushing GLB contains no embedded animation")
-    if push_info["animation_count"] > 4:
-        raise RuntimeError(f"Ambiguous animation payload: {push_info['animation_names']}")
+    # Import the complete Quaternius UAL1 package file: it contains the
+    # actual skinned mannequin and the animation library on the same native rig.
+    # This avoids the previous animation-only GLB / missing-character-mesh failure.
+    mannequin_license = fetch_bytes(MANNEQUIN_LICENSE).decode("utf-8", errors="replace")
+    if "CC0 1.0 Universal" not in mannequin_license:
+        raise RuntimeError("Quaternius mannequin licence verification failed")
+    mannequin_path = LIB / "ual1-standard-mannequin.glb"
+    mannequin = download(MANNEQUIN_GLB, mannequin_path, expected_size=MANNEQUIN_BYTES,
+                         expected_sha256=MANNEQUIN_SHA256)
+    mannequin_info = parse_glb(mannequin_path)
+    if mannequin_info["mesh_count"] < 1 or mannequin_info["skin_count"] < 1:
+        raise RuntimeError(f"Quaternius UAL1 mannequin is not skinned: {mannequin_info}")
+    if mannequin_info["max_joint_count"] < 50:
+        raise RuntimeError(f"Quaternius UAL1 skeleton is incomplete: {mannequin_info['joint_counts']}")
+    push_clips = [name for name in mannequin_info["animation_names"] if "push" in name.casefold()]
+    if not push_clips:
+        raise RuntimeError(f"Quaternius UAL1 file has no native push clip: {mannequin_info['animation_names']}")
 
     records = [
         {
@@ -225,23 +239,19 @@ def main() -> None:
             "inspected_glb": truck_info,
         },
         {
-            "id": "kinemiq_pushing_mannequin",
-            "local_path": push_path.relative_to(ROOT).as_posix(),
-            "source_page": PUSH_PAGE,
-            "source_url": PUSH_GLB,
-            "creator": "LENOX IT (KinemIQ)",
-            "license": "CC0 1.0",
-            "license_evidence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-            "upstream_motion_source": "Universal Animation Library by Quaternius, CC0 1.0",
-            "attribution": "No attribution required (CC0 1.0); author LENOX IT",
-            "sha256": push["sha256"],
-            "file_size_bytes": push["bytes"],
-            "format": "GLB 2.0 with skinned mannequin and animation",
-            "duration_seconds": 2.7,
-            "source_frame_rate": 30,
-            "source_frames": 81,
-            "root_motion_m": 0.8,
-            "inspected_glb": push_info,
+            "id": "quaternius_ual1_pushing_mannequin",
+            "local_path": mannequin_path.relative_to(ROOT).as_posix(),
+            "source_page": MANNEQUIN_PAGE,
+            "source_url": MANNEQUIN_GLB,
+            "creator": "Quaternius",
+            "license": "CC0-1.0",
+            "license_evidence_url": MANNEQUIN_LICENSE,
+            "attribution": "No attribution required (CC0 1.0); Quaternius",
+            "sha256": mannequin["sha256"],
+            "file_size_bytes": mannequin["bytes"],
+            "format": "GLB 2.0 with native skinned mannequin and animation library",
+            "animation_clips": push_clips,
+            "inspected_glb": mannequin_info,
         },
     ]
     payload = {
@@ -254,10 +264,10 @@ def main() -> None:
     temp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     json.loads(temp.read_text(encoding="utf-8"))
     temp.replace(REGISTRY)
-    log("Research gates passed: warehouse, independently pivoted hand truck and native push character provenance/geometry checks verified.")
+    log("Research gates passed: warehouse, separate hand truck and complete Quaternius UAL1 mannequin+native push animation verified.")
     log(f"Warehouse: {warehouse_info['mesh_count']} mesh resources; {warehouse_info['file_size_bytes']:,} bytes.")
     log(f"Hand truck: {truck_info['mesh_count']} meshes; wheels={sorted(required_wheels)}; {truck_info['file_size_bytes']:,} bytes.")
-    log(f"Pushing character: {push_info['max_joint_count']} joints; {push_info['animation_names']}; {push_info['file_size_bytes']:,} bytes.")
+    log(f"Native mannequin: {mannequin_info['max_joint_count']} joints; push clips={push_clips}; {mannequin_info['file_size_bytes']:,} bytes.")
     log(f"Registry written: {REGISTRY}")
 
 if __name__ == "__main__":
