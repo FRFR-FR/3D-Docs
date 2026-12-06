@@ -1,6 +1,6 @@
 """Download a curated CC0 Poly Haven pack into the ignored local asset library."""
 from __future__ import annotations
-import hashlib, json, os, time
+import gzip, hashlib, json, os, shutil, subprocess, time
 from pathlib import Path
 from typing import Any
 import requests
@@ -32,13 +32,66 @@ def hash_file(path: Path, algorithm: str = "sha256") -> str:
     return digest.hexdigest()
 
 def validate_download(path: Path) -> None:
-    if path.suffix.lower() != ".blend":
+    """Verify native and compressed Blender project files before importing them."""
+    if path.suffix.lower() != ".blend" and not path.name.lower().endswith(".blend.part"):
         return
     with path.open("rb") as stream:
         header = stream.read(12)
-    if len(header) < 12 or header[:7] != b"BLENDER":
-        raise IOError(f"Invalid Blender project file: {path.name}; header={header[:12]!r}")
-    print(f"[validate] {path.name}: Blender file signature OK")
+    if len(header) < 12:
+        raise IOError(f"Truncated Blender project file: {path.name}")
+
+    if header[:7] == b"BLENDER":
+        print(f"[validate] {path.name}: native Blender signature OK")
+        return
+
+    # Recent Poly Haven .blend downloads can use Zstandard framing.
+    if header[:4] == bytes((0x28, 0xB5, 0x2F, 0xFD)):
+        zstd = shutil.which("zstd")
+        if not zstd:
+            raise RuntimeError("The zstd verifier is required for compressed Poly Haven .blend files")
+        test = subprocess.run([zstd, "-t", str(path)], check=False, capture_output=True, text=True)
+        if test.returncode != 0:
+            raise IOError(
+                f"Invalid Zstandard Blender payload: {path.name}; "
+                f"{test.stderr.strip() or test.stdout.strip()}"
+            )
+        # Also make sure the decompressed payload is actually a Blender project.
+        process = subprocess.Popen(
+            [zstd, "-dcq", str(path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        try:
+            inner_header = process.stdout.read(12) if process.stdout else b""
+        finally:
+            if process.stdout:
+                process.stdout.close()
+            process.terminate()
+            process.wait(timeout=10)
+        if inner_header[:7] != b"BLENDER":
+            raise IOError(f"Zstandard payload does not contain a Blender project: {path.name}")
+        print(f"[validate] {path.name}: Zstandard stream and Blender payload OK")
+        return
+
+    # Older Poly Haven projects may be GZIP-wrapped .blend files.
+    if header[:2] == bytes((0x1F, 0x8B)):
+        gzip_bin = shutil.which("gzip")
+        if not gzip_bin:
+            raise RuntimeError("The gzip verifier is required for compressed Poly Haven .blend files")
+        test = subprocess.run([gzip_bin, "-t", str(path)], check=False, capture_output=True, text=True)
+        if test.returncode != 0:
+            raise IOError(
+                f"Invalid GZIP Blender payload: {path.name}; "
+                f"{test.stderr.strip() or test.stdout.strip()}"
+            )
+        with gzip.open(path, "rb") as stream:
+            inner_header = stream.read(12)
+        if inner_header[:7] != b"BLENDER":
+            raise IOError(f"GZIP payload does not contain a Blender project: {path.name}")
+        print(f"[validate] {path.name}: GZIP stream and Blender payload OK")
+        return
+
+    raise IOError(f"Invalid Blender project file: {path.name}; header={header[:12]!r}")
 
 def download(info: dict[str, Any], target: Path) -> None:
     url = info.get("url")
@@ -157,7 +210,13 @@ def main() -> None:
     registry["schema_version"] = max(1, int(registry.get("schema_version", 1)))
     registry["assets"] = retained + records
     registry["powered_by"] = "Poly Haven"
-    REGISTRY.write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
+    encoded = json.dumps(registry, indent=2) + "\n"
+    json.loads(encoded)
+    REGISTRY.parent.mkdir(parents=True, exist_ok=True)
+    temporary = REGISTRY.with_suffix(".json.tmp")
+    temporary.write_text(encoded, encoding="utf-8")
+    json.loads(temporary.read_text(encoding="utf-8"))
+    temporary.replace(REGISTRY)
     print(f"Imported asset files: {len(MODEL_IDS)} models + 1 HDRI. Powered by Poly Haven.")
 
 if __name__ == "__main__":

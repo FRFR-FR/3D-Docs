@@ -58,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y ffmpeg xz-utils libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+          sudo apt-get install -y ffmpeg xz-utils zstd gzip libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
           mkdir -p .tools/blender
           BLENDER_BIN=".tools/blender/blender"
           EXPECTED_VERSION="5.2.5"
