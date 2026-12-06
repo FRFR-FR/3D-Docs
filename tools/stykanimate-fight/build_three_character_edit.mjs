@@ -20,8 +20,8 @@ const HEIGHT = 960;
 const FPS = 24;
 const DURATION = 20;
 const FRAME_COUNT = FPS * DURATION;
-const FLOOR_Y = 820;
-const ROOT_Y = 680;
+const FLOOR_Y = 830;
+const ROOT_Y = 712;
 const FIGURE_SCALE = 0.78;
 const BASE_X = [115, 270, 425];
 
