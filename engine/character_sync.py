@@ -7,7 +7,8 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "assets" / "library" / "characters" / "casual-walker.glb"
+SOURCE_CACHE = ROOT / "assets" / "library" / "characters" / "casual-walker-source.glb"
+TARGET = ROOT / "assets" / "library" / "characters" / "casual-walker-rig.glb"
 REGISTRY = ROOT / "assets" / "asset_registry.json"
 ASSET_ID = "fern_casual_human"
 SOURCE_URL = "https://tevy.dev/models/casual-walker/v1/lod0.glb"
@@ -43,6 +44,54 @@ def read_glb_document(path: Path) -> dict:
             if chunk_type == 0x4E4F534A:
                 return json.loads(chunk.decode("utf-8").rstrip(" \t\r\n\0"))
     raise IOError("Character GLB has no JSON document")
+
+def write_animation_only_glb(source: Path, destination: Path) -> None:
+    """Remove donor geometry and texture extensions; retain skeleton, skin and animation data."""
+    chunks = []
+    with source.open("rb") as stream:
+        header = stream.read(12)
+        if len(header) != 12 or header[:4] != b"glTF":
+            raise IOError("Source character asset is not a GLB file")
+        version, total_length = struct.unpack("<II", header[4:12])
+        if version != 2 or total_length != source.stat().st_size:
+            raise IOError("Source character asset has an invalid GLB v2 header")
+        remaining = total_length - 12
+        while remaining:
+            chunk_header = stream.read(8)
+            if len(chunk_header) != 8:
+                raise IOError("Truncated GLB chunk header")
+            chunk_length, chunk_type = struct.unpack("<II", chunk_header)
+            chunk = stream.read(chunk_length)
+            if len(chunk) != chunk_length:
+                raise IOError("Truncated GLB chunk")
+            chunks.append((chunk_type, chunk))
+            remaining -= 8 + chunk_length
+    json_chunks = [chunk for kind, chunk in chunks if kind == 0x4E4F534A]
+    if len(json_chunks) != 1:
+        raise IOError("Expected exactly one GLB JSON chunk")
+    document = json.loads(json_chunks[0].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+    # The donor's display mesh is discarded by the scene builder. Strip it before import
+    # so Blender never needs the donor's KHR_texture_basisu-compressed display textures.
+    for node in document.get("nodes", []):
+        node.pop("mesh", None)
+    for key in ("meshes", "materials", "textures", "images", "samplers"):
+        document.pop(key, None)
+    for key in ("extensionsUsed", "extensionsRequired"):
+        if key in document:
+            document[key] = [name for name in document[key] if name != "KHR_texture_basisu"]
+            if not document[key]:
+                document.pop(key)
+    encoded = json.dumps(document, separators=(",", ":")).encode("utf-8")
+    encoded += b" " * ((4 - len(encoded) % 4) % 4)
+    output_chunks = [(0x4E4F534A, encoded)]
+    output_chunks.extend((kind, chunk) for kind, chunk in chunks if kind != 0x4E4F534A)
+    total = 12 + sum(8 + len(chunk) for _kind, chunk in output_chunks)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("wb") as stream:
+        stream.write(b"glTF" + struct.pack("<II", 2, total))
+        for kind, chunk in output_chunks:
+            stream.write(struct.pack("<II", len(chunk), kind))
+            stream.write(chunk)
 
 def validate_character(path: Path) -> tuple[int, list[str], list[str]]:
     document = read_glb_document(path)
@@ -120,7 +169,7 @@ def main() -> None:
         "attribution": "Casual Walker by tevy.dev (CC0 1.0; attribution not required)",
         "sha256": EXPECTED_SHA256,
         "file_size_bytes": TARGET.stat().st_size,
-        "format": "glTF Binary (GLB)",
+        "format": "glTF Binary (GLB), animation-only donor (display geometry and textures stripped)",
         "description": "Clothed human in a grey hoodie, jeans and trainers; continuous skinned geometry and a 56-bone humanoid rig.",
         "bone_count": bone_count,
         "animation_names": animation_names,
@@ -136,7 +185,8 @@ def main() -> None:
     REGISTRY.write_text(json.dumps(old_registry, indent=2) + "\n", encoding="utf-8")
     print(f"[human] Verified {bone_count}-bone clothed human; embedded clips: {animation_names}")
     print(f"[human] Joint map: {joint_names}")
-    print(f"[human] SHA-256: {EXPECTED_SHA256}")
+    print(f"[human] Source SHA-256: {EXPECTED_SHA256}")
+    print(f"[human] Animation-only rig SHA-256: {sha256(TARGET)}; texture extensions removed")
     print("[license] CC0 1.0; no attribution required")
 
 if __name__ == "__main__":
