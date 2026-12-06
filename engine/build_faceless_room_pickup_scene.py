@@ -487,7 +487,10 @@ def main() -> None:
     rig.keyframe_insert(data_path="location", frame=1)
     rig.location = final_location
     rig.keyframe_insert(data_path="location", frame=walk_end)
-    rig.rotation_euler = (0.0, 0.0, 0.0)
+    # Preserve the source-forward alignment established when the imported rig was loaded.
+    # Do not reset rotation_euler here: this armature is intentionally in quaternion mode.
+    if rig.rotation_mode != "QUATERNION":
+        raise RuntimeError(f"Imported rig lost quaternion orientation mode: {rig.rotation_mode}")
     rig.keyframe_insert(data_path="rotation_quaternion", frame=1)
     rig.keyframe_insert(data_path="rotation_quaternion", frame=walk_end)
 
