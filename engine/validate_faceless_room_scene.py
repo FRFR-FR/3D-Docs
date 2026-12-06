@@ -148,18 +148,21 @@ def main():
         raise RuntimeError(f"Imported Idle animation is not assigned to the armature: {strip_actions}")
     record(checks, "native_animation_clips", True, f"NLA actions assigned: {strip_actions}")
 
-    bone_names = {bone.name for bone in armature.data.bones}
+    deform_bone_names = {bone.name for bone in armature.data.bones if bone.use_deform}
     skin_details = []
+    skin_failures = []
     aggregate_used_bones = set()
     for obj in figure:
         modifiers = [
             mod for mod in obj.modifiers
-            if mod.type == "ARMATURE" and mod.object == armature and mod.use_deform
+            if mod.type == "ARMATURE" and mod.object == armature and mod.use_vertex_groups
         ]
         if not modifiers:
-            raise RuntimeError(f"Figure mesh is not deformed by the imported rig: {obj.name}")
+            skin_failures.append(f"{obj.name}: missing vertex-group armature modifier")
         if not obj.data.vertices:
-            raise RuntimeError(f"Figure mesh has no vertices: {obj.name}")
+            skin_failures.append(f"{obj.name}: mesh has no vertices")
+            continue
+
         weighted = 0
         normalized = 0
         used_groups = set()
@@ -169,7 +172,7 @@ def main():
                 if assignment.weight <= 0.001 or assignment.group >= len(obj.vertex_groups):
                     continue
                 group_name = obj.vertex_groups[assignment.group].name
-                if group_name in bone_names:
+                if group_name in deform_bone_names:
                     used_groups.add(group_name)
                     bone_weights.append(assignment.weight)
             total = sum(bone_weights)
@@ -177,13 +180,15 @@ def main():
                 weighted += 1
             if 0.90 <= total <= 1.10:
                 normalized += 1
+
         coverage = weighted / len(obj.data.vertices)
         normalization = normalized / len(obj.data.vertices)
-        if coverage < 0.985 or normalization < 0.97 or not used_groups:
-            raise RuntimeError(
-                f"Skin weights failed QA for {obj.name}: weighted={coverage:.2%}, "
-                f"normalized={normalization:.2%}, used bones={len(used_groups)}"
-            )
+        if coverage < 0.985:
+            skin_failures.append(f"{obj.name}: {coverage:.2%} of vertices have no deform-bone weight")
+        if normalization < 0.97:
+            skin_failures.append(f"{obj.name}: only {normalization:.2%} of vertices have normalized weights")
+        if not used_groups:
+            skin_failures.append(f"{obj.name}: no deform bones actually influence the mesh")
         aggregate_used_bones.update(used_groups)
         skin_details.append({
             "mesh": obj.name,
@@ -191,13 +196,16 @@ def main():
             "normalized_fraction": round(normalization, 5),
             "used_bone_groups": len(used_groups),
         })
+
     if len(aggregate_used_bones) < 12:
-        raise RuntimeError(
-            f"Too few rig bones actually deform the complete figure: {len(aggregate_used_bones)}"
+        skin_failures.append(
+            f"only {len(aggregate_used_bones)} deform bones influence the complete figure"
         )
+    if skin_failures:
+        raise RuntimeError("Skin-weight audit failed:\\n- " + "\\n- ".join(skin_failures))
     record(checks, "skin_weight_coverage", True,
            f"all {len(figure)} imported clothing meshes have normalized weights; "
-           f"{len(aggregate_used_bones)} rig bones deform the complete figure",
+           f"{len(aggregate_used_bones)} deform bones influence the complete figure",
            {"meshes": skin_details, "aggregate_used_bones": sorted(aggregate_used_bones)})
 
     walk_start = int(scene["walk_start_frame"])

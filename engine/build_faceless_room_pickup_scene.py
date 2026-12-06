@@ -226,45 +226,65 @@ def create_rig_from_imported_clothed_figure(rig_path: Path, figure_path: Path) -
         raise RuntimeError(f"Could not bind the imported faceless figure to the imported rig: {exc}") from exc
 
     skinning_stats = []
-    bone_names = {bone.name for bone in rig.data.bones}
+    skinning_failures = []
+    deform_bone_names = {bone.name for bone in rig.data.bones if bone.use_deform}
+    aggregate_used_bones = set()
     for obj in figure_meshes:
         modifiers = [
             mod for mod in obj.modifiers
-            if mod.type == "ARMATURE" and mod.object == rig and mod.use_deform
+            if mod.type == "ARMATURE" and mod.object == rig and mod.use_vertex_groups
         ]
         if not modifiers or not obj.vertex_groups or not obj.data.vertices:
-            raise RuntimeError(f"Automatic skin binding did not complete for imported mesh {obj.name}")
-        matching_groups = {group.name for group in obj.vertex_groups if group.name in bone_names}
+            skinning_failures.append(f"{obj.name}: missing vertex-group armature modifier or mesh data")
+            continue
+
         weighted_vertices = 0
         badly_weighted_vertices = 0
+        used_groups = set()
         for vertex in obj.data.vertices:
-            total_weight = sum(
-                assignment.weight
-                for assignment in vertex.groups
-                if assignment.group < len(obj.vertex_groups)
-                and obj.vertex_groups[assignment.group].name in bone_names
-            )
+            total_weight = 0.0
+            for assignment in vertex.groups:
+                if assignment.group >= len(obj.vertex_groups):
+                    continue
+                group_name = obj.vertex_groups[assignment.group].name
+                if group_name in deform_bone_names:
+                    total_weight += assignment.weight
+                    if assignment.weight > 0.001:
+                        used_groups.add(group_name)
             if total_weight > 0.001:
                 weighted_vertices += 1
             if total_weight < 0.90 or total_weight > 1.10:
                 badly_weighted_vertices += 1
+
         vertex_count = len(obj.data.vertices)
         coverage = weighted_vertices / vertex_count
         bad_ratio = badly_weighted_vertices / vertex_count
         if coverage < 0.985:
-            raise RuntimeError(f"Too many unweighted vertices on {obj.name}: {coverage:.2%} weighted")
+            skinning_failures.append(f"{obj.name}: only {coverage:.2%} vertices have deform-bone weights")
         if bad_ratio > 0.03:
-            raise RuntimeError(f"Unnormalized skin weights on {obj.name}: {bad_ratio:.2%} outside 0.90-1.10")
-        if len(matching_groups) < 12:
-            raise RuntimeError(f"Too few humanoid bone groups on {obj.name}: {len(matching_groups)}")
+            skinning_failures.append(f"{obj.name}: {bad_ratio:.2%} of vertices have non-normalized weights")
+        if not used_groups:
+            skinning_failures.append(f"{obj.name}: no deform bones actually influence the mesh")
+
+        aggregate_used_bones.update(used_groups)
         skinning_stats.append({
             "mesh": obj.name,
             "vertices": vertex_count,
             "weighted_fraction": round(coverage, 5),
-            "normalized_fraction": round(1.0-bad_ratio, 5),
-            "bone_groups": len(matching_groups),
+            "normalized_fraction": round(1.0 - bad_ratio, 5),
+            "used_bone_groups": len(used_groups),
         })
-        log(f"Skin QA {obj.name}: {coverage:.2%} weighted; {1.0-bad_ratio:.2%} normalized; {len(matching_groups)} bone groups")
+        log(
+            f"Skin QA {obj.name}: {coverage:.2%} vertices weighted; "
+            f"{1.0-bad_ratio:.2%} normalized; {len(used_groups)} deform bone groups"
+        )
+
+    if len(aggregate_used_bones) < 12:
+        skinning_failures.append(
+            f"only {len(aggregate_used_bones)} deform bones influence the complete figure"
+        )
+    if skinning_failures:
+        raise RuntimeError("Imported figure skinning QA failed:\\n- " + "\\n- ".join(skinning_failures))
 
     # Preserve the neutral white architectural-figure materials; do not create new textures.
     for obj in figure_meshes:
