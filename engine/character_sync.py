@@ -282,6 +282,31 @@ def main() -> None:
     write_blender_compatible_glb(SOURCE_CACHE, TARGET)
     bone_count, animation_names, joint_names, mesh_count, vertex_count = validate_character(TARGET)
     output_document = read_glb_document(TARGET)
+    output_accessors = output_document.get("accessors", [])
+    output_mesh_nodes = [
+        (index, node) for index, node in enumerate(output_document.get("nodes", []))
+        if isinstance(node.get("mesh"), int)
+    ]
+    for node_index, node in output_mesh_nodes:
+        mesh_index = node["mesh"]
+        mesh = output_document.get("meshes", [])[mesh_index]
+        primitive_bounds = []
+        for primitive in mesh.get("primitives", []):
+            position_index = primitive.get("attributes", {}).get("POSITION")
+            accessor = output_accessors[position_index] if isinstance(position_index, int) and position_index < len(output_accessors) else {}
+            primitive_bounds.append({
+                "position_accessor": position_index,
+                "count": accessor.get("count"),
+                "min": accessor.get("min"),
+                "max": accessor.get("max"),
+            })
+        print(
+            f"[human][glb-source-audit] mesh node={node_index} name={node.get('name')!r}; "
+            f"mesh={mesh_index}; skin={node.get('skin')}; "
+            f"translation={node.get('translation')}; rotation={node.get('rotation')}; "
+            f"scale={node.get('scale')}; matrix={node.get('matrix')}; "
+            f"primitive POSITION bounds={primitive_bounds}"
+        )
     used = output_document.get("extensionsUsed", [])
     required = output_document.get("extensionsRequired", [])
     if "KHR_texture_basisu" in used or "KHR_texture_basisu" in required:
