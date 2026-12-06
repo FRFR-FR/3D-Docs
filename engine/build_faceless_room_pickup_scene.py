@@ -28,7 +28,7 @@ FPS = 24
 FRAMES = 120
 ROOM_ID = "grab3d_hotel_room_2k"
 FIGURE_ID = "innerscene_abstract_white_man"
-RIG_ID = "fern_mannequin_man"
+RIG_ID = "fern_casual_human"
 DESK_ID = "metal_office_desk"
 PROP_ID = "wooden_crate_01"
 
@@ -345,7 +345,7 @@ def main() -> None:
     records = load_registry()
     room_record, room_path = verify_asset(records, ROOM_ID, {"CC0 1.0"})
     figure_record, figure_path = verify_asset(records, FIGURE_ID, {"CC0 1.0"})
-    rig_record, rig_path = verify_asset(records, RIG_ID, {"CC BY 4.0"})
+    rig_record, rig_path = verify_asset(records, RIG_ID, {"CC0 1.0"})
     desk_record, desk_path = verify_asset(records, DESK_ID, {"CC0 1.0"})
     prop_record, prop_path = verify_asset(records, PROP_ID, {"CC0 1.0"})
 
@@ -411,22 +411,19 @@ def main() -> None:
     rig.rotation_euler = (0.0, 0.0, 0.0)
     bpy.context.view_layer.update()
 
-    # Performance strips: short approach followed by the imported Pick Up action.
+    # Use the imported character's native Walk/Idle clips. The pickup reach itself is
+    # driven by IK on the imported skeleton; no character geometry or animation mesh is generated.
     walk_action = find_action("Walk")
-    pickup_action = find_action("Pick Up")
     idle_action = find_action("Idle")
     animation = rig.animation_data_create()
-    for old in list(animation.nla_tracks):
-        animation.nla_tracks.remove(old)
+    for old_track in list(animation.nla_tracks):
+        animation.nla_tracks.remove(old_track)
     animation.action = None
     track = animation.nla_tracks.new()
-    track.name = "DOCUMENTARY PERFORMANCE | walk, pick up, idle"
+    track.name = "DOCUMENTARY PERFORMANCE | walk, IK reach, grasp, lift, idle"
     walk_strip = add_strip(track, walk_action, 1, repeat=1.0, scale=0.88)
     walk_end = int(math.ceil(walk_strip.frame_end))
-    pickup_start = walk_end + 1
-    pickup_strip = add_strip(track, pickup_action, pickup_start, repeat=1.0, scale=0.72)
-    pickup_end = int(math.ceil(pickup_strip.frame_end))
-    idle_start = pickup_end + 1
+    idle_start = walk_end + 1
     idle_duration = max(1.0, float(idle_action.frame_range[1] - idle_action.frame_range[0]))
     add_strip(track, idle_action, idle_start, repeat=max(1.0, (FRAMES - idle_start + 2) / idle_duration))
 
@@ -440,35 +437,79 @@ def main() -> None:
     rig.keyframe_insert(data_path="rotation_euler", frame=1)
     rig.keyframe_insert(data_path="rotation_euler", frame=walk_end)
 
-    # Inspect the entire pick-up motion and select a frame where a hand is genuinely in front.
-    # Choose a natural standing desk height; do not attach an object to a hidden/behind-the-back hand.
-    candidates = []
-    for frame in range(pickup_start + 8, max(pickup_start + 9, pickup_end - 3), 2):
-        scene.frame_set(frame)
-        bpy.context.view_layer.update()
-        forward = (rig.matrix_world.to_3x3() @ Vector((0.0, -1.0, 0.0))).normalized()
-        hips = rig.pose.bones.get("mixamorig:Hips")
-        if hips is None:
-            raise RuntimeError("Imported Mixamo rig is missing hips")
-        hip_pos = (rig.matrix_world @ hips.matrix).translation
-        for hand_name in ("mixamorig:RightHand", "mixamorig:LeftHand"):
-            hand = rig.pose.bones.get(hand_name)
-            if hand is None:
-                continue
-            hand_world = rig.matrix_world @ hand.matrix
-            reach = (hand_world.translation - hip_pos).dot(forward)
-            height = hand_world.translation.z - floor_z
-            if reach > 0.18 and 0.55 <= height <= 1.15:
-                # Favor the standard desktop height, with a slight preference for the right hand.
-                score = abs(height - 0.90) - (0.03 if "Right" in hand_name else 0.0)
-                candidates.append((score, frame, hand_name, reach, hand_world.copy()))
-    if not candidates:
-        raise RuntimeError("The imported Pick Up clip has no front-facing hand contact within a realistic desk-height range.")
-    candidates.sort(key=lambda item: item[0])
-    _score, contact_frame, hand_name, forward_reach, hand_world = candidates[0]
+    # Build a real hand-to-prop reach using an IK target on the imported humanoid rig.
+    scene.frame_set(walk_end)
+    bpy.context.view_layer.update()
+    hand_name = next((name for name in ("mixamorig:RightHand", "mixamorig:LeftHand") if name in rig.pose.bones), None)
+    if hand_name is None:
+        raise RuntimeError("Imported humanoid rig has no usable hand bone")
     hand = rig.pose.bones[hand_name]
-    hand_position = hand_world.translation.copy()
-    log(f"Pickup contact frame={contact_frame}; hand={hand_name}; forward reach={forward_reach:.3f} m; world={tuple(round(v, 3) for v in hand_position)}")
+    hand_start = rig.matrix_world @ Vector(hand.tail)
+    forward = (rig.matrix_world.to_3x3() @ Vector((0.0, -1.0, 0.0))).normalized()
+    hip = rig.pose.bones.get("mixamorig:Hips")
+    if hip is None:
+        raise RuntimeError("Imported humanoid rig has no Mixamo hips bone")
+    hip_position = (rig.matrix_world @ hip.matrix).translation
+    target_position = hand_start + forward * 0.42 + Vector((0.0, 0.0, -0.24))
+    target_position.z = max(floor_z + 0.78, min(floor_z + 1.00, target_position.z))
+    forward_reach = (target_position - hip_position).dot(forward)
+    if forward_reach < 0.18:
+        raise RuntimeError(f"IK pickup target is not in front of the character: {forward_reach:.3f} m")
+
+    hand_target = bpy.data.objects.new("IK TARGET | imported right hand pickup grip", None)
+    scene.collection.objects.link(hand_target)
+    hand_target.empty_display_type = "SPHERE"
+    hand_target.empty_display_size = 0.045
+    hand_target.location = hand_start
+
+    pole_target = bpy.data.objects.new("IK POLE | imported right elbow", None)
+    scene.collection.objects.link(pole_target)
+    pole_target.empty_display_type = "CIRCLE"
+    pole_target.empty_display_size = 0.12
+    pole_target.location = (rig.location.x + 0.52, rig.location.y + 0.12, floor_z + 0.95)
+
+    ik = hand.constraints.new("IK")
+    ik.name = "QUALITY GATE | hand reaches actual crate grip"
+    ik.target = hand_target
+    ik.pole_target = pole_target
+    ik.chain_count = 3
+    ik.use_tail = True
+    ik.use_stretch = False
+    ik.influence = 0.0
+    ik.keyframe_insert(data_path="influence", frame=walk_end)
+    ik.influence = 1.0
+    ik.keyframe_insert(data_path="influence", frame=walk_end + 4)
+
+    contact_frame = min(FRAMES - 24, walk_end + 32)
+    lift_frame = min(FRAMES - 10, contact_frame + 14)
+    hold_frame = min(FRAMES, lift_frame + 8)
+    target_keys = (
+        (walk_end, hand_start),
+        (walk_end + 4, hand_start),
+        (contact_frame, target_position),
+        (contact_frame + 2, target_position),
+        (lift_frame, target_position + Vector((0.0, 0.0, 0.32))),
+        (hold_frame, target_position + Vector((0.0, 0.0, 0.32))),
+        (FRAMES, target_position + Vector((0.0, 0.0, 0.32))),
+    )
+    for frame, position in target_keys:
+        hand_target.location = position
+        hand_target.keyframe_insert(data_path="location", frame=frame)
+    if hand_target.animation_data and hand_target.animation_data.action:
+        for curve in hand_target.animation_data.action.fcurves:
+            for point in curve.keyframe_points:
+                point.interpolation = "BEZIER"
+                point.handle_left_type = "AUTO_CLAMPED"
+                point.handle_right_type = "AUTO_CLAMPED"
+
+    scene.frame_set(contact_frame)
+    bpy.context.view_layer.update()
+    hand_world = rig.matrix_world @ Vector(hand.tail)
+    hand_position = hand_target.matrix_world.translation.copy()
+    contact_error = (hand_world.translation - hand_position).length
+    if contact_error > 0.16:
+        raise RuntimeError(f"IK hand failed to reach pickup target: {contact_error:.3f} m")
+    log(f"IK pickup contact frame={contact_frame}; hand={hand_name}; forward reach={forward_reach:.3f} m; contact error={contact_error:.3f} m")
 
     # Put the imported desk beneath the contact point. Its tabletop meets the imported hand position.
     target_desk_top = hand_position.z - (0.22 / 2.0)
