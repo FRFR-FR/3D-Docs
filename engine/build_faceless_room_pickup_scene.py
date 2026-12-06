@@ -553,15 +553,16 @@ def main() -> None:
     # Key the object on the imported tabletop before the reach, then attach it to the hand on contact.
     prop_anchor.keyframe_insert(data_path="location", frame=1)
     prop_anchor.keyframe_insert(data_path="location", frame=contact_frame - 2)
-    child_of = prop_anchor.constraints.new("CHILD_OF")
-    child_of.name = "PROP ATTACH | contact with visible forward hand"
-    child_of.target = rig
-    child_of.subtarget = hand_name
-    child_of.inverse_matrix = hand_world.inverted() @ prop_anchor.matrix_world
-    child_of.influence = 0.0
-    child_of.keyframe_insert(data_path="influence", frame=contact_frame - 2)
-    child_of.influence = 1.0
-    child_of.keyframe_insert(data_path="influence", frame=contact_frame + 2)
+    attach = prop_anchor.constraints.new("COPY_LOCATION")
+    attach.name = "PROP ATTACH | zero-offset follow of IK hand target"
+    attach.target = hand_target
+    attach.use_offset = False
+    attach.owner_space = "WORLD"
+    attach.target_space = "WORLD"
+    attach.influence = 0.0
+    attach.keyframe_insert(data_path="influence", frame=contact_frame - 1)
+    attach.influence = 1.0
+    attach.keyframe_insert(data_path="influence", frame=contact_frame + 1)
 
     # The camera is on the character's front side, not behind the figure.
     camera_target = Vector((room_center.x, hand_position.y + 0.2, floor_z + 1.0))
