@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: stykanimate-20s-three-character-\${{ github.ref }}
+  group: stykanimate-20s-three-character-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
-      STYK_ROOT: \${{ github.workspace }}/../StykAnimate-App
-      CARGO_TARGET_DIR: \${{ github.workspace }}/../styk-cargo-target
+      STYK_ROOT: ${{ github.workspace }}/../StykAnimate-App
+      CARGO_TARGET_DIR: ${{ github.workspace }}/../styk-cargo-target
       OUTPUT_DIR: output/stykanimate_20s_three_character
       STYK_COMMIT: 886faaafc199e034b7a12dd2822b6e4073554abc
     steps:
@@ -73,10 +73,10 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            \${{ github.workspace }}/../styk-cargo-target
-          key: stykanimate-cargo-\${{ runner.os }}-886faaafc199e034b7a12dd2822b6e4073554abc-v1
+            ${{ github.workspace }}/../styk-cargo-target
+          key: stykanimate-cargo-${{ runner.os }}-886faaafc199e034b7a12dd2822b6e4073554abc-v1
           restore-keys: |
-            stykanimate-cargo-\${{ runner.os }}-
+            stykanimate-cargo-${{ runner.os }}-
 
       - name: Build headless StykAnimate renderer
         shell: bash
