@@ -439,7 +439,12 @@ def animate_person(root, armature, pickup_prop, desk_objects, crate_objects, sce
     child_of.name = "PROP ATTACH | verified right-hand contact"
     child_of.target = armature
     child_of.subtarget = hand_name
-    child_of.inverse_matrix = hand_world.inverted() @ pickup_prop.matrix_world
+    child_of.owner_space = "WORLD"
+    child_of.target_space = "WORLD"
+    # Child-Of expects the inverse of the target transform; the owner object's
+    # existing world transform supplies the hand-to-crate offset. Including it
+    # here as well would apply that offset twice and snap the crate at contact.
+    child_of.inverse_matrix = hand_world.inverted()
     for frame, influence in ((contact_frame - 1, 0.0), (contact_frame, 1.0)):
         child_of.influence = influence
         child_of.keyframe_insert(data_path="influence", frame=frame)
