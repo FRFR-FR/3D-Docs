@@ -59,3 +59,23 @@ Run **Build 10s Documentary Human Pickup Test** from the Actions tab. It reuses 
 The original room assets remain in the scene: metal office desk, upholstered armchair, hanging industrial lamp and abandoned-factory canteen HDRI. The imported mannequin uses its embedded Walk, Pick Up and Idle clips; a hand attachment constraint makes the imported crate follow the right hand as it is lifted. Camera and lighting stay in the same cinematic setup, with framing adjusted slightly for the full character action.
 
 The mannequin is a third-party licensed asset, not Fern's proprietary model. It is a smooth faceless 65-bone character by vinish.dev with 36 embedded animation clips. Required credit: "Mannequin Man" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. The wooden crate and original room assets are CC0 from Poly Haven. Asset source, licence and SHA-256 records are preserved in the workflow artifact.
+
+## StykAnimate 2D animation test (separate from Blender)
+
+The isolated **StykAnimate 10s Pickup Test** workflow builds the upstream
+StykAnimate headless renderer from source at a pinned commit, creates an editable
+10-second stick-figure project, renders its frames through StykAnimate's Rust
+engine, and encodes a 1280×720 H.264 MP4. The test action is separate from all
+Blender documentary workflows and does not modify their scenes, assets, or
+render outputs.
+
+Run it from the repository Actions tab using **StykAnimate 10s Pickup Test**.
+The workflow uploads the editable project, MP4, contact sheet and validation
+report as a 14-day artifact. GitHub-hosted runners are temporary: this builds
+StykAnimate for the job and does not install it permanently on a personal
+computer or Android device.
+
+StykAnimate source: https://github.com/filippocalippo/StykAnimate-App
+License: GPL-3.0-or-later. The test uses its built-in example stick-figure rig
+and simple animation-test geometry only; it does not use or claim to reproduce
+any third-party documentary character or asset.
