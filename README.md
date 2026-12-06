@@ -10,7 +10,7 @@ Python + Blender scaffold for cinematic, asset-first 3D documentaries.
 - Analyse only reference videos you own, have permission to use, or can access through an authorised download route. This project will not bypass platform download restrictions.
 
 ## Blender version
-Pinned to Blender 5.2.5 LTS. Blender lists the 5.2 LTS line as supported through July 2028: https://www.blender.org/download/lts/
+The documentary human-pickup workflow is pinned to Blender 5.3.0. The workflow checks the exact executable version before importing assets or building the scene. `config/default.json` is kept in sync with this pin.
 
 ## Setup
 1. Open the repository Actions tab.
@@ -40,7 +40,7 @@ The starter script imports registered assets and saves a .blend project. It does
 
 ## Cinematic asset test
 
-Run **Build 10s Documentary Asset Test** from the Actions tab. It downloads a curated 4K Poly Haven pack (or 2K for a faster first run), verifies file hashes and CC0 provenance, assembles a 10-second 1280×720 Blender scene, and renders an MP4 when the render input is enabled.
+Run **Build 10s Documentary Asset Test** from the Actions tab for the separate set-only test. The human-pickup workflow described below uses a fixed 2K Poly Haven asset pack. Both workflows verify asset provenance before scene assembly.
 
 The starter set includes a worn metal office desk, a vintage upholstered armchair, a hanging industrial lamp, and an abandoned-factory HDRI. The scene uses a 40mm slow dolly-in, layered warm/cool lighting, shallow depth of field, a subtle light move, and passive mesh collision bodies. The floor is a neutral stage surface; the featured set dressing is imported from the asset library.
 
@@ -50,15 +50,49 @@ The Poly Haven assets are CC0. The live API requires a unique User-Agent and a v
 Place an authorised video file in references/videos/. The planned analyser will detect shots and analyse framing, camera motion, lighting, palette, depth of field and editing rhythm. Long videos need adaptive frame sampling and dense inspection around cuts/motion changes. The goal is to learn general cinematographic techniques, not reproduce protected sequences shot-for-shot.
 
 ## Current status
-This is an initial scaffold. The Actions workflow must be run before Blender is available on its runner; no render has been started.
+This is an actively developed scaffold. GitHub-hosted Actions runners install Blender and FFmpeg per job; the Blender binary and external assets are cached between runs when the cache is available. A green workflow must include the scene quality gates, representative-frame benchmark, MP4 probe and artifact upload.
 
 ## 10-second human-motion test
 
-Run **Build 10s Documentary Human Pickup Test** from the Actions tab. It reuses the existing 2K Poly Haven office/factory set, imports one licensed faceless mannequin and a small CC0 wooden crate, and renders a 10-second 1280×720 MP4 at 24 fps.
+Run **Build 10s Documentary Human Pickup Test** from the Actions tab. The workflow
+downloads and verifies the fixed 2K Poly Haven set, then imports the licensed
+**Casual Walker** human asset by tevy.dev (CC0 1.0) and the Poly Haven wooden
+crate (CC0). It builds a separate 10-second 1280×720, 24 fps scene. The intended
+performance is a straight 1.30m forward walk, reach, hand-to-crate contact,
+crate lift and hold.
 
-The original room assets remain in the scene: metal office desk, upholstered armchair, hanging industrial lamp and abandoned-factory canteen HDRI. The imported mannequin uses its embedded Walk, Pick Up and Idle clips; a hand attachment constraint makes the imported crate follow the right hand as it is lifted. Camera and lighting stay in the same cinematic setup, with framing adjusted slightly for the full character action.
+The character GLB retains the original skinned mesh, humanoid armature and
+embedded animation clips. Texture maps are removed from the converted GLB to
+avoid unsupported KTX2 texture decoding in Blender; material base-colour data,
+mesh geometry, skin bindings and animation channels are retained. The asset
+sync validates the GLB structure, 50+ bone humanoid rig, visible skinned mesh,
+vertex accessors and embedded Walk/Idle clips before Blender import.
 
-The mannequin is a third-party licensed asset, not Fern's proprietary model. It is a smooth faceless 65-bone character by vinish.dev with 36 embedded animation clips. Required credit: "Mannequin Man" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. The wooden crate and original room assets are CC0 from Poly Haven. Asset source, licence and SHA-256 records are preserved in the workflow artifact.
+The scene builder aligns the imported +Z forward axis with the +Y travel path,
+normalizes the evaluated character geometry to 1.75m, measures the actual
+lowest skinned vertex and grounds the character on the stage. It then samples
+the full walk cycle to correct and re-check gait ground contact. Root movement
+uses linear interpolation and is synchronized to the native walk cycle's
+1.3m/s target. A right-hand IK target drives the approach to the crate; a
+zero-offset copy-location constraint attaches the crate only at the contact
+phase. The crate must remain stationary before contact.
+
+The independent scene validator writes one report containing all independent
+quality-gate results, rather than stopping after the first failed gate. It checks
+the skinned character, scene format, dimensions, forward path, heading, root
+speed, foot/floor contact, collision bodies, crate placement, stationary
+pre-contact behaviour, hand contact, continuous attachment and lift distance.
+The workflow then benchmarks representative walk, contact and lift frames, estimates the full 240-frame render duration against the job budget, renders the MP4,
+and uses FFprobe to verify H.264, 1280×720, yuv420p, 24 fps, 240 decoded frames,
+10-second duration, no audio stream and a non-trivial file size. The scene,
+validation report, benchmark image, MP4 and asset provenance are uploaded as a
+14-day artifact.
+
+The imported human is a third-party CC0 asset, not Fern's proprietary model.
+The Poly Haven office/factory assets and crate are CC0. Source URLs, creator,
+licence and SHA-256 records are retained in the asset registry and workflow
+artifact. Existing documentary and other animation outputs are not overwritten;
+this test writes to `output/fern_character_pickup_test/`.
 
 ## StykAnimate 2D animation test (separate from Blender)
 
