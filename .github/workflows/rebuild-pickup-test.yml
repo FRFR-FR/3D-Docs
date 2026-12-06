@@ -1,0 +1,219 @@
+name: Rebuild Fresh 10s Human and Crate Pickup (1080p, 2K asset cap)
+
+on:
+  push:
+    branches: [pickup-rebuild-20261206]
+    paths:
+      - '.github/workflows/rebuild-pickup-test.yml'
+      - 'pickup_rebuild/**'
+      - 'engine/polyhaven_sync.py'
+      - 'engine/character_sync.py'
+  workflow_dispatch:
+
+concurrency:
+  group: fresh-human-crate-pickup-rebuild
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out rebuild branch
+        uses: actions/checkout@v4
+
+      - name: Restore Blender and licensed asset cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tools/blender
+            ~/.cache/pip
+            assets/library/polyhaven
+            assets/library/characters
+          key: blender-5.3.0-pickup-rebuild-ubuntu24-v1
+          restore-keys: |
+            blender-5.3.0-pickup-rebuild-ubuntu24-
+
+      - name: Install Blender 5.3.0 and FFmpeg
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xz-utils zstd gzip libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+          mkdir -p .tools/blender
+          BLENDER_BIN=".tools/blender/blender"
+          EXPECTED_VERSION="5.3.0"
+
+          if [ -x "$BLENDER_BIN" ]; then
+            cached_version="$("$BLENDER_BIN" --version 2>/dev/null | head -n 1 || true)"
+            if [[ "$cached_version" != *"$EXPECTED_VERSION"* ]]; then
+              echo "Discarding incompatible cached Blender: $cached_version"
+              rm -rf .tools/blender
+              mkdir -p .tools/blender
+            fi
+          fi
+
+          if [ ! -x "$BLENDER_BIN" ]; then
+            archive="/tmp/blender-5.3.0-linux-x64.tar.xz"
+            installed="false"
+            for url in \
+              "https://mirror.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz" \
+              "https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"; do
+              echo "Trying Blender mirror: $url"
+              rm -f "$archive"
+              if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 1500 \
+                    -A "FRFR-3D-Docs-rebuild/1.0" "$url" -o "$archive"; then
+                echo "Mirror download failed; trying the next mirror."
+                continue
+              fi
+              bytes="$(stat -c '%s' "$archive")"
+              if [ "$bytes" -lt 300000000 ] || ! xz -t "$archive"; then
+                echo "Rejected incomplete or invalid Blender archive."
+                continue
+              fi
+              rm -rf /tmp/blender-unpack
+              mkdir -p /tmp/blender-unpack
+              if ! tar -xJf "$archive" -C /tmp/blender-unpack; then
+                echo "Archive extraction failed; trying the next mirror."
+                continue
+              fi
+              blender_bin="$(find /tmp/blender-unpack -type f -name blender -perm /111 -print -quit || true)"
+              if [ -z "$blender_bin" ]; then
+                echo "No Blender executable in extracted archive."
+                continue
+              fi
+              cp -a "$(dirname "$blender_bin")/." .tools/blender/
+              actual_version="$("$BLENDER_BIN" --version 2>/dev/null | head -n 1 || true)"
+              if [[ "$actual_version" == *"$EXPECTED_VERSION"* ]]; then
+                installed="true"
+                break
+              fi
+              echo "Rejected unexpected Blender build: $actual_version"
+              rm -rf .tools/blender
+              mkdir -p .tools/blender
+            done
+            if [ "$installed" != "true" ]; then
+              echo "ERROR: Could not install Blender $EXPECTED_VERSION."
+              exit 1
+            fi
+          fi
+
+          version="$("$BLENDER_BIN" --version | head -n 1)"
+          echo "Verified renderer: $version"
+          [[ "$version" == *"$EXPECTED_VERSION"* ]]
+          "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5, 3, 0), bpy.app.version_string; print('Blender Python:', bpy.app.version_string)"
+
+      - name: Install minimal asset-download dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install 'requests>=2.32,<3'
+
+      - name: Static syntax and configuration checks
+        run: |
+          set -euo pipefail
+          python -m py_compile \
+            pickup_rebuild/build_scene.py \
+            pickup_rebuild/validate_scene.py \
+            pickup_rebuild/benchmark.py \
+            engine/polyhaven_sync.py \
+            engine/character_sync.py
+          python -m json.tool config/default.json > /dev/null
+          echo "Fresh rebuild source syntax and configuration: PASS"
+
+      - name: Download and verify imported 2K maximum environment assets
+        env:
+          POLYHAVEN_RESOLUTION: 2k
+        run: python engine/polyhaven_sync.py
+
+      - name: Download and verify imported clothed CC0 human
+        run: python engine/character_sync.py
+
+      - name: Build fresh independent pickup scene
+        run: .tools/blender/blender --background --python pickup_rebuild/build_scene.py
+
+      - name: Validate the fresh scene before any render
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          project="output/fern_pickup_rebuild/fern_pickup_rebuild.blend"
+          report="output/fern_pickup_rebuild/scene_validation.json"
+          test -s "$project"
+          .tools/blender/blender --background "$project" --python pickup_rebuild/validate_scene.py
+          test -s "$report"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("output/fern_pickup_rebuild/scene_validation.json").read_text())
+          failures = [item for item in report["checks"] if not item["passed"]]
+          assert report["status"] == "passed", failures
+          assert not failures, failures
+          assert report["resolution"] == [1920, 1080], report["resolution"]
+          assert report["fps"] == 24, report["fps"]
+          assert report["frame_count"] == 240, report["frame_count"]
+          print(f"Fresh scene gates: PASS ({len(report['checks'])} checks)")
+          PY
+
+      - name: Benchmark walk, contact, lift and hold frames
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          project="output/fern_pickup_rebuild/fern_pickup_rebuild.blend"
+          .tools/blender/blender --background "$project" --python pickup_rebuild/benchmark.py -- --max-frame-seconds 180 --max-estimated-minutes 135
+          test -s "output/fern_pickup_rebuild/benchmark/benchmark_report.json"
+          test -n "$(find output/fern_pickup_rebuild/benchmark -maxdepth 1 -name '*.png' -size +20000c -print -quit)"
+
+      - name: Render fresh 10-second 1080p MP4
+        timeout-minutes: 145
+        shell: bash
+        run: |
+          set -euo pipefail
+          project="output/fern_pickup_rebuild/fern_pickup_rebuild.blend"
+          video="output/fern_pickup_rebuild/fern_pickup_rebuild_1080p.mp4"
+          test -s "$project"
+          .tools/blender/blender --background "$project" -a
+          test -s "$video"
+          ffprobe -count_frames -v error \
+            -show_entries stream=codec_type,codec_name,pix_fmt,width,height,r_frame_rate,avg_frame_rate,nb_read_frames:format=duration,size \
+            -of json "$video" > /tmp/pickup_video_probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          info = json.loads(Path("/tmp/pickup_video_probe.json").read_text())
+          videos = [s for s in info["streams"] if s.get("codec_type") == "video"]
+          audios = [s for s in info["streams"] if s.get("codec_type") == "audio"]
+          assert len(videos) == 1, info
+          assert not audios, audios
+          video = videos[0]
+          duration = float(info["format"]["duration"])
+          frames = int(video.get("nb_read_frames", 0))
+          size = int(info["format"].get("size", 0))
+          assert video["codec_name"] == "h264", video
+          assert video.get("pix_fmt") == "yuv420p", video
+          assert (video["width"], video["height"]) == (1920, 1080), video
+          assert video["r_frame_rate"] == "24/1", video
+          assert video["avg_frame_rate"] == "24/1", video
+          assert frames == 240, f"Expected 240 frames, got {frames}"
+          assert abs(duration - 10.0) < 0.03, f"Expected 10s, got {duration}"
+          assert size > 500_000, f"MP4 implausibly small: {size:,} bytes"
+          print(
+              f"VIDEO VERIFIED: {frames} frames, {duration:.3f}s, {size:,} bytes, "
+              "1920x1080, 24fps, H.264/yuv420p, silent"
+          )
+          PY
+
+      - name: Upload fresh render, scene, validation and source provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: fern-pickup-rebuild-1080p-2k-asset-cap
+          path: |
+            output/fern_pickup_rebuild/fern_pickup_rebuild.blend
+            output/fern_pickup_rebuild/fern_pickup_rebuild_1080p.mp4
+            output/fern_pickup_rebuild/scene_validation.json
+            output/fern_pickup_rebuild/benchmark/*.png
+            output/fern_pickup_rebuild/benchmark/benchmark_report.json
+            assets/asset_registry.json
+          if-no-files-found: error
+          retention-days: 14
