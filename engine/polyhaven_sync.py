@@ -33,7 +33,7 @@ def hash_file(path: Path, algorithm: str = "sha256") -> str:
 
 def validate_download(path: Path) -> None:
     """Validate native Blender files and Blender's native Zstandard-compressed .blend files."""
-    if path.suffix.lower() != ".blend":
+    if path.suffix.lower() != ".blend" and not path.name.lower().endswith(".blend.part"):
         return
     with path.open("rb") as stream:
         header = stream.read(12)
