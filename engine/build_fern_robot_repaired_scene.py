@@ -254,7 +254,26 @@ def linearize_object_curve(obj, data_paths):
                 point.interpolation = "LINEAR"
 
 
-def animate_person(root, armature, pickup_prop, desk_root, desk_objects, crate_objects, scene):
+def scale_imported_meshes_world_z(objects, base_z: float, scale_z: float) -> None:
+    """Scale imported mesh vertices in world Z around a fixed floor plane.
+
+    This avoids parenting/pivot side effects: the original mesh objects keep
+    their world transforms, and the desk footprint and floor baseline remain fixed.
+    """
+    for obj in objects:
+        if obj.type != "MESH" or obj.data is None:
+            continue
+        obj.data = obj.data.copy()
+        inverse_world = obj.matrix_world.inverted_safe()
+        for vertex in obj.data.vertices:
+            world_point = obj.matrix_world @ vertex.co
+            world_point.z = base_z + (world_point.z - base_z) * scale_z
+            vertex.co = inverse_world @ world_point
+        obj.data.update()
+    bpy.context.view_layer.update()
+
+
+def animate_person(root, armature, pickup_prop, desk_objects, crate_objects, scene):
     # Preserve the imported Mannequin Man rig and original native actions.
     walk_action = find_action("Walk")
     pickup_action = find_action("Pick Up")
@@ -322,7 +341,7 @@ def animate_person(root, armature, pickup_prop, desk_root, desk_objects, crate_o
     # Scale only the desk vertically around its bottom-centre pivot. Its feet
     # remain grounded and its imported meshes/materials/footprint are retained.
     desired_desk_top = target_grip_z - crate_height
-    desk_base_z = float(desk_root.location.z)
+    desk_base_z = float(desk_low.z)
     required_desk_height = desired_desk_top - desk_base_z
     desk_scale_z = required_desk_height / desk_height
     if not 0.90 <= desk_scale_z <= 2.25:
@@ -330,15 +349,14 @@ def animate_person(root, armature, pickup_prop, desk_root, desk_objects, crate_o
             f"Measured pickup height requires an implausible desk scale: "
             f"base={desk_height:.3f}m target={required_desk_height:.3f}m scale={desk_scale_z:.3f}"
         )
-    desk_root.scale.z = desk_scale_z
-    bpy.context.view_layer.update()
+    scale_imported_meshes_world_z(desk_objects, desk_base_z, desk_scale_z)
     actual_desk_low, actual_desk_high = bounds(desk_objects)
     desk_top_error = abs(float(actual_desk_high.z - desired_desk_top))
     desk_base_error = abs(float(actual_desk_low.z - desk_base_z))
     if desk_top_error > 0.015 or desk_base_error > 0.015:
         raise RuntimeError(
-            f"Desk support placement failed: top error={desk_top_error:.4f}m; "
-            f"base error={desk_base_error:.4f}m"
+            f"Desk mesh height adjustment failed: top error={desk_top_error:.4f}m; "
+            f"base error={desk_base_error:.4f}m; scale_z={desk_scale_z:.3f}"
         )
 
     # The prop root is at the crate's measured top-centre grip origin.
@@ -480,7 +498,7 @@ def animate_person(root, armature, pickup_prop, desk_root, desk_objects, crate_o
     )
     print(
         f"Support: tabletop={actual_desk_high.z:.3f}m; crate={crate_height:.3f}m; "
-        f"desk Z scale={desk_scale_z:.3f}; floor baseline={desk_base_z:.3f}m."
+        f"mesh Z scale={desk_scale_z:.3f}; floor baseline={desk_base_z:.3f}m."
     )
     print(
         f"Original robot/actions preserved: {len(armature.data.bones)} bones; "
@@ -541,13 +559,8 @@ def build():
     stage_asset(chair, 0.92, (0.0, -1.35, 0.0))
     stage_asset(lamp, 0.95, (0.0, 0.08, 2.75))
 
-    # Group the original desk around its grounded bottom-centre so the measured
-    # tabletop adjustment scales height only and never moves the desk's feet.
+    # Read the imported desk footprint before adjusting only its vertex heights.
     desk_low, desk_high = bounds(desk)
-    desk_root = make_group_root(
-        desk, props, "SET | original desk pickup worktop",
-        ((desk_low.x + desk_high.x) * 0.5, (desk_low.y + desk_high.y) * 0.5, desk_low.z)
-    )
 
     # Keep the original imported crate on the front edge of the desk footprint.
     stage_asset(crate, 0.34, (0.40, desk_low.y + 0.18, 0.0))
@@ -567,8 +580,13 @@ def build():
 
     person_root, person_rig, person_objects = import_rigged_character(pack["fern_mannequin_man"], characters)
     mechanics_report = animate_person(
-        person_root, person_rig, pickup_prop, desk_root, desk, crate, scene
+        person_root, person_rig, pickup_prop, desk, crate, scene
     )
+    # Add the desk colliders only after its mesh-height adjustment is complete.
+    for obj in desk:
+        add_passive_collision(obj)
+    for obj in chair + lamp:
+        add_passive_collision(obj)
 
     add_stage_floor()
     key = add_area_light("LIGHT | warm motivated key", (1.5, -3.2, 4.8), (0, 0, 1), 850, (1.0, 0.73, 0.48), 4.0)
