@@ -1,5 +1,5 @@
 requests>=2.32,<3
 Pillow>=10,<13
-opencv-python-headless>=4.10,<5
+opencv-python>=4.10,<6
 numpy>=2,<3
 scenedetect>=0.6,<1
