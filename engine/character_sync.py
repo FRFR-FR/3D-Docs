@@ -56,6 +56,19 @@ def strip_extension_recursive(value, extension_name: str) -> None:
             strip_extension_recursive(child, extension_name)
 
 
+def strip_texture_bindings(value) -> None:
+    """Remove glTF texture bindings recursively while preserving material factors."""
+    if isinstance(value, dict):
+        for key in list(value):
+            if str(key).casefold().endswith("texture"):
+                del value[key]
+            else:
+                strip_texture_bindings(value[key])
+    elif isinstance(value, list):
+        for item in value:
+            strip_texture_bindings(item)
+
+
 def write_blender_compatible_glb(source: Path, destination: Path) -> None:
     """Keep the licensed skinned mesh, rig and clips; remove unsupported texture payloads."""
     chunks = []
@@ -87,12 +100,7 @@ def write_blender_compatible_glb(source: Path, destination: Path) -> None:
     # nodes and animation channels. Only texture maps are removed because the
     # Blender build does not decode the source's KHR_texture_basisu payload.
     for material in document.get("materials", []):
-        pbr = material.get("pbrMetallicRoughness")
-        if isinstance(pbr, dict):
-            pbr.pop("baseColorTexture", None)
-            pbr.pop("metallicRoughnessTexture", None)
-        for field in ("normalTexture", "occlusionTexture", "emissiveTexture"):
-            material.pop(field, None)
+        strip_texture_bindings(material)
 
     for key in ("textures", "images", "samplers"):
         document.pop(key, None)
@@ -124,12 +132,41 @@ def write_blender_compatible_glb(source: Path, destination: Path) -> None:
         )
 
     accessors = document.get("accessors", [])
+    skins = document.get("skins", [])
+    if len(skinned_mesh_nodes) != len(mesh_nodes):
+        raise RuntimeError(
+            f"Every visible character mesh must be skinned; "
+            f"mesh nodes={len(mesh_nodes)}, skinned nodes={len(skinned_mesh_nodes)}"
+        )
+    for node in mesh_nodes:
+        if not 0 <= node["mesh"] < len(document["meshes"]):
+            raise RuntimeError(f"Character node has an invalid mesh index: {node.get('name')}")
+        if not 0 <= node["skin"] < len(skins):
+            raise RuntimeError(f"Character node has an invalid skin index: {node.get('name')}")
+    for skin_index, skin in enumerate(skins):
+        joints = skin.get("joints", [])
+        if len(joints) < 50 or any(not isinstance(joint, int) or not 0 <= joint < len(document["nodes"]) for joint in joints):
+            raise RuntimeError(f"Character skin {skin_index} has invalid or incomplete joint references")
+        skeleton = skin.get("skeleton")
+        if skeleton is not None and not 0 <= skeleton < len(document["nodes"]):
+            raise RuntimeError(f"Character skin {skin_index} has an invalid skeleton node")
     vertex_count = 0
     for mesh in document.get("meshes", []):
         for primitive in mesh.get("primitives", []):
-            position_index = primitive.get("attributes", {}).get("POSITION")
-            if not isinstance(position_index, int) or not 0 <= position_index < len(accessors):
-                raise RuntimeError("Character mesh primitive has no valid POSITION accessor")
+            attributes = primitive.get("attributes", {})
+            position_index = attributes.get("POSITION")
+            joints_index = attributes.get("JOINTS_0")
+            weights_index = attributes.get("WEIGHTS_0")
+            for label, index in (("POSITION", position_index), ("JOINTS_0", joints_index), ("WEIGHTS_0", weights_index)):
+                if not isinstance(index, int) or not 0 <= index < len(accessors):
+                    raise RuntimeError(f"Character mesh primitive has no valid {label} accessor")
+            vertex_counts = {
+                int(accessors[position_index].get("count", 0)),
+                int(accessors[joints_index].get("count", 0)),
+                int(accessors[weights_index].get("count", 0)),
+            }
+            if len(vertex_counts) != 1:
+                raise RuntimeError(f"Character mesh skin attributes have mismatched vertex counts: {vertex_counts}")
             vertex_count += int(accessors[position_index].get("count", 0))
     if vertex_count < 1000:
         raise RuntimeError(f"Character mesh is unexpectedly small: {vertex_count} vertices")
@@ -164,13 +201,24 @@ def validate_character(path: Path) -> tuple[int, list[str], list[str], int, int]
             f"mesh_nodes={len(mesh_nodes)}, skinned_nodes={len(skinned_mesh_nodes)}"
         )
     accessors = document.get("accessors", [])
+    if len(skinned_mesh_nodes) != len(mesh_nodes):
+        raise RuntimeError("At least one visible character mesh is not bound to a skin")
+    for node in mesh_nodes:
+        if not 0 <= node["mesh"] < len(mesh_defs):
+            raise RuntimeError(f"Character node has invalid mesh index: {node.get('name')}")
+        if not 0 <= node["skin"] < len(document.get("skins", [])):
+            raise RuntimeError(f"Character node has invalid skin index: {node.get('name')}")
     vertex_count = 0
     for mesh in mesh_defs:
         for primitive in mesh.get("primitives", []):
-            position_index = primitive.get("attributes", {}).get("POSITION")
-            if not isinstance(position_index, int) or not 0 <= position_index < len(accessors):
-                raise RuntimeError("Character mesh primitive has no valid POSITION accessor")
-            vertex_count += int(accessors[position_index].get("count", 0))
+            attributes = primitive.get("attributes", {})
+            indexes = [attributes.get(name) for name in ("POSITION", "JOINTS_0", "WEIGHTS_0")]
+            if any(not isinstance(index, int) or not 0 <= index < len(accessors) for index in indexes):
+                raise RuntimeError("Character mesh primitive has invalid POSITION/JOINTS_0/WEIGHTS_0 accessors")
+            counts = {int(accessors[index].get("count", 0)) for index in indexes}
+            if len(counts) != 1:
+                raise RuntimeError(f"Character mesh skin attributes have mismatched vertex counts: {counts}")
+            vertex_count += int(accessors[indexes[0]].get("count", 0))
     if vertex_count < 1000:
         raise RuntimeError(f"Character mesh is unexpectedly small: {vertex_count} vertices")
     bone_count = max((len(skin.get("joints", [])) for skin in skins), default=0)
@@ -237,7 +285,7 @@ def main() -> None:
     used = output_document.get("extensionsUsed", [])
     required = output_document.get("extensionsRequired", [])
     if "KHR_texture_basisu" in used or "KHR_texture_basisu" in required:
-        raise RuntimeError("Animation-only GLB still declares unsupported KHR_texture_basisu")
+        raise RuntimeError("Blender-compatible GLB still declares unsupported KHR_texture_basisu")
     if "KHR_texture_basisu" in json.dumps(output_document):
         raise RuntimeError("Blender-compatible GLB retained unsupported KHR_texture_basisu references")
 
