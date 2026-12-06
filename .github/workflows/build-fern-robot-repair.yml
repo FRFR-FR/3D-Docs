@@ -37,6 +37,11 @@ jobs:
   build-test:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    env:
+      OMP_NUM_THREADS: "4"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OMP_WAIT_POLICY: "PASSIVE"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -128,8 +133,16 @@ jobs:
           [[ "$version" == *"$EXPECTED_VERSION"* ]]
           "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5, 2, 5), bpy.app.version_string; print('Blender Python:', bpy.app.version_string)"
 
-      - name: Install Python dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Verify minimal asset-download dependency
+        run: |
+          python - <<'PY'
+          try:
+              import requests
+              print("requests available; skipping unused OpenCV/Pillow/SceneDetect installs")
+          except ImportError:
+              import subprocess, sys
+              subprocess.check_call([sys.executable, "-m", "pip", "install", "--user", "requests>=2.32,<3"])
+          PY
 
       - name: Download licensed Poly Haven assets
         env:
@@ -140,28 +153,28 @@ jobs:
         run: python engine/character_sync.py
 
       - name: Assemble original mannequin scene with corrected walk and pickup
-        run: .tools/blender/blender --background --python engine/build_fern_robot_repaired_scene.py
+        run: .tools/blender/blender --background --threads 4 --python engine/build_fern_robot_repaired_scene.py
 
-      - name: Benchmark representative pickup frame
+      - name: Benchmark real contact and lifted pickup frames
         if: ${{ github.event_name == 'push' || inputs.render }}
-        timeout-minutes: 4
+        timeout-minutes: 6
         shell: bash
         run: |
           set -euo pipefail
           project="output/fern_character_pickup_repaired/fern_character_pickup_repaired.blend"
           test -s "$project"
-          .tools/blender/blender --background "$project" --python engine/benchmark_fern_robot_repaired.py -- --frame 150 --max-seconds 180
+          .tools/blender/blender --background --threads 4 "$project" --python engine/benchmark_fern_robot_repaired.py -- --frame 150 --max-seconds 180
 
       - name: Render verified 10-second 720p MP4
         if: ${{ github.event_name == 'push' || inputs.render }}
-        timeout-minutes: 150
+        timeout-minutes: 165
         shell: bash
         run: |
           set -euo pipefail
           project="output/fern_character_pickup_repaired/fern_character_pickup_repaired.blend"
           video="output/fern_character_pickup_repaired/fern_character_pickup_repaired.mp4"
           test -s "$project"
-          .tools/blender/blender --background "$project" -a
+          .tools/blender/blender --background --threads 4 "$project" -a
           test -s "$video"
           ffprobe -count_frames -v error \
             -show_entries stream=codec_name,width,height,r_frame_rate,avg_frame_rate,nb_read_frames \

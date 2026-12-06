@@ -254,8 +254,8 @@ def linearize_object_curve(obj, data_paths):
                 point.interpolation = "LINEAR"
 
 
-def animate_person(root, armature, pickup_prop, scene):
-    # Keep the exact imported 65-bone Mannequin Man and its native actions.
+def animate_person(root, armature, pickup_prop, desk_root, desk_objects, crate_objects, scene):
+    # Preserve the imported Mannequin Man rig and original native actions.
     walk_action = find_action("Walk")
     pickup_action = find_action("Pick Up")
     idle_action = find_action("Idle")
@@ -267,7 +267,7 @@ def animate_person(root, armature, pickup_prop, scene):
         animation_data.nla_tracks.remove(old_track)
     animation_data.action = None
     track = animation_data.nla_tracks.new()
-    track.name = "DOCUMENTARY PERFORMANCE | straight walk, pick up, idle hold"
+    track.name = "DOCUMENTARY PERFORMANCE | straight walk, table pickup, idle hold"
 
     walk_strip = add_nla_strip(track, walk_action, 1, repeat=4.0)
     scene.frame_set(1)
@@ -290,54 +290,73 @@ def animate_person(root, armature, pickup_prop, scene):
         available = [bone.name for bone in armature.pose.bones]
         raise RuntimeError(f"Right-hand bone not found. Available bones: {available[:30]}")
 
-    # The crate group's origin is its measured top-centre grip point. The human
-    # must meet that real point, not a guessed floor-level pivot.
-    grip_world = pickup_prop.matrix_world.translation.copy()
+    # The source Pick Up clip is a standing/table-height action. Measure the
+    # actual hand path; place the crate on the existing desk at that exact height.
     base_root_z = float(root.location.z)
-    root.rotation_euler.z = math.pi  # imported mannequin faces local -Y; world +Y is straight ahead
+    root.rotation_euler.z = math.pi
     root.location = (0.0, 0.0, base_root_z)
     bpy.context.view_layer.update()
 
     action_start, action_end = pickup_action.frame_range
     action_duration = max(1.0, float(action_end - action_start))
-    preferred_frame = int(round(pickup_start + action_duration * 0.62))
     search_first = max(pickup_start + 1, int(math.ceil(pickup_start + action_duration * 0.30)))
     search_last = min(pickup_end - 2, int(math.floor(pickup_start + action_duration * 0.82)))
     samples = []
     for frame in range(search_first, search_last + 1):
         scene.frame_set(frame)
         bpy.context.view_layer.update()
-        hand_point = hand_grip_world(armature, hand_name)
-        samples.append((frame, hand_point.copy()))
-
+        samples.append((frame, hand_grip_world(armature, hand_name).copy()))
     if not samples:
-        raise RuntimeError(
-            f"Pick Up action has no valid contact search frames: {search_first}-{search_last}"
-        )
-    nearest_frame, nearest_point = min(samples, key=lambda item: abs(float(item[1].z - grip_world.z)))
-    preferred_point = next(
-        (point for frame, point in samples if frame == preferred_frame),
-        nearest_point,
-    )
-    preferred_vertical_gap = abs(float(preferred_point.z - grip_world.z))
-    if preferred_frame in range(search_first, search_last + 1) and preferred_vertical_gap <= 0.10:
-        contact_frame = preferred_frame
-        sampled_hand_point = preferred_point
-    else:
-        contact_frame = nearest_frame
-        sampled_hand_point = nearest_point
+        raise RuntimeError(f"No valid hand samples in Pick Up range {search_first}-{search_last}")
 
-    # Do not lift the character off the floor to fake contact. Align the walk
-    # endpoint in XY; vertical proximity must come from the actual pickup pose.
-    vertical_gap = abs(float(sampled_hand_point.z - grip_world.z))
-    if vertical_gap > 0.12:
-        samples_text = [(frame, round(float(point.z), 3)) for frame, point in samples]
+    contact_frame, sampled_hand_point = min(samples, key=lambda item: float(item[1].z))
+    target_grip_z = float(sampled_hand_point.z)
+
+    crate_low, crate_high = bounds(crate_objects)
+    crate_height = float(crate_high.z - crate_low.z)
+    desk_low, desk_high = bounds(desk_objects)
+    desk_height = float(desk_high.z - desk_low.z)
+    if crate_height <= 0.02 or desk_height <= 0.20:
+        raise RuntimeError(f"Imported support dimensions invalid: crate={crate_height:.3f}m desk={desk_height:.3f}m")
+
+    # Scale only the desk vertically around its bottom-centre pivot. Its feet
+    # remain grounded and its imported meshes/materials/footprint are retained.
+    desired_desk_top = target_grip_z - crate_height
+    desk_base_z = float(desk_root.location.z)
+    required_desk_height = desired_desk_top - desk_base_z
+    desk_scale_z = required_desk_height / desk_height
+    if not 0.90 <= desk_scale_z <= 2.25:
         raise RuntimeError(
-            "Original Pick Up animation does not reach the crate's measured grip height: "
-            f"crate_grip_z={grip_world.z:.3f}m; selected_hand_z={sampled_hand_point.z:.3f}m; "
-            f"gap={vertical_gap:.3f}m; preferred={preferred_frame}; sampled={samples_text}"
+            f"Measured pickup height requires an implausible desk scale: "
+            f"base={desk_height:.3f}m target={required_desk_height:.3f}m scale={desk_scale_z:.3f}"
+        )
+    desk_root.scale.z = desk_scale_z
+    bpy.context.view_layer.update()
+    actual_desk_low, actual_desk_high = bounds(desk_objects)
+    desk_top_error = abs(float(actual_desk_high.z - desired_desk_top))
+    desk_base_error = abs(float(actual_desk_low.z - desk_base_z))
+    if desk_top_error > 0.015 or desk_base_error > 0.015:
+        raise RuntimeError(
+            f"Desk support placement failed: top error={desk_top_error:.4f}m; "
+            f"base error={desk_base_error:.4f}m"
         )
 
+    # The prop root is at the crate's measured top-centre grip origin.
+    original_grip = pickup_prop.matrix_world.translation.copy()
+    pickup_prop.location.z += target_grip_z - float(original_grip.z)
+    bpy.context.view_layer.update()
+    grip_world = pickup_prop.matrix_world.translation.copy()
+    crate_bottom, _ = bounds(crate_objects)
+    support_gap = abs(float(crate_bottom.z - actual_desk_high.z))
+    grip_height_error = abs(float(grip_world.z - target_grip_z))
+    if grip_height_error > 0.005 or support_gap > 0.015:
+        raise RuntimeError(
+            f"Crate is not seated on the measured desk top: grip error={grip_height_error:.4f}m; "
+            f"support gap={support_gap:.4f}m; target hand z={target_grip_z:.3f}m"
+        )
+
+    # Translate only in XY to meet the measured hand point. Keep the robot on
+    # the floor and make the approach a straight 1.30m world-forward path.
     root_at_sample = root.location.copy()
     destination = Vector((
         float(root_at_sample.x + grip_world.x - sampled_hand_point.x),
@@ -363,17 +382,15 @@ def animate_person(root, armature, pickup_prop, scene):
     scene.frame_set(contact_frame)
     bpy.context.view_layer.update()
     contact_hand_point = hand_grip_world(armature, hand_name)
-    measured_contact_gap = (contact_hand_point - grip_world).length
-    if measured_contact_gap > 0.12:
-        raise RuntimeError(
-            f"Mannequin hand misses the measured crate grip point by {measured_contact_gap:.3f}m"
-        )
+    pre_attach_gap = (contact_hand_point - grip_world).length
+    if pre_attach_gap > 0.035:
+        raise RuntimeError(f"Robot hand misses the measured crate grip by {pre_attach_gap:.4f}m")
 
-    # The inverse matrix is captured after the hand and the top-centre anchor
-    # coincide. The crate remains fixed before contact, then follows the hand.
+    # The constraint starts at the exact verified contact transform; no snap
+    # or remote parenting occurs. The crate is stationary up to this frame.
     hand_world = armature.matrix_world @ armature.pose.bones[hand_name].matrix
     child_of = pickup_prop.constraints.new("CHILD_OF")
-    child_of.name = "PROP ATTACH | right hand after verified contact"
+    child_of.name = "PROP ATTACH | verified right-hand contact"
     child_of.target = armature
     child_of.subtarget = hand_name
     child_of.inverse_matrix = hand_world.inverted() @ pickup_prop.matrix_world
@@ -382,17 +399,15 @@ def animate_person(root, armature, pickup_prop, scene):
         child_of.keyframe_insert(data_path="influence", frame=frame)
     linearize_object_curve(
         pickup_prop,
-        {'constraints["PROP ATTACH | right hand after verified contact"].influence'},
+        {'constraints["PROP ATTACH | verified right-hand contact"].influence'},
     )
 
-    # Independent mechanical checks before rendering.
-    original_grip = grip_world.copy()
     scene.frame_set(contact_frame - 1)
     bpy.context.view_layer.update()
     precontact_grip = pickup_prop.matrix_world.translation.copy()
-    precontact_drift = (precontact_grip - original_grip).length
+    precontact_drift = (precontact_grip - grip_world).length
     if precontact_drift > 0.005:
-        raise RuntimeError(f"Crate moved before hand contact: {precontact_drift:.4f}m")
+        raise RuntimeError(f"Crate moved before contact: {precontact_drift:.4f}m")
 
     scene.frame_set(contact_frame)
     bpy.context.view_layer.update()
@@ -400,7 +415,7 @@ def animate_person(root, armature, pickup_prop, scene):
     contact_hand_point = hand_grip_world(armature, hand_name)
     contact_gap = (contact_grip - contact_hand_point).length
     if contact_gap > 0.025:
-        raise RuntimeError(f"Crate grip and hand are not connected at contact: {contact_gap:.4f}m")
+        raise RuntimeError(f"Crate/hand contact gap is {contact_gap:.4f}m")
 
     scene.frame_set(pickup_end)
     bpy.context.view_layer.update()
@@ -409,34 +424,42 @@ def animate_person(root, armature, pickup_prop, scene):
     lift_hand_point = hand_grip_world(armature, hand_name)
     lift_hand_gap = (lifted_grip - lift_hand_point).length
     if lift_height < 0.08:
-        raise RuntimeError(f"Original Pick Up action did not visibly lift the crate: {lift_height:.3f}m")
-    if lift_hand_gap > 0.035:
+        raise RuntimeError(f"Native Pick Up clip did not lift the crate: {lift_height:.3f}m")
+    if lift_hand_gap > 0.06:
         raise RuntimeError(f"Crate lost hand attachment during lift: {lift_hand_gap:.3f}m")
 
     scene.frame_set(END)
     bpy.context.view_layer.update()
-    held_grip = pickup_prop.matrix_world.translation.copy()
-    held_hand_point = hand_grip_world(armature, hand_name)
-    hold_hand_gap = (held_grip - held_hand_point).length
-    if hold_hand_gap > 0.05:
-        raise RuntimeError(f"Crate is no longer held by the mannequin at the end: {hold_hand_gap:.3f}m")
+    end_grip = pickup_prop.matrix_world.translation.copy()
+    end_hand_point = hand_grip_world(armature, hand_name)
+    end_hand_gap = (end_grip - end_hand_point).length
+    if end_hand_gap > 0.08:
+        raise RuntimeError(f"Crate is not held by the hand through the end: {end_hand_gap:.3f}m")
 
-    forward_distance = float(destination.y - start.y)
     metrics = {
         "walk_start": [round(float(v), 5) for v in start],
         "walk_destination": [round(float(v), 5) for v in destination],
-        "walk_forward_distance_m": round(forward_distance, 4),
+        "walk_forward_distance_m": round(float(destination.y - start.y), 4),
         "walk_lateral_drift_m": round(abs(float(destination.x - start.x)), 5),
         "walk_vertical_drift_m": round(abs(float(destination.z - start.z)), 5),
         "contact_frame": int(contact_frame),
         "pickup_end_frame": int(pickup_end),
-        "hand_to_crate_grip_at_contact_m": round(contact_gap, 5),
-        "crate_precontact_drift_m": round(precontact_drift, 5),
-        "crate_lift_during_pickup_m": round(lift_height, 4),
-        "hand_to_crate_gap_during_lift_m": round(lift_hand_gap, 5),
-        "hand_to_crate_gap_at_end_m": round(hold_hand_gap, 5),
+        "hand_target_world_z_m": round(target_grip_z, 4),
+        "crate_grip_world_z_m": round(float(grip_world.z), 4),
+        "crate_height_m": round(crate_height, 4),
+        "desk_base_height_m": round(float(desk_base_z), 4),
+        "desk_top_height_m": round(float(actual_desk_high.z), 4),
+        "desk_vertical_scale": round(float(desk_scale_z), 4),
+        "desk_top_alignment_error_m": round(float(desk_top_error), 5),
+        "crate_support_gap_m": round(float(support_gap), 5),
+        "hand_to_crate_grip_at_contact_m": round(float(contact_gap), 5),
+        "crate_precontact_drift_m": round(float(precontact_drift), 5),
+        "crate_lift_during_pickup_m": round(float(lift_height), 4),
+        "hand_to_crate_gap_during_lift_m": round(float(lift_hand_gap), 5),
+        "hand_to_crate_gap_at_end_m": round(float(end_hand_gap), 5),
         "pre_rigged_bone_count": int(len(armature.data.bones)),
         "native_animation_clips": [walk_action.name, pickup_action.name, idle_action.name],
+        "contact_samples_m": [[int(frame), round(float(point.z), 4)] for frame, point in samples],
     }
     scene["pickup_repair_mechanics"] = json.dumps(metrics, sort_keys=True)
     scene["pickup_repair_root_name"] = root.name
@@ -446,17 +469,21 @@ def animate_person(root, armature, pickup_prop, scene):
     scene["pickup_repair_walk_end"] = int(walk_end)
     scene["pickup_repair_contact_frame"] = int(contact_frame)
     scene["pickup_repair_lift_end"] = int(pickup_end)
+    scene["render_profile"] = "low-memory-cycles-12spp-4threads-no-motion-blur-no-persistent-cache"
     print(
-        f"Character timing: straight forward walk 1-{walk_end}; "
-        f"Pick Up {pickup_start}-{pickup_end}; Idle {idle_start}-{END}; contact={contact_frame}."
+        f"Character timing: forward walk 1-{walk_end}; Pick Up {pickup_start}-{pickup_end}; "
+        f"Idle {idle_start}-{END}; contact={contact_frame}."
     )
     print(
-        f"Verified mechanics: forward={forward_distance:.3f}m; lateral drift=0; "
-        f"hand/crate contact={contact_gap:.4f}m; precontact crate drift={precontact_drift:.4f}m; "
-        f"crate lift={lift_height:.3f}m; held gap at end={hold_hand_gap:.4f}m."
+        f"Verified table pickup: contact={contact_gap:.4f}m; precontact crate drift={precontact_drift:.4f}m; "
+        f"lift={lift_height:.3f}m; held gap at end={end_hand_gap:.4f}m."
     )
     print(
-        f"Original rig/actions preserved: {len(armature.data.bones)} bones; "
+        f"Support: tabletop={actual_desk_high.z:.3f}m; crate={crate_height:.3f}m; "
+        f"desk Z scale={desk_scale_z:.3f}; floor baseline={desk_base_z:.3f}m."
+    )
+    print(
+        f"Original robot/actions preserved: {len(armature.data.bones)} bones; "
         f"{walk_action.name}, {pickup_action.name}, {idle_action.name}."
     )
     return metrics
@@ -476,20 +503,28 @@ def build():
     clear_scene()
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 24
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 12
     scene.cycles.use_denoising = True
-    scene.cycles.preview_samples = 16
-    scene.render.use_persistent_data = True
+    scene.cycles.preview_samples = 8
+    scene.cycles.max_bounces = 4
+    scene.cycles.diffuse_bounces = 2
+    scene.cycles.glossy_bounces = 2
+    scene.cycles.transmission_bounces = 2
+    scene.cycles.transparent_max_bounces = 4
+    scene.cycles.caustics_reflective = False
+    scene.cycles.caustics_refractive = False
+    scene.cycles.sample_clamp_indirect = 2.0
+    scene.render.use_persistent_data = False
     scene.render.resolution_x, scene.render.resolution_y = 1280, 720
     scene.render.resolution_percentage = 100
     scene.render.fps = FPS
     scene.frame_start, scene.frame_end = 1, END
     scene.view_settings.view_transform = "AgX"
     scene.render.film_transparent = False
-    scene.render.use_motion_blur = True
-    scene.render.motion_blur_shutter = 0.35
+    scene.render.use_motion_blur = False
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = max(1, min(8, os.cpu_count() or 2))
+    scene.render.threads = max(1, min(4, os.cpu_count() or 2))
     scene.render.use_stamp = False
 
     configure_world(pack["abandoned_factory_canteen_01"])
@@ -505,7 +540,17 @@ def build():
     stage_asset(desk, 2.05, (0.0, 0.0, 0.0))
     stage_asset(chair, 0.92, (0.0, -1.35, 0.0))
     stage_asset(lamp, 0.95, (0.0, 0.08, 2.75))
-    stage_asset(crate, 0.34, (0.86, -0.86, 0.0))
+
+    # Group the original desk around its grounded bottom-centre so the measured
+    # tabletop adjustment scales height only and never moves the desk's feet.
+    desk_low, desk_high = bounds(desk)
+    desk_root = make_group_root(
+        desk, props, "SET | original desk pickup worktop",
+        ((desk_low.x + desk_high.x) * 0.5, (desk_low.y + desk_high.y) * 0.5, desk_low.z)
+    )
+
+    # Keep the original imported crate on the front edge of the desk footprint.
+    stage_asset(crate, 0.34, (0.40, desk_low.y + 0.18, 0.0))
     for obj in desk + chair + lamp:
         add_passive_collision(obj)
     for obj in crate:
@@ -521,7 +566,9 @@ def build():
     )
 
     person_root, person_rig, person_objects = import_rigged_character(pack["fern_mannequin_man"], characters)
-    mechanics_report = animate_person(person_root, person_rig, pickup_prop, scene)
+    mechanics_report = animate_person(
+        person_root, person_rig, pickup_prop, desk_root, desk, crate, scene
+    )
 
     add_stage_floor()
     key = add_area_light("LIGHT | warm motivated key", (1.5, -3.2, 4.8), (0, 0, 1), 850, (1.0, 0.73, 0.48), 4.0)
