@@ -11,8 +11,17 @@ REGISTRY = ROOT / "assets" / "asset_registry.json"
 API = "https://api.polyhaven.com"
 USER_AGENT = "FRFR-3D-Docs-AssetPipeline/1.0"
 RESOLUTION = (os.getenv("POLYHAVEN_RESOLUTION") or "2k").strip().lower()
-MODEL_IDS = ("metal_office_desk", "ArmChair_01", "hanging_industrial_lamp", "wooden_crate_01")
+DEFAULT_MODEL_IDS = ("metal_office_desk", "ArmChair_01", "hanging_industrial_lamp", "wooden_crate_01")
+MODEL_IDS = tuple(
+    item.strip() for item in os.getenv("POLYHAVEN_MODEL_IDS", ",".join(DEFAULT_MODEL_IDS)).split(",")
+    if item.strip()
+)
+INCLUDE_HDRI = os.getenv("POLYHAVEN_INCLUDE_HDRI", "true").strip().lower() in {"1", "true", "yes", "on"}
 HDRI_ID = "abandoned_factory_canteen_01"
+if not MODEL_IDS:
+    raise RuntimeError("POLYHAVEN_MODEL_IDS resolved to an empty asset list")
+if len(set(MODEL_IDS)) != len(MODEL_IDS):
+    raise RuntimeError(f"POLYHAVEN_MODEL_IDS contains duplicates: {MODEL_IDS}")
 SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": USER_AGENT})
 
@@ -196,16 +205,18 @@ def hdri_record() -> dict:
 def main() -> None:
     LIB.mkdir(parents=True, exist_ok=True)
     models = get_json(f"{API}/assets?t=models")
-    hdris = get_json(f"{API}/assets?t=hdris")
     missing = [asset_id for asset_id in MODEL_IDS if asset_id not in models]
     if missing:
         raise RuntimeError(f"Poly Haven model IDs not found: {missing}")
-    if HDRI_ID not in hdris:
-        raise RuntimeError(f"{HDRI_ID} HDRI not found")
     records = [model_record(asset_id, models[asset_id]) for asset_id in MODEL_IDS]
-    records.append(hdri_record())
+    replaced = set(MODEL_IDS)
+    if INCLUDE_HDRI:
+        hdris = get_json(f"{API}/assets?t=hdris")
+        if HDRI_ID not in hdris:
+            raise RuntimeError(f"{HDRI_ID} HDRI not found")
+        records.append(hdri_record())
+        replaced.add(HDRI_ID)
     registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {"schema_version": 1, "assets": []}
-    replaced = set(MODEL_IDS + (HDRI_ID,))
     retained = [entry for entry in registry.get("assets", []) if entry.get("id") not in replaced]
     registry["schema_version"] = max(1, int(registry.get("schema_version", 1)))
     registry["assets"] = retained + records
@@ -217,7 +228,11 @@ def main() -> None:
     temporary.write_text(encoded, encoding="utf-8")
     json.loads(temporary.read_text(encoding="utf-8"))
     temporary.replace(REGISTRY)
-    print(f"Imported asset files: {len(MODEL_IDS)} models + 1 HDRI. Powered by Poly Haven.")
+    hdri_count = 1 if INCLUDE_HDRI else 0
+    print(
+        f"Imported asset files: {len(MODEL_IDS)} models + {hdri_count} HDRI(s). "
+        f"Resolution={RESOLUTION}. Powered by Poly Haven."
+    )
 
 if __name__ == "__main__":
     main()

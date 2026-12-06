@@ -435,6 +435,15 @@ def main():
         f"all {len(approved_mesh_names)} visible mesh objects originate from licensed imported assets"
     )
 
+    # QA frames are previews, not deliverables. Reduce their per-frame cost
+    # while keeping the scene's final 720p delivery settings intact.
+    delivery_resolution_percentage = scene.render.resolution_percentage
+    delivery_samples = scene.cycles.samples
+    delivery_adaptive_threshold = scene.cycles.adaptive_threshold
+    scene.render.resolution_percentage = 50
+    scene.cycles.samples = min(delivery_samples, 4)
+    scene.cycles.adaptive_threshold = 0.10
+
     # IMPORTANT: switch the image media type before changing FFmpeg to PNG for QA stills.
     scene.render.image_settings.media_type = "IMAGE"
     scene.render.image_settings.file_format = "PNG"
@@ -450,6 +459,9 @@ def main():
             raise RuntimeError(f"QA frame missing or unexpectedly small: {path}")
         qa_files.append({"path": path.name, "bytes": path.stat().st_size})
 
+    scene.render.resolution_percentage = delivery_resolution_percentage
+    scene.cycles.samples = delivery_samples
+    scene.cycles.adaptive_threshold = delivery_adaptive_threshold
     scene.render.image_settings.media_type = "VIDEO"
     scene.render.image_settings.file_format = "FFMPEG"
     scene.render.image_settings.color_mode = "RGB"

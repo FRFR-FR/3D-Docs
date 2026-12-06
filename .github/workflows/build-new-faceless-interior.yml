@@ -23,6 +23,10 @@ jobs:
   render:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -101,7 +105,7 @@ jobs:
             mkdir -p .tools/blender
           done
           [[ "$installed" == "true" ]] || { echo "Blender $EXPECTED_VERSION install failed"; exit 1; }
-          "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5,2,5); print(bpy.app.version_string)"
+          "$BLENDER_BIN" --threads 2 --background --python-expr "import bpy; assert bpy.app.version >= (5,2,5); print(bpy.app.version_string)"
 
       - name: Install minimal asset downloader dependency
         run: python -m pip install --upgrade "requests>=2.32,<3"
@@ -119,6 +123,8 @@ jobs:
       - name: Download and verify 2K room, furniture, prop and character assets
         env:
           POLYHAVEN_RESOLUTION: 2k
+          POLYHAVEN_MODEL_IDS: metal_office_desk,wooden_crate_01
+          POLYHAVEN_INCLUDE_HDRI: "false"
         run: |
           set -euo pipefail
           python engine/polyhaven_sync.py
@@ -141,8 +147,11 @@ jobs:
               path=(root/item["local_path"]).resolve()
               if not path.is_file():
                   raise SystemExit(f"Missing asset: {item['id']} -> {path}")
-              digest=hashlib.sha256(path.read_bytes()).hexdigest()
-              assert digest == item["sha256"], f"SHA-256 mismatch: {item['id']}"
+              hasher=hashlib.sha256()
+              with path.open("rb") as stream:
+                  for chunk in iter(lambda: stream.read(1024*1024), b""):
+                      hasher.update(chunk)
+              assert hasher.hexdigest() == item["sha256"], f"SHA-256 mismatch: {item['id']}"
           mannequin=next(item for item in data["assets"] if item["id"]=="fern_mannequin_man")
           assert mannequin["license"]=="CC BY 4.0", mannequin
           print(f"Asset manifest passed: {len(ids)} unique records; native faceless mannequin licence and SHA-256 verified.")
@@ -158,7 +167,7 @@ jobs:
           mkdir -p output/faceless_interior_pickup_test
 
       - name: Assemble separate faceless interior scene
-        run: .tools/blender/blender --background --python engine/build_faceless_room_pickup_scene.py
+        run: .tools/blender/blender --threads 2 --background --python engine/build_faceless_room_pickup_scene.py
 
       - name: Reopen, validate movement/contact/placement and render QA frames
         timeout-minutes: 45
@@ -166,7 +175,7 @@ jobs:
           set -euo pipefail
           project="output/faceless_interior_pickup_test/faceless_interior_pickup_test.blend"
           test -s "$project"
-          .tools/blender/blender --background "$project" --python engine/validate_faceless_room_scene.py
+          .tools/blender/blender --threads 2 --background "$project" --python engine/validate_faceless_room_scene.py
           test -s "output/faceless_interior_pickup_test/faceless_room_qa_report.json"
           test -n "$(find output/faceless_interior_pickup_test -maxdepth 1 -name 'qa_frame_*.png' -size +10k -print -quit)"
           python - <<'PY'
@@ -188,7 +197,7 @@ jobs:
           video="output/faceless_interior_pickup_test/faceless_interior_pickup_test_720p.mp4"
           test -s "$project"
           rm -f "$video"
-          .tools/blender/blender --background "$project" -a
+          .tools/blender/blender --threads 2 --background "$project" -a
           test -s "$video"
           ffprobe -count_frames -v error -show_entries stream=codec_type,codec_name,pix_fmt,width,height,r_frame_rate,avg_frame_rate,nb_read_frames -show_entries format=duration,size -of json "$video" > output/faceless_interior_pickup_test/ffprobe.json
           python - <<'PY'

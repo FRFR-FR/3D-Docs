@@ -364,8 +364,8 @@ def add_camera(camera_target: Vector, camera_front: Vector):
     data = bpy.data.cameras.new("CAMERA | front three-quarter documentary")
     data.lens = 40
     data.sensor_width = 36
-    data.dof.use_dof = True
-    data.dof.aperture_fstop = 5.6
+    # Keep the full subject readable and avoid costly depth-of-field sampling.
+    data.dof.use_dof = False
     camera = bpy.data.objects.new("CAMERA | front three-quarter documentary", data)
     bpy.context.scene.collection.objects.link(camera)
     camera.location = camera_front
@@ -404,25 +404,29 @@ def main() -> None:
     clear_scene()
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 24
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 12
     scene.cycles.use_denoising = True
-    scene.cycles.preview_samples = 16
+    scene.cycles.preview_samples = 4
     scene.cycles.use_adaptive_sampling = True
-    scene.cycles.adaptive_threshold = 0.015
-    scene.cycles.max_bounces = 6
-    scene.cycles.diffuse_bounces = 2
-    scene.cycles.glossy_bounces = 2
-    scene.render.use_persistent_data = True
+    scene.cycles.adaptive_threshold = 0.04
+    scene.cycles.max_bounces = 3
+    scene.cycles.diffuse_bounces = 1
+    scene.cycles.glossy_bounces = 1
+    scene.cycles.transmission_bounces = 0
+    scene.cycles.volume_bounces = 0
+    scene.render.use_persistent_data = False
     scene.render.resolution_x, scene.render.resolution_y = 1280, 720
     scene.render.resolution_percentage = 100
     scene.render.fps = FPS
     scene.frame_start, scene.frame_end = 1, FRAMES
     scene.view_settings.view_transform = "AgX"
     scene.render.film_transparent = False
-    scene.render.use_motion_blur = True
-    scene.render.motion_blur_shutter = 0.35
+    # No sub-frame blur: native animation provides movement, while disabling
+    # motion blur reduces CPU and working memory on the hosted runner.
+    scene.render.use_motion_blur = False
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = max(1, min(4, __import__("os").cpu_count() or 2))
+    scene.render.threads = 2
     scene.render.use_stamp = False
     scene.world.color = (0.045, 0.05, 0.06)
 
@@ -681,11 +685,63 @@ def main() -> None:
     child_of.target = rig
     child_of.subtarget = hand_name
     child_of.inverse_matrix = hand_world.inverted() @ prop_anchor.matrix_world
+    prop_rest_matrix = prop_anchor.matrix_world.copy()
     for frame, influence in (
-        (1, 0.0), (contact_frame - 2, 0.0), (contact_frame + 2, 1.0), (FRAMES, 1.0)
+        (1, 0.0),
+        (contact_frame - 1, 0.0),
+        (contact_frame, 1.0),
+        (FRAMES, 1.0),
     ):
         child_of.influence = influence
         child_of.keyframe_insert(data_path="influence", frame=frame)
+
+    # This is a discrete grasp event, not a gradual slide. Keep the crate fixed
+    # on the desk through the last pre-contact frame, then attach it fully at
+    # the exact measured contact frame. Constant interpolation avoids half-weight
+    # constraint states that previously displaced the crate by 0.663 m.
+    influence_path = child_of.path_from_id("influence")
+    influence_curves = [
+        curve for curve in iter_action_fcurves(
+            prop_anchor.animation_data.action if prop_anchor.animation_data else None
+        )
+        if curve.data_path == influence_path
+    ]
+    if not influence_curves:
+        raise RuntimeError(
+            f"Could not locate keyed Child Of influence curve: {influence_path}; "
+            f"action={getattr(getattr(prop_anchor, 'animation_data', None), 'action', None)}"
+        )
+    for curve in influence_curves:
+        for point in curve.keyframe_points:
+            point.interpolation = "CONSTANT"
+
+    # Hard-check that the crate does not creep before the exact hand contact.
+    for frame in (1, walk_end, contact_frame - 1):
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        pre_contact_error = (
+            prop_anchor.matrix_world.translation - prop_rest_matrix.translation
+        ).length
+        if pre_contact_error > 0.005:
+            raise RuntimeError(
+                f"Crate moves before hand contact at frame {frame}: "
+                f"drift={pre_contact_error:.4f}m"
+            )
+
+    scene.frame_set(contact_frame)
+    bpy.context.view_layer.update()
+    hand_at_grip = rig.matrix_world @ rig.pose.bones[hand_name].matrix
+    contact_grip_error = (
+        hand_at_grip.translation - prop_anchor.matrix_world.translation
+    ).length
+    if contact_grip_error > 0.035:
+        raise RuntimeError(
+            f"Exact-frame hand attachment failed: {contact_grip_error:.3f}m"
+        )
+    log(
+        f"Hand attachment timing passed: static through frame {contact_frame - 1}; "
+        f"fully attached at frame {contact_frame}; contact_error={contact_grip_error:.4f}m"
+    )
 
     # Passive colliders for the real imported room body and desk; crate motion is
     # driven by the native hand constraint and is checked independently below.
