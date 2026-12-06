@@ -1,0 +1,219 @@
+name: Build NEW warehouse logistics style render (720p)
+
+on:
+  push:
+    branches:
+      - warehouse-logistics-style-20261206
+    paths:
+      - 'engine/warehouse_asset_sync.py'
+      - 'engine/build_warehouse_logistics_scene.py'
+      - 'engine/validate_warehouse_logistics_scene.py'
+      - '.github/workflows/build-warehouse-logistics-style.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warehouse-logistics-style-independent-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout isolated render branch
+        uses: actions/checkout@v4
+        with:
+          ref: warehouse-logistics-style-20261206
+
+      - name: Restore existing Blender and logistics asset cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tools/blender
+            assets/library/warehouse_logistics
+          key: blender-5.2.5-warehouse-logistics-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            blender-5.2.5-warehouse-logistics-${{ runner.os }}-
+            blender-5.2.5-faceless-interior-${{ runner.os }}-
+
+      - name: Reuse cached Blender; install only missing system dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .tools/blender
+          BLENDER_BIN=".tools/blender/blender"
+          EXPECTED_VERSION="5.2.5"
+          if [ -x "$BLENDER_BIN" ]; then
+            cached_version="$("$BLENDER_BIN" --version 2>/dev/null | head -n 1 || true)"
+            if [[ "$cached_version" != *"$EXPECTED_VERSION"* ]]; then
+              echo "Cached Blender mismatch ($cached_version); discarding only incompatible binary cache."
+              rm -rf .tools/blender
+              mkdir -p .tools/blender
+            fi
+          fi
+
+          missing_tools=0
+          command -v ffmpeg >/dev/null 2>&1 || missing_tools=1
+          command -v xz >/dev/null 2>&1 || missing_tools=1
+          command -v zstd >/dev/null 2>&1 || missing_tools=1
+          if [ -x "$BLENDER_BIN" ]; then
+            ldd "$BLENDER_BIN" | grep -q "not found" && missing_tools=1 || true
+          fi
+          if [ "$missing_tools" -eq 1 ]; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg xz-utils zstd libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+          else
+            echo "System render dependencies already available; apt install skipped."
+          fi
+
+          if [ ! -x "$BLENDER_BIN" ]; then
+            archive="/tmp/blender-5.2.5-linux-x64.tar.xz"
+            urls=(
+              "https://mirror.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+              "https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+            )
+            installed=false
+            for url in "\${urls[@]}"; do
+              echo "Trying Blender archive: $url"
+              rm -f "$archive"
+              if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 1500 "$url" -o "$archive"; then
+                continue
+              fi
+              bytes="$(stat -c '%s' "$archive")"
+              if [ "$bytes" -lt 300000000 ] || ! xz -t "$archive"; then
+                echo "Invalid Blender archive; trying next mirror."
+                continue
+              fi
+              rm -rf /tmp/blender-unpack
+              mkdir -p /tmp/blender-unpack
+              tar -xJf "$archive" -C /tmp/blender-unpack
+              blender_bin="$(find /tmp/blender-unpack -type f -name blender -perm /111 -print -quit || true)"
+              [ -n "$blender_bin" ] || continue
+              cp -a "$(dirname "$blender_bin")/." .tools/blender/
+              version="$("$BLENDER_BIN" --version | head -n 1)"
+              if [[ "$version" == *"$EXPECTED_VERSION"* ]]; then
+                installed=true
+                break
+              fi
+              rm -rf .tools/blender
+              mkdir -p .tools/blender
+            done
+            [ "$installed" = true ] || { echo "Blender $EXPECTED_VERSION unavailable"; exit 1; }
+          else
+            echo "Using verified cached Blender $EXPECTED_VERSION."
+          fi
+          "$BLENDER_BIN" --threads 2 --background --python-expr "import bpy; assert bpy.app.version >= (5,2,5); print('BLENDER_OK', bpy.app.version_string)"
+
+      - name: Compile standalone render scripts
+        run: |
+          set -euo pipefail
+          python -m py_compile \
+            engine/warehouse_asset_sync.py \
+            engine/build_warehouse_logistics_scene.py \
+            engine/validate_warehouse_logistics_scene.py
+
+      - name: Research, download and verify new external assets before import
+        run: python engine/warehouse_asset_sync.py
+
+      - name: Validate asset provenance and file integrity
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          registry=json.loads(Path("assets/warehouse_logistics/asset_registry.json").read_text())
+          assert len(registry["assets"]) == 2, registry
+          approved={"CC0-1.0","CC0 1.0"}
+          for item in registry["assets"]:
+              assert item["license"] in approved, item
+              assert item["source_page"].startswith("https://")
+              assert item["license_evidence_url"].startswith("https://")
+              path=Path(item["local_path"])
+              assert path.is_file() and path.stat().st_size == item["file_size_bytes"], item
+              h=hashlib.sha256()
+              with path.open("rb") as stream:
+                  for chunk in iter(lambda: stream.read(1024*1024), b""):
+                      h.update(chunk)
+              assert h.hexdigest() == item["sha256"], item["id"]
+          print("Asset provenance and SHA-256 verification passed for both new assets.")
+          PY
+
+      - name: Build completely separate isometric warehouse scene
+        run: .tools/blender/blender --threads 2 --background --python engine/build_warehouse_logistics_scene.py
+
+      - name: Reopen scene and run independent contact, motion and composition QA
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          project="output/warehouse_logistics_style/warehouse_logistics_style.blend"
+          test -s "$project"
+          .tools/blender/blender --threads 2 --background "$project" --python engine/validate_warehouse_logistics_scene.py
+          test -s "output/warehouse_logistics_style/qa_report.json"
+          test "$(find output/warehouse_logistics_style -maxdepth 1 -name 'qa_frame_*.png' -size +10k | wc -l)" -ge 5
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path("output/warehouse_logistics_style/qa_report.json").read_text())
+          assert report["status"] == "passed", report
+          assert all(row["passed"] for row in report["checks"]), report
+          assert len(report["qa_frames"]) >= 5, report
+          print(f"Independent QA passed: {len(report['checks'])} hard gates and {len(report['qa_frames'])} preview frames.")
+          PY
+
+      - name: Render and verify 720p H.264 video
+        timeout-minutes: 105
+        run: |
+          set -euo pipefail
+          project="output/warehouse_logistics_style/warehouse_logistics_style.blend"
+          video="output/warehouse_logistics_style/warehouse_logistics_style_720p.mp4"
+          test -s "$project"
+          rm -f "$video"
+          .tools/blender/blender --threads 2 --background "$project" -a
+          test -s "$video"
+          ffprobe -count_frames -v error \
+            -show_entries stream=codec_type,codec_name,pix_fmt,width,height,r_frame_rate,avg_frame_rate,nb_read_frames \
+            -show_entries format=duration,size \
+            -of json "$video" > output/warehouse_logistics_style/ffprobe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          info=json.loads(Path("output/warehouse_logistics_style/ffprobe.json").read_text())
+          videos=[s for s in info["streams"] if s["codec_type"]=="video"]
+          assert len(videos)==1, info["streams"]
+          stream=videos[0]
+          frames=int(stream.get("nb_read_frames",0))
+          duration=float(info["format"]["duration"])
+          size=int(info["format"]["size"])
+          assert stream["codec_name"]=="h264", stream
+          assert (stream["width"],stream["height"])==(1280,720), stream
+          assert stream["r_frame_rate"]=="30/1" and stream["avg_frame_rate"]=="30/1", stream
+          assert stream["pix_fmt"]=="yuv420p", stream
+          assert frames==150, f"Expected 150 frames, got {frames}"
+          assert abs(duration-5.0)<0.08, f"Expected 5s, got {duration}"
+          assert size>150000, f"MP4 unexpectedly small: {size}"
+          assert not any(s["codec_type"]=="audio" for s in info["streams"]), info["streams"]
+          print(f"VERIFIED: {frames} frames, {duration:.3f}s, 1280x720 H.264 @30fps, silent, {size:,} bytes.")
+          PY
+
+      - name: Upload MP4, editable scene, asset audit and QA evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEW-Warehouse-Logistics-Isometric-720p
+          path: |
+            output/warehouse_logistics_style/warehouse_logistics_style_720p.mp4
+            output/warehouse_logistics_style/warehouse_logistics_style.blend
+            output/warehouse_logistics_style/qa_frame_*.png
+            output/warehouse_logistics_style/qa_report.json
+            output/warehouse_logistics_style/ffprobe.json
+            assets/warehouse_logistics/asset_registry.json
+          if-no-files-found: error
+          retention-days: 14
