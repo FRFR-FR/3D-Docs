@@ -100,6 +100,30 @@ def evaluated_world_bounds(objects):
     return low, high
 
 
+def iter_action_fcurves(action):
+    """Yield curves from both legacy and layered Blender 5.x Actions."""
+    legacy = getattr(action, "fcurves", None)
+    if legacy is not None:
+        yield from legacy
+        return
+    for layer in getattr(action, "layers", ()):
+        for strip in getattr(layer, "strips", ()):
+            bags = getattr(strip, "channelbags", None)
+            if bags is not None:
+                for bag in bags:
+                    yield from getattr(bag, "fcurves", ())
+                continue
+            getter = getattr(strip, "channelbag", None)
+            if getter is not None:
+                for slot in getattr(action, "slots", ()):
+                    try:
+                        bag = getter(slot)
+                    except Exception:
+                        bag = None
+                    if bag is not None:
+                        yield from getattr(bag, "fcurves", ())
+
+
 def set_linear_interpolation(obj, paths=("location",)):
     animation = obj.animation_data
     if not animation:
@@ -111,12 +135,19 @@ def set_linear_interpolation(obj, paths=("location",)):
         for strip in track.strips:
             if strip.action and strip.action not in actions:
                 actions.append(strip.action)
+    edited = 0
     for action in actions:
-        for curve in getattr(action, "fcurves", []):
+        for curve in iter_action_fcurves(action):
             if curve.data_path not in paths:
                 continue
             for point in curve.keyframe_points:
                 point.interpolation = "LINEAR"
+                edited += 1
+    if edited == 0:
+        raise RuntimeError(
+            f"Could not set LINEAR interpolation on {obj.name}; "
+            f"no matching F-curves found for {tuple(paths)}"
+        )
 
 
 def stage_asset(objects, target_width, location):
