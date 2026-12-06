@@ -41,7 +41,7 @@ jobs:
             "https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
           )
           installed="false"
-          for url in "\${urls[@]}"; do
+          for url in "${urls[@]}"; do
             echo "Trying Blender mirror: $url"
             rm -f "$archive"
             if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 1500 -A "FRFR-3D-Docs-FacelessInterior/1.0" "$url" -o "$archive"; then
