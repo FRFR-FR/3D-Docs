@@ -498,8 +498,6 @@ def main() -> None:
     person_root.rotation_euler = (0.0, 0.0, yaw)
     person_root.location = final_location
     scene.frame_set(1)
-    scene.frame_set(pickup_start + int(round((pickup_action.frame_range[1] - pickup_action.frame_range[0]) * 0.62)))
-    bpy.context.view_layer.update()
 
     hand_name = next(
         (
@@ -517,26 +515,47 @@ def main() -> None:
             f"available={[bone.name for bone in rig.pose.bones]}"
         )
     hand_bone = rig.pose.bones[hand_name]
-    contact_frame = pickup_start + int(
-        round((pickup_action.frame_range[1] - pickup_action.frame_range[0]) * 0.62)
-    )
+
+    # The source Pick Up clip is longer than the actual contact moment.
+    # Find the frame whose right hand naturally reaches the imported desk/crate
+    # height; do not assume 62% of every animation is the grip pose.
+    target_desk_top = floor_z + desk_dims.z
+    required_hand_height = target_desk_top + (0.22 / 2.0)
+    hand_pose_samples = []
+    for frame in range(pickup_start, pickup_end + 1):
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        candidate = rig.matrix_world @ rig.pose.bones[hand_name].matrix
+        hand_pose_samples.append(
+            (abs(candidate.translation.z - required_hand_height), frame, candidate.copy())
+        )
+    hand_pose_samples.sort(key=lambda item: item[0])
+    height_error, contact_frame, hand_world = hand_pose_samples[0]
     scene.frame_set(contact_frame)
     bpy.context.view_layer.update()
-    hand_world = rig.matrix_world @ hand_bone.matrix
+    hand_world = rig.matrix_world @ rig.pose.bones[hand_name].matrix
     hand_position = hand_world.translation.copy()
+    character_z_adjustment = required_hand_height - hand_position.z
 
-    # The crate is centered at the native pickup hand pose; its base rests exactly on
-    # the imported desk top. The table must still touch the imported room floor.
-    target_desk_top = floor_z + desk_dims.z
-    required_character_z = target_desk_top + (0.22 / 2.0)
-    character_z_adjustment = required_character_z - hand_position.z
     if abs(character_z_adjustment) > 0.08:
+        heights = [
+            (frame, round(float(matrix.translation.z - floor_z), 3))
+            for _error, frame, matrix in hand_pose_samples
+        ]
         raise RuntimeError(
-            f"Native Pick Up hand height is incompatible with the imported desk: "
-            f"hand_z={hand_position.z-floor_z:.3f}m; "
-            f"tabletop={target_desk_top-floor_z:.3f}m; "
-            f"required character correction={character_z_adjustment:.3f}m"
+            f"No natural Pick Up hand pose reaches the imported desk height: "
+            f"target={required_hand_height-floor_z:.3f}m above floor; "
+            f"closest={hand_position.z-floor_z:.3f}m at frame={contact_frame}; "
+            f"correction={character_z_adjustment:.3f}m; "
+            f"best pose samples={heights[:8]}"
         )
+    log(
+        f"Selected native hand contact pose: frame={contact_frame}; "
+        f"hand height={hand_position.z-floor_z:.3f}m; "
+        f"desk target={required_hand_height-floor_z:.3f}m; "
+        f"height error={height_error:.3f}m"
+    )
+
     final_location.z += character_z_adjustment
     start_location.z += character_z_adjustment
     person_root.location = start_location
