@@ -19,6 +19,7 @@ def get_object(name):
 
 
 def get_mesh_bounds(objects, evaluated=False):
+    """Measure rendered polygon vertices, excluding loose/unreferenced records."""
     depsgraph = bpy.context.evaluated_depsgraph_get()
     points = []
     for obj in objects:
@@ -27,14 +28,22 @@ def get_mesh_bounds(objects, evaluated=False):
         if evaluated:
             eval_obj = obj.evaluated_get(depsgraph)
             mesh = eval_obj.to_mesh()
-            try:
-                points.extend(eval_obj.matrix_world @ vertex.co for vertex in mesh.vertices)
-            finally:
-                eval_obj.to_mesh_clear()
+            matrix_world = eval_obj.matrix_world
+            clear_mesh = True
         else:
-            points.extend(obj.matrix_world @ Vector(corner) for corner in obj.bound_box)
+            mesh = obj.data
+            matrix_world = obj.matrix_world
+            clear_mesh = False
+        try:
+            used = {index for polygon in mesh.polygons for index in polygon.vertices}
+            if not used:
+                used = set(range(len(mesh.vertices)))
+            points.extend(matrix_world @ mesh.vertices[index].co for index in used)
+        finally:
+            if clear_mesh:
+                eval_obj.to_mesh_clear()
     if not points:
-        raise RuntimeError("Could not measure mesh bounds")
+        raise RuntimeError("Could not measure rendered mesh bounds")
     low = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
     high = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     return low, high
