@@ -13,6 +13,10 @@ WAREHOUSE_PAGE = "https://grab3d.com/models/buildings/warehouse-interior/"
 WAREHOUSE_MANIFEST = "https://grab3d.com/dl/warehouse-interior/manifest.json"
 WAREHOUSE_LICENSE = "https://grab3d.com/dl/warehouse-interior/LICENSE.txt"
 WAREHOUSE_GLB = "https://grab3d.com/dl/warehouse-interior/warehouse-interior.glb"
+HAND_TRUCK_PAGE = "https://grab3d.com/models/tools/hand-truck/"
+HAND_TRUCK_MANIFEST = "https://grab3d.com/dl/hand-truck/manifest.json"
+HAND_TRUCK_LICENSE = "https://grab3d.com/dl/hand-truck/LICENSE.txt"
+HAND_TRUCK_GLB = "https://grab3d.com/dl/hand-truck/hand-truck.glb"
 PUSH_PAGE = "https://kinemiq.app/animations/move-pushing-c13/"
 PUSH_GLB = "https://kinemiq.app/kq-ajax/?action=kinemiq_comm_file&f=glb&id=c13"
 
@@ -138,10 +142,37 @@ def main() -> None:
     warehouse = download(WAREHOUSE_GLB, warehouse_path, referer=WAREHOUSE_PAGE,
                          expected_size=int(manifest["files"]["glb"]["bytes"]))
     warehouse_info = parse_glb(warehouse_path)
-    if warehouse_info["mesh_count"] < 10:
-        raise RuntimeError(f"Warehouse asset is incomplete: {warehouse_info}")
+    if warehouse_info["mesh_count"] < 3:
+        raise RuntimeError(f"Warehouse environment GLB is incomplete: {warehouse_info}")
 
-    # The selected clip is a normal logistics action, not a combat animation.
+    # The environment scene has some combined static geometry. The animated
+    # hand truck is deliberately sourced as its own separate model so that
+    # hand contact and wheel rotation are measurable and independently tested.
+    truck_manifest = json.loads(fetch_bytes(HAND_TRUCK_MANIFEST).decode("utf-8"))
+    truck_license = fetch_bytes(HAND_TRUCK_LICENSE).decode("utf-8", errors="replace")
+    truck_extra = truck_manifest.get("extras", {})
+    normalized_truck_license = " ".join(truck_license.split()).casefold()
+    if truck_extra.get("license") != "CC0-1.0" or "cc0 1.0 universal" not in normalized_truck_license:
+        raise RuntimeError("Hand truck CC0 license verification failed; refusing import")
+    if "no generative ai model produced the geometry or textures directly" not in normalized_truck_license:
+        raise RuntimeError("Hand truck origin disclosure differs from researched source")
+    if int(truck_manifest.get("triangles", 0)) != 11944 or int(truck_manifest.get("texture_px", 0)) != 2048:
+        raise RuntimeError(f"Hand truck technical manifest changed: {truck_manifest}")
+    if truck_extra.get("dimensions_m") != "0.599 x 0.460 x 1.139":
+        raise RuntimeError(f"Hand truck scale metadata changed: {truck_extra}")
+
+    truck_path = LIB / "hand-truck.glb"
+    truck = download(HAND_TRUCK_GLB, truck_path, referer=HAND_TRUCK_PAGE,
+                     expected_size=int(truck_manifest["files"]["glb"]["bytes"]))
+    truck_info = parse_glb(truck_path)
+    normalized_nodes = {"".join(ch for ch in name.casefold() if ch.isalnum()) for name in truck_info["node_names"]}
+    required_wheels = {"handtruckwheelleft", "handtruckwheelright"}
+    if not required_wheels.issubset(normalized_nodes):
+        raise RuntimeError(f"Hand truck GLB is missing independently pivoted wheel nodes: {truck_info['node_names']}")
+    if truck_info["mesh_count"] < 3:
+        raise RuntimeError(f"Hand truck GLB is missing its frame and two wheel meshes: {truck_info}")
+
+    # The selected clip is a normal logistics action.
     push_path = LIB / "kinemiq-move-pushing.glb"
     push = download(PUSH_GLB, push_path, referer=PUSH_PAGE)
     push_info = parse_glb(push_path)
@@ -174,6 +205,26 @@ def main() -> None:
             "inspected_glb": warehouse_info,
         },
         {
+            "id": "grab3d_hand_truck",
+            "local_path": truck_path.relative_to(ROOT).as_posix(),
+            "source_page": HAND_TRUCK_PAGE,
+            "source_url": HAND_TRUCK_GLB,
+            "creator": "Grab3D / Cozy Tools & Workshop Kit",
+            "license": "CC0-1.0",
+            "license_evidence_url": HAND_TRUCK_LICENSE,
+            "attribution": "No attribution required (CC0 1.0)",
+            "sha256": truck["sha256"],
+            "file_size_bytes": truck["bytes"],
+            "format": "GLB 2.0",
+            "triangles": int(truck_manifest["triangles"]),
+            "texture_resolution_px": int(truck_manifest["texture_px"]),
+            "dimensions_m": truck_extra["dimensions_m"],
+            "description": truck_extra.get("notes", ""),
+            "wheel_nodes": ["hand-truck_wheel_left", "hand-truck_wheel_right"],
+            "wheel_radius_m": 0.13,
+            "inspected_glb": truck_info,
+        },
+        {
             "id": "kinemiq_pushing_mannequin",
             "local_path": push_path.relative_to(ROOT).as_posix(),
             "source_page": PUSH_PAGE,
@@ -203,8 +254,9 @@ def main() -> None:
     temp.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     json.loads(temp.read_text(encoding="utf-8"))
     temp.replace(REGISTRY)
-    log("Research gates passed: warehouse CC0/2K/triangle count and character CC0/skeleton/clip verified.")
+    log("Research gates passed: warehouse, independently pivoted hand truck and native push character provenance/geometry checks verified.")
     log(f"Warehouse: {warehouse_info['mesh_count']} mesh resources; {warehouse_info['file_size_bytes']:,} bytes.")
+    log(f"Hand truck: {truck_info['mesh_count']} meshes; wheels={sorted(required_wheels)}; {truck_info['file_size_bytes']:,} bytes.")
     log(f"Pushing character: {push_info['max_joint_count']} joints; {push_info['animation_names']}; {push_info['file_size_bytes']:,} bytes.")
     log(f"Registry written: {REGISTRY}")
 

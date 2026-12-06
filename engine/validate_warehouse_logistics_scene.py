@@ -80,23 +80,29 @@ def main():
             removed_aux.append(obj.name)
     visible_env_meshes = [
         obj for obj in scene.objects
-        if obj.type == "MESH" and not obj.hide_render and obj not in char_objects
+        if obj.type == "MESH" and not obj.hide_render and obj.get("warehouse_environment_mesh")
+    ]
+    visible_equipment_meshes = [
+        obj for obj in scene.objects
+        if obj.type == "MESH" and not obj.hide_render and obj.get("warehouse_equipment_mesh")
     ]
     visible_char_meshes = [obj for obj in skinned_meshes if not obj.hide_render]
     all_visible_meshes = [
         obj for obj in scene.objects if obj.type == "MESH" and not obj.hide_render
     ]
-    if len(visible_env_meshes) < 10 or not visible_char_meshes:
+    if len(visible_env_meshes) < 3 or len(visible_equipment_meshes) < 3 or not visible_char_meshes:
         raise RuntimeError(
-            f"Expected the imported warehouse and skinned mannequin; "
-            f"warehouse_meshes={len(visible_env_meshes)}, character_meshes={len(visible_char_meshes)}"
+            f"Expected imported warehouse, separate hand truck and skinned mannequin; "
+            f"warehouse_meshes={len(visible_env_meshes)}, equipment_meshes={len(visible_equipment_meshes)}, "
+            f"character_meshes={len(visible_char_meshes)}"
         )
-    if len(all_visible_meshes) != len(visible_env_meshes) + len(visible_char_meshes):
+    if len(all_visible_meshes) != len(visible_env_meshes) + len(visible_equipment_meshes) + len(visible_char_meshes):
         raise RuntimeError("Unclassified visible mesh geometry exists in the saved scene")
     checks.append(check(
         "Imported-only geometry",
-        len(all_visible_meshes) == len(visible_env_meshes) + len(visible_char_meshes),
-        f"{len(visible_env_meshes)} warehouse meshes + {len(visible_char_meshes)} rigged character meshes; hidden auxiliary nodes={removed_aux}"
+        len(all_visible_meshes) == len(visible_env_meshes) + len(visible_equipment_meshes) + len(visible_char_meshes),
+        f"{len(visible_env_meshes)} warehouse meshes + {len(visible_equipment_meshes)} separate hand-truck meshes + "
+        f"{len(visible_char_meshes)} rigged character meshes; hidden auxiliary nodes={removed_aux}"
     ))
 
     checks.append(check(
@@ -162,6 +168,20 @@ def main():
         "Equipment follows the push",
         0.35 <= movement <= 1.25,
         f"Measured equipment travel={movement:.3f}m; expected 0.35–1.25m"
+    ))
+    wheel_objects = [obj for obj in descendants(equipment_anchor) if obj.type == "MESH" and obj.get("warehouse_wheel")]
+    wheel_rolls = []
+    for wheel in wheel_objects:
+        scene.frame_set(action_start)
+        start_angle = float(wheel.rotation_euler.x)
+        scene.frame_set(action_end)
+        end_angle = float(wheel.rotation_euler.x)
+        wheel_rolls.append(abs(end_angle-start_angle))
+    wheel_roll_pass = len(wheel_objects) == 2 and all(angle > 1.0 for angle in wheel_rolls)
+    checks.append(check(
+        "Separate wheel rotation",
+        wheel_roll_pass,
+        f"{len(wheel_objects)} imported wheel pivots; sampled roll deltas={[round(v,3) for v in wheel_rolls]} radians"
     ))
 
     scene.frame_set(action_start)

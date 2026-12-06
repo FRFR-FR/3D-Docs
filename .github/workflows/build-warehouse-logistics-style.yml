@@ -137,7 +137,7 @@ jobs:
           import hashlib, json
           from pathlib import Path
           registry=json.loads(Path("assets/warehouse_logistics/asset_registry.json").read_text())
-          assert len(registry["assets"]) == 2, registry
+          assert len(registry["assets"]) == 3, registry
           approved={"CC0-1.0","CC0 1.0"}
           for item in registry["assets"]:
               assert item["license"] in approved, item
@@ -150,7 +150,7 @@ jobs:
                   for chunk in iter(lambda: stream.read(1024*1024), b""):
                       h.update(chunk)
               assert h.hexdigest() == item["sha256"], item["id"]
-          print("Asset provenance and SHA-256 verification passed for both new assets.")
+          print("Asset provenance and SHA-256 verification passed for all three new assets.")
           PY
 
       - name: Build completely separate isometric warehouse scene

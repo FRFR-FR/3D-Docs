@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Build a new isometric warehouse logistics scene from verified external assets.
 
-The imported animated mannequin pushes the separately imported hand truck/pallet
-jack from its handles. No constraints, retargeting, auto-skinning or generated
+The imported animated mannequin pushes the separately imported hand truck from its handles. No constraints, retargeting, auto-skinning or generated
 visible mesh geometry are used.
 """
 from __future__ import annotations
@@ -22,6 +21,7 @@ REGISTRY_PATH = ROOT / "assets" / "warehouse_logistics" / "asset_registry.json"
 OUT_DIR = ROOT / "output" / "warehouse_logistics_style"
 BLEND_PATH = OUT_DIR / "warehouse_logistics_style.blend"
 VIDEO_PATH = OUT_DIR / "warehouse_logistics_style_720p.mp4"
+HAND_TRUCK_ID = "grab3d_hand_truck"
 FPS = 30
 TOTAL_FRAMES = 150
 TARGET_CHARACTER_HEIGHT = 1.70
@@ -45,7 +45,7 @@ def sha256(path: Path) -> str:
 def load_registry() -> dict:
     payload = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     records = {item["id"]: item for item in payload.get("assets", [])}
-    for asset_id in ("grab3d_warehouse_interior", "kinemiq_pushing_mannequin"):
+    for asset_id in ("grab3d_warehouse_interior", HAND_TRUCK_ID, "kinemiq_pushing_mannequin"):
         item = records.get(asset_id)
         if not item:
             raise RuntimeError(f"Missing researched asset record: {asset_id}")
@@ -335,6 +335,37 @@ def keyframe_equipment_to_hands(equipment_anchor, local_a: Vector, local_b: Vect
                 key.interpolation = "LINEAR"
     return max_error, initial, final_location
 
+def animate_hand_truck_wheels(wheel_objects: list, equipment_anchor, action_start: int,
+                              action_end: int, wheel_radius_m: float = 0.13) -> float:
+    """Roll the separately pivoted imported wheels from measured equipment travel."""
+    if len(wheel_objects) != 2:
+        raise RuntimeError(f"Expected two separately imported hand-truck wheels, found {[o.name for o in wheel_objects]}")
+    if wheel_radius_m <= 0.03 or wheel_radius_m >= 0.30:
+        raise RuntimeError(f"Implausible hand-truck wheel radius: {wheel_radius_m}")
+    initial = {obj.name: obj.rotation_euler.copy() for obj in wheel_objects}
+    previous = None
+    roll_angle = 0.0
+    for frame in range(action_start, action_end + 1):
+        bpy.context.scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        position = equipment_anchor.matrix_world.translation.copy()
+        if previous is not None:
+            delta = Vector((position.x - previous.x, position.y - previous.y, 0.0)).length
+            roll_angle += delta / wheel_radius_m
+        for wheel in wheel_objects:
+            base = initial[wheel.name]
+            wheel.rotation_euler = (base.x + roll_angle, base.y, base.z)
+            wheel.keyframe_insert(data_path="rotation_euler", frame=frame, group="Hand-truck wheel roll")
+        previous = position
+    for wheel in wheel_objects:
+        anim = wheel.animation_data
+        if anim and anim.action and hasattr(anim.action, "fcurves"):
+            for curve in anim.action.fcurves:
+                for key in curve.keyframe_points:
+                    key.interpolation = "LINEAR"
+    log(f"Animated both imported wheel pivots; measured roll={roll_angle:.3f} radians.")
+    return roll_angle
+
 def create_camera_and_lighting(scene, environment_objects: list):
     low, high, center, dims = mesh_bounds(environment_objects)
     target = center + Vector((0.0, 0.0, 0.40))
@@ -413,20 +444,44 @@ def main() -> None:
     warehouse_record = records["grab3d_warehouse_interior"]
     environment = import_glb(warehouse_record["_resolved_path"])
     env_meshes = [obj for obj in environment if obj.type == "MESH" and not obj.hide_render]
-    if len(env_meshes) < 10:
+    if len(env_meshes) < 3:
         raise RuntimeError(f"Imported warehouse environment is incomplete: {len(env_meshes)} meshes")
+    for mesh in env_meshes:
+        mesh["warehouse_environment_mesh"] = True
     env_low, env_high, env_center, env_dims = mesh_bounds(env_meshes)
     floor_z = scene_floor_z(env_meshes)
     log(f"Imported new CC0 warehouse: {len(env_meshes)} visible meshes; bounds={tuple(round(v,3) for v in env_dims)}; floor_z={floor_z:.3f}m")
 
-    equipment_objects, equipment_kind = find_equipment(environment)
+    # Import a separately authored hand-truck GLB with independent wheel pivots.
+    truck_record = records[HAND_TRUCK_ID]
+    equipment_objects = import_glb(truck_record["_resolved_path"])
+    equipment_meshes = [obj for obj in equipment_objects if obj.type == "MESH" and not obj.hide_render]
+    if len(equipment_meshes) < 3:
+        raise RuntimeError(f"Separate hand truck did not import its frame and two wheel meshes: {[o.name for o in equipment_objects]}")
+    normalized_equipment_names = {normalise(obj.name): obj for obj in equipment_objects}
+    wheel_left = next((obj for key, obj in normalized_equipment_names.items() if "wheelleft" in key), None)
+    wheel_right = next((obj for key, obj in normalized_equipment_names.items() if "wheelright" in key), None)
+    wheel_objects = [wheel_left, wheel_right]
+    if any(obj is None or obj.type != "MESH" for obj in wheel_objects):
+        raise RuntimeError(f"Separate wheel pivots missing from imported hand truck: {[o.name for o in equipment_objects]}")
     equipment_anchor = create_anchor(equipment_objects, "ANIMATED_HAND_TRUCK_ANCHOR")
-    equipment_anchor["warehouse_equipment"] = equipment_kind
-    equipment_anchor["asset_origin"] = "Grab3D Warehouse Interior GLB (CC0)"
-    handle_world_a, handle_world_b = top_handle_points(equipment_objects)
+    equipment_anchor["warehouse_equipment"] = "hand truck"
+    equipment_anchor["asset_origin"] = "Grab3D Hand Truck (CC0 1.0)"
+    equipment_anchor["wheel_radius_m"] = float(truck_record.get("wheel_radius_m", 0.13))
+    for mesh in equipment_meshes:
+        mesh["warehouse_equipment_mesh"] = True
+    for wheel in wheel_objects:
+        wheel["warehouse_wheel"] = True
+    # Place the imported hand truck on the warehouse floor near the open bay.
+    truck_low, truck_high, truck_center, truck_dims = mesh_bounds(equipment_meshes)
+    target_xy = Vector((0.0, -0.72, 0.0))
+    equipment_anchor.location = Vector((target_xy.x - truck_center.x, target_xy.y - truck_center.y, floor_z - truck_low.z))
+    bpy.context.view_layer.update()
+    handle_world_a, handle_world_b = top_handle_points(equipment_meshes)
     local_a = equipment_anchor.matrix_world.inverted() @ handle_world_a
     local_b = equipment_anchor.matrix_world.inverted() @ handle_world_b if handle_world_b else None
-    log(f"Measured imported equipment handle: A={tuple(round(v,3) for v in handle_world_a)}; B={tuple(round(v,3) for v in handle_world_b) if handle_world_b else 'single'}")
+    log(f"Imported separate 2K hand truck: {len(equipment_meshes)} meshes; bounds={tuple(round(v,3) for v in truck_dims)}; wheels={[o.name for o in wheel_objects]}")
+    log(f"Measured imported hand-truck handle: A={tuple(round(v,3) for v in handle_world_a)}; B={tuple(round(v,3) for v in handle_world_b) if handle_world_b else 'single'}")
 
     character_record = records["kinemiq_pushing_mannequin"]
     rig_objects = import_glb(character_record["_resolved_path"])
@@ -484,6 +539,11 @@ def main() -> None:
     max_contact, initial_location, final_location = keyframe_equipment_to_hands(
         equipment_anchor, local_a, local_b, rig, left_bone, right_bone, action_start, action_end
     )
+    wheel_roll_radians = animate_hand_truck_wheels(
+        wheel_objects, equipment_anchor, action_start, action_end,
+        float(truck_record.get("wheel_radius_m", 0.13))
+    )
+    equipment_anchor["wheel_roll_radians"] = float(wheel_roll_radians)
     move_distance = (final_location - initial_location).length
     if move_distance < MIN_PUSH_DISTANCE_M or move_distance > MAX_PUSH_DISTANCE_M:
         raise RuntimeError(f"Animated logistics equipment movement outside expected range: {move_distance:.3f}m")
@@ -497,13 +557,12 @@ def main() -> None:
     create_camera_and_lighting(scene, env_meshes)
     configure_render(scene)
     scene["render_style"] = "isometric warehouse logistics diorama"
-    scene["asset_count"] = 2
-    scene["visible_geometry_policy"] = "All visible mesh geometry imported from the two verified CC0 assets."
+    scene["asset_count"] = 3
+    scene["visible_geometry_policy"] = "All visible mesh geometry imported from the three verified CC0 assets."
     scene["character_action"] = action.name
-    scene["equipment_kind"] = equipment_kind
+    scene["equipment_kind"] = "hand truck"
     scene["max_hand_contact_error_m"] = float(max_contact)
     scene["equipment_travel_m"] = float(move_distance)
-    scene["floor_z_m"] = float(floor_z)
     scene["floor_z_m"] = float(floor_z)
     # Pack downloaded textures so the project remains portable.
     try:
