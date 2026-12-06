@@ -131,12 +131,12 @@ def main() -> None:
     old_registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {
         "schema_version": 1, "assets": []
     }
-    if TARGET.is_file() and TARGET.stat().st_size == EXPECTED_BYTES:
-        current_sha = sha256(TARGET)
+    if SOURCE_CACHE.is_file() and SOURCE_CACHE.stat().st_size == EXPECTED_BYTES:
+        current_sha = sha256(SOURCE_CACHE)
     else:
         current_sha = ""
-    if current_sha != EXPECTED_SHA256:
-        partial = TARGET.with_suffix(".glb.part")
+    if current_sha.lower() != EXPECTED_SHA256:
+        partial = SOURCE_CACHE.with_suffix(".glb.part")
         try:
             with SESSION.get(SOURCE_URL, stream=True, timeout=(30, 180)) as response:
                 response.raise_for_status()
@@ -145,20 +145,27 @@ def main() -> None:
                         if chunk:
                             output.write(chunk)
             if partial.stat().st_size != EXPECTED_BYTES:
-                raise IOError(
-                    f"Unexpected character file size: {partial.stat().st_size}; expected {EXPECTED_BYTES}"
-                )
+                raise IOError(f"Unexpected character file size: {partial.stat().st_size}; expected {EXPECTED_BYTES}")
             downloaded_sha = sha256(partial)
             if downloaded_sha.lower() != EXPECTED_SHA256:
                 raise IOError(f"Character SHA-256 mismatch: {downloaded_sha}")
             read_glb_document(partial)
-            partial.replace(TARGET)
+            partial.replace(SOURCE_CACHE)
         finally:
             partial.unlink(missing_ok=True)
-    if TARGET.stat().st_size != EXPECTED_BYTES or sha256(TARGET).lower() != EXPECTED_SHA256:
-        raise IOError("Cached character failed size/SHA-256 verification")
+    if SOURCE_CACHE.stat().st_size != EXPECTED_BYTES or sha256(SOURCE_CACHE).lower() != EXPECTED_SHA256:
+        raise IOError("Cached source character failed size/SHA-256 verification")
 
+    write_animation_only_glb(SOURCE_CACHE, TARGET)
     bone_count, animation_names, joint_names = validate_character(TARGET)
+    output_document = read_glb_document(TARGET)
+    used = output_document.get("extensionsUsed", [])
+    required = output_document.get("extensionsRequired", [])
+    if "KHR_texture_basisu" in used or "KHR_texture_basisu" in required:
+        raise RuntimeError("Animation-only GLB still declares unsupported KHR_texture_basisu")
+    if any("KHR_texture_basisu" in json.dumps(node) for node in output_document.get("nodes", [])):
+        raise RuntimeError("Animation-only GLB retained unsupported texture extension references")
+
     record = {
         "id": ASSET_ID,
         "local_path": TARGET.relative_to(ROOT).as_posix(),
@@ -167,26 +174,22 @@ def main() -> None:
         "creator": "tevy.dev",
         "license": "CC0 1.0",
         "attribution": "Casual Walker by tevy.dev (CC0 1.0; attribution not required)",
-        "sha256": EXPECTED_SHA256,
+        "sha256": sha256(TARGET),
         "file_size_bytes": TARGET.stat().st_size,
         "format": "glTF Binary (GLB), animation-only donor (display geometry and textures stripped)",
-        "description": "Clothed human in a grey hoodie, jeans and trainers; continuous skinned geometry and a 56-bone humanoid rig.",
+        "description": "Imported humanoid skeleton and native animation clips; display geometry is stripped because the separate faceless character mesh is used.",
         "bone_count": bone_count,
         "animation_names": animation_names,
         "joint_names": joint_names,
-        "purpose": "visible_human_character",
+        "purpose": "animation_rig_source",
     }
-    preserved = [
-        item for item in old_registry.get("assets", [])
-        if item.get("id") not in {ASSET_ID, "fern_mannequin_man", "fern_pickup_motion_source"}
-    ]
+    preserved = [item for item in old_registry.get("assets", []) if item.get("id") not in {ASSET_ID, "fern_mannequin_man", "fern_pickup_motion_source"}]
     old_registry["schema_version"] = max(1, int(old_registry.get("schema_version", 1)))
     old_registry["assets"] = preserved + [record]
-    REGISTRY.write_text(json.dumps(old_registry, indent=2) + "\n", encoding="utf-8")
-    print(f"[human] Verified {bone_count}-bone clothed human; embedded clips: {animation_names}")
-    print(f"[human] Joint map: {joint_names}")
+    REGISTRY.write_text(json.dumps(old_registry, indent=2) + "\\n", encoding="utf-8")
+    print(f"[human] Verified {bone_count}-bone animation rig; embedded clips: {animation_names}")
     print(f"[human] Source SHA-256: {EXPECTED_SHA256}")
-    print(f"[human] Animation-only rig SHA-256: {sha256(TARGET)}; texture extensions removed")
+    print(f"[human] Stripped rig SHA-256: {sha256(TARGET)}; bytes={TARGET.stat().st_size}")
     print("[license] CC0 1.0; no attribution required")
 
 if __name__ == "__main__":
