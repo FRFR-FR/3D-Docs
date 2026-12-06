@@ -256,7 +256,6 @@ def create_rig_from_imported_clothed_figure(rig_path: Path, figure_path: Path) -
     scene.collection.objects.link(donor_proxy)
     donor_proxy.matrix_world = source_to_target @ donor_mesh.matrix_world.copy()
     donor_proxy.hide_render = True
-    donor_proxy.hide_viewport = True
 
     log(
         f"Weight transfer alignment: source={tuple(round(v, 4) for v in source_dims)}; "
