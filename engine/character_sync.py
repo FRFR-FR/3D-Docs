@@ -311,7 +311,13 @@ def main() -> None:
     preserved = [item for item in old_registry.get("assets", []) if item.get("id") not in {ASSET_ID, "fern_mannequin_man", "fern_pickup_motion_source"}]
     old_registry["schema_version"] = max(1, int(old_registry.get("schema_version", 1)))
     old_registry["assets"] = preserved + [record]
-    REGISTRY.write_text(json.dumps(old_registry, indent=2) + "\n", encoding="utf-8")
+    encoded_registry = json.dumps(old_registry, indent=2) + "\n"
+    json.loads(encoded_registry)
+    REGISTRY.parent.mkdir(parents=True, exist_ok=True)
+    temporary_registry = REGISTRY.with_suffix(".json.tmp")
+    temporary_registry.write_text(encoded_registry, encoding="utf-8")
+    json.loads(temporary_registry.read_text(encoding="utf-8"))
+    temporary_registry.replace(REGISTRY)
     print(f"[human] Verified {bone_count}-bone skinned character; meshes={mesh_count}, vertices={vertex_count}; clips={animation_names}")
     print(f"[human] Source SHA-256: {EXPECTED_SHA256}")
     print(f"[human] Blender-compatible character SHA-256: {sha256(TARGET)}; bytes={TARGET.stat().st_size}")
