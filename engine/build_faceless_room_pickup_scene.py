@@ -506,7 +506,7 @@ def main() -> None:
     bpy.context.view_layer.update()
     hand_world = rig.matrix_world @ Vector(hand.tail)
     hand_position = hand_target.matrix_world.translation.copy()
-    contact_error = (hand_world.translation - hand_position).length
+    contact_error = (hand_world - hand_position).length
     if contact_error > 0.16:
         raise RuntimeError(f"IK hand failed to reach pickup target: {contact_error:.3f} m")
     log(f"IK pickup contact frame={contact_frame}; hand={hand_name}; forward reach={forward_reach:.3f} m; contact error={contact_error:.3f} m")
@@ -545,9 +545,9 @@ def main() -> None:
     # Re-evaluate the hand at the exact attach frame and align the object center to its palm.
     scene.frame_set(contact_frame)
     bpy.context.view_layer.update()
-    hand_world = rig.matrix_world @ hand.matrix
-    actual_hand_position = hand_world.translation.copy()
-    prop_anchor.location += actual_hand_position - prop_anchor.matrix_world.translation
+    hand_world = rig.matrix_world @ Vector(hand.tail)
+    actual_hand_position = hand_world.copy()
+    # Keep the crate on the desk until the IK target reaches it; do not offset it to the wrist.
     bpy.context.view_layer.update()
 
     # Key the object on the imported tabletop before the reach, then attach it to the hand on contact.
@@ -582,12 +582,12 @@ def main() -> None:
     # Final validation: the pickup point is in front, the camera sees the front, and no extra mesh exists.
     scene.frame_set(contact_frame)
     bpy.context.view_layer.update()
-    final_hand_world = rig.matrix_world @ hand.matrix
+    final_hand_world = rig.matrix_world @ Vector(hand.tail)
     final_hip_world = rig.matrix_world @ rig.pose.bones["mixamorig:Hips"].matrix
     final_forward = (rig.matrix_world.to_3x3() @ Vector((0.0, -1.0, 0.0))).normalized()
-    final_reach = (final_hand_world.translation - final_hip_world.translation).dot(final_forward)
+    final_reach = (final_hand_world - final_hip_world.translation).dot(final_forward)
     final_prop_world = prop_anchor.matrix_world.translation.copy()
-    contact_error = (final_hand_world.translation - final_prop_world).length
+    contact_error = (final_hand_world - final_prop_world).length
     if final_reach < 0.18:
         raise RuntimeError(f"Final pickup hand ended behind the actor: {final_reach:.3f} m")
     if contact_error > 0.18:
