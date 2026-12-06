@@ -21,7 +21,7 @@ FRAME_COUNT = 240
 END = FRAME_COUNT
 HUMAN_ID = "fern_casual_human"
 TARGET_HEIGHT = 1.75
-TARGET_RESOLUTION = (1920, 1080)
+TARGET_RESOLUTION = (1280, 720)
 
 
 def log(message: str) -> None:
@@ -70,8 +70,8 @@ def verify_asset(record: dict) -> Path:
     resolution = record.get("resolution")
     if resolution:
         match = re.fullmatch(r"(\d+)k", str(resolution).lower())
-        if not match or int(match.group(1)) > 2:
-            raise RuntimeError(f"Asset exceeds 2K source limit: {record['id']} resolution={resolution}")
+        if not match or int(match.group(1)) > 4:
+            raise RuntimeError(f"Asset exceeds 4K source limit: {record['id']} resolution={resolution}")
     return path
 
 
@@ -207,34 +207,64 @@ def add_passive_mesh_collider(obj, friction: float = 0.75, kinematic: bool = Fal
 
 
 def make_crate_grip_root(crate_root, crate_objects, collection):
-    low, high = world_bounds(crate_objects, evaluated=False)
-    grip = Vector(((low.x + high.x) * 0.5, (low.y + high.y) * 0.5, high.z))
+    # Snapshot the complete world-space placement before introducing a parent.
+    # The grip Empty must have an evaluated world matrix before parenting; reading
+    # matrix_world immediately after setting location can return a stale matrix
+    # and make the child's translation apply twice.
+    original_low, original_high = world_bounds(crate_objects, evaluated=False)
+    original_low = original_low.copy()
+    original_high = original_high.copy()
+    original_world = crate_root.matrix_world.copy()
+    grip = Vector((
+        (original_low.x + original_high.x) * 0.5,
+        (original_low.y + original_high.y) * 0.5,
+        original_high.z,
+    ))
+
     grip_root = bpy.data.objects.new("PROP ROOT | crate top-centre grip origin", None)
     collection.objects.link(grip_root)
     grip_root.empty_display_type = "SPHERE"
     grip_root.empty_display_size = 0.035
     grip_root.location = grip
 
-    previous_world = crate_root.matrix_world.copy()
+    # Force Blender to evaluate the grip root's transform before assigning it
+    # as a parent. Then restore the child's saved world transform explicitly.
+    bpy.context.view_layer.update()
     parent_world = grip_root.matrix_world.copy()
-    local_matrix = parent_world.inverted_safe() @ previous_world
+    if abs(float(parent_world.to_3x3().determinant())) < 1e-8:
+        raise RuntimeError("Crate grip root has a singular world transform")
+
     crate_root.parent = grip_root
     crate_root.matrix_parent_inverse = Matrix.Identity(4)
-    crate_root.matrix_basis = local_matrix
+    crate_root.matrix_world = original_world
     bpy.context.view_layer.update()
 
     actual_low, actual_high = world_bounds(crate_objects, evaluated=False)
-    expected = Vector(((actual_low.x + actual_high.x) * 0.5, (actual_low.y + actual_high.y) * 0.5, actual_high.z))
-    error = (grip_root.matrix_world.translation - expected).length
-    if error > 0.015:
+    low_error = (actual_low - original_low).length
+    high_error = (actual_high - original_high).length
+    matrix_error = max(
+        abs(float(crate_root.matrix_world[row][column] - original_world[row][column]))
+        for row in range(4) for column in range(4)
+    )
+    grip_actual = grip_root.matrix_world.translation.copy()
+    grip_error = (grip_actual - grip).length
+    if max(low_error, high_error, matrix_error, grip_error) > 0.005:
         raise RuntimeError(
-            f"Crate grip root moved during parenting: {error:.4f}m; "
-            f"grip={tuple(grip)}; actual={tuple(grip_root.matrix_world.translation)}; "
-            f"expected={tuple(expected)}; local={tuple(tuple(float(v) for v in row) for row in local_matrix)}"
+            "Crate world transform was not preserved during parenting: "
+            f"low_error={low_error:.6f}m; high_error={high_error:.6f}m; "
+            f"matrix_error={matrix_error:.6f}; grip_error={grip_error:.6f}m; "
+            f"original_bounds=({tuple(original_low)}, {tuple(original_high)}); "
+            f"actual_bounds=({tuple(actual_low)}, {tuple(actual_high)}); "
+            f"grip_expected={tuple(grip)}; grip_actual={tuple(grip_actual)}"
         )
-    height = float(actual_high.z - actual_low.z)
+
+    height = float(original_high.z - original_low.z)
     if not 0.20 <= height <= 0.65:
         raise RuntimeError(f"Imported crate height is implausible: {height:.3f}m")
+    log(
+        f"Crate grip parenting verified: bounds preserved (low={low_error:.6f}m, "
+        f"high={high_error:.6f}m), matrix error={matrix_error:.6f}, grip error={grip_error:.6f}m"
+    )
     return grip_root, grip, height
 
 
@@ -334,6 +364,15 @@ def add_nla_strip(track, action, start_frame: int, repeat: float = 1.0, scale: f
 
 def import_human(record, collection):
     path = verify_asset(record)
+    if record.get("purpose") != "animation_rig_source":
+        raise RuntimeError(f"Human asset is not explicitly registered as a pre-rigged animation source: {record.get('id')}")
+    registered_bones = int(record.get("bone_count", 0))
+    registered_clips = {str(name).casefold() for name in record.get("animation_names", [])}
+    if registered_bones < 50 or not {"walk", "idle"}.issubset(registered_clips):
+        raise RuntimeError(
+            "Human source must arrive pre-rigged with at least 50 bones and native Walk/Idle clips; "
+            f"bones={registered_bones}, clips={sorted(registered_clips)}"
+        )
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(path), import_ktx_texture=True)
     imported = [obj for obj in bpy.data.objects if obj not in before]
@@ -440,8 +479,13 @@ def import_human(record, collection):
                 if roughness is not None:
                     roughness.default_value = max(0.48, float(roughness.default_value))
 
+    if bone_count < 50 or not any(
+        mod.type == "ARMATURE" and mod.object == armature
+        for mesh in meshes for mod in mesh.modifiers
+    ):
+        raise RuntimeError("Imported human must retain its original pre-rigged armature binding")
     log(
-        f"Imported CC0 clothed human: bones={bone_count}, meshes={len(meshes)}, "
+        f"Imported pre-rigged CC0 clothed human: bones={bone_count}, meshes={len(meshes)}, "
         f"height={final_height:.3f}m, source arm span retained, up-dot={up_dot:.4f}, forward-dot={forward_dot:.4f}"
     )
     return controller, armature, meshes, bone_count, hand_name, left_foot_name, right_foot_name, hips_name, ground_offset
@@ -449,7 +493,7 @@ def import_human(record, collection):
 
 def configure_world(record):
     path = verify_asset(record)
-    world = bpy.data.worlds.new("WORLD | imported 2K factory HDRI")
+    world = bpy.data.worlds.new("WORLD | imported up to 4K factory HDRI")
     world.use_nodes = True
     bpy.context.scene.world = world
     nodes = world.node_tree.nodes
@@ -542,9 +586,9 @@ def validate_registry_resolution(records):
     for record in relevant:
         value = str(record.get("resolution", "")).lower()
         match = re.fullmatch(r"(\d+)k", value)
-        if not match or int(match.group(1)) > 2:
-            raise RuntimeError(f"Set asset is outside the requested 2K maximum: {record['id']}={value}")
-    log("Source asset cap verified: no Poly Haven model/HDRI exceeds 2K")
+        if not match or int(match.group(1)) > 4:
+            raise RuntimeError(f"Set asset is outside the requested 4K maximum: {record['id']}={value}")
+    log("Source asset cap verified: no Poly Haven model/HDRI exceeds 4K")
 
 
 def build() -> None:
@@ -583,7 +627,7 @@ def build() -> None:
     scene.render.threads = max(1, min(8, os.cpu_count() or 2))
     scene.render.use_stamp = False
 
-    set_collection = make_collection("SET | imported CC0 2K environment")
+    set_collection = make_collection("SET | imported CC0 up to 4K environment")
     human_collection = make_collection("CHARACTER | imported CC0 clothed human")
     prop_collection = make_collection("PROPS | imported CC0 crate")
     lighting_collection = make_collection("LIGHTING | cinematic 3-point")
@@ -776,7 +820,10 @@ def build() -> None:
     scene["gait_minimum_z_m"] = float(corrected_lowest)
     scene["render_width"] = TARGET_RESOLUTION[0]
     scene["render_height"] = TARGET_RESOLUTION[1]
-    scene["source_texture_cap"] = "2K"
+    scene["source_asset_resolution_cap"] = "4K"
+    scene["human_rig_source_type"] = "pre_rigged_imported_asset"
+    scene["human_source_rig_bones"] = int(bone_count)
+    scene["human_source_native_animations"] = json.dumps(["walk", "idle"])
     scene["quality_gate_version"] = "1.0"
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -789,7 +836,7 @@ def build() -> None:
     scene.render.ffmpeg.constant_rate_factor = "HIGH"
     scene.render.ffmpeg.ffmpeg_preset = "GOOD"
     scene.render.ffmpeg.audio_codec = "NONE"
-    scene.render.filepath = str(OUT / "fern_pickup_rebuild_1080p.mp4")
+    scene.render.filepath = str(OUT / "fern_pickup_rebuild_720p.mp4")
     scene.render.use_file_extension = True
 
     project_path = OUT / "fern_pickup_rebuild.blend"

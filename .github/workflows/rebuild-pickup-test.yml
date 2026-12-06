@@ -1,4 +1,4 @@
-name: Rebuild Fresh 10s Human and Crate Pickup (1080p, 2K asset cap)
+name: Rebuild Fresh 10s Human and Crate Pickup (720p, 4K asset cap)
 
 on:
   push:
@@ -33,7 +33,7 @@ jobs:
             ~/.cache/pip
             assets/library/polyhaven
             assets/library/characters
-          key: blender-5.3.0-pickup-rebuild-ubuntu24-v1
+          key: blender-5.3.0-pickup-rebuild-ubuntu24-v2
           restore-keys: |
             blender-5.3.0-pickup-rebuild-ubuntu24-
 
@@ -123,9 +123,9 @@ jobs:
           python -m json.tool config/default.json > /dev/null
           echo "Fresh rebuild source syntax and configuration: PASS"
 
-      - name: Download and verify imported 2K maximum environment assets
+      - name: Download and verify imported up to 4K environment assets
         env:
-          POLYHAVEN_RESOLUTION: 2k
+          POLYHAVEN_RESOLUTION: 4k
         run: python engine/polyhaven_sync.py
 
       - name: Download and verify imported clothed CC0 human
@@ -150,7 +150,7 @@ jobs:
           failures = [item for item in report["checks"] if not item["passed"]]
           assert report["status"] == "passed", failures
           assert not failures, failures
-          assert report["resolution"] == [1920, 1080], report["resolution"]
+          assert report["resolution"] == [1280, 720], report["resolution"]
           assert report["fps"] == 24, report["fps"]
           assert report["frame_count"] == 240, report["frame_count"]
           print(f"Fresh scene gates: PASS ({len(report['checks'])} checks)")
@@ -165,13 +165,13 @@ jobs:
           test -s "output/fern_pickup_rebuild/benchmark/benchmark_report.json"
           test -n "$(find output/fern_pickup_rebuild/benchmark -maxdepth 1 -name '*.png' -size +20000c -print -quit)"
 
-      - name: Render fresh 10-second 1080p MP4
+      - name: Render fresh 10-second 720p MP4
         timeout-minutes: 145
         shell: bash
         run: |
           set -euo pipefail
           project="output/fern_pickup_rebuild/fern_pickup_rebuild.blend"
-          video="output/fern_pickup_rebuild/fern_pickup_rebuild_1080p.mp4"
+          video="output/fern_pickup_rebuild/fern_pickup_rebuild_720p.mp4"
           test -s "$project"
           .tools/blender/blender --background "$project" -a
           test -s "$video"
@@ -192,7 +192,7 @@ jobs:
           size = int(info["format"].get("size", 0))
           assert video["codec_name"] == "h264", video
           assert video.get("pix_fmt") == "yuv420p", video
-          assert (video["width"], video["height"]) == (1920, 1080), video
+          assert (video["width"], video["height"]) == (1280, 720), video
           assert video["r_frame_rate"] == "24/1", video
           assert video["avg_frame_rate"] == "24/1", video
           assert frames == 240, f"Expected 240 frames, got {frames}"
@@ -200,17 +200,17 @@ jobs:
           assert size > 500_000, f"MP4 implausibly small: {size:,} bytes"
           print(
               f"VIDEO VERIFIED: {frames} frames, {duration:.3f}s, {size:,} bytes, "
-              "1920x1080, 24fps, H.264/yuv420p, silent"
+              "1280x720, 24fps, H.264/yuv420p, silent"
           )
           PY
 
       - name: Upload fresh render, scene, validation and source provenance
         uses: actions/upload-artifact@v4
         with:
-          name: fern-pickup-rebuild-1080p-2k-asset-cap
+          name: fern-pickup-rebuild-720p-up-to-4k-assets
           path: |
             output/fern_pickup_rebuild/fern_pickup_rebuild.blend
-            output/fern_pickup_rebuild/fern_pickup_rebuild_1080p.mp4
+            output/fern_pickup_rebuild/fern_pickup_rebuild_720p.mp4
             output/fern_pickup_rebuild/scene_validation.json
             output/fern_pickup_rebuild/benchmark/*.png
             output/fern_pickup_rebuild/benchmark/benchmark_report.json

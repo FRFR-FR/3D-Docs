@@ -1,4 +1,4 @@
-"""Independent aggregate gates for the fresh 1080p pickup scene."""
+"""Independent aggregate gates for the fresh 720p pickup scene."""
 from __future__ import annotations
 
 import json
@@ -124,8 +124,8 @@ def main():
         and scene.frame_end == 240
         and scene.render.fps == 24
         and scene.render.resolution_percentage == 100
-        and scene.render.resolution_x == 1920
-        and scene.render.resolution_y == 1080
+        and scene.render.resolution_x == 1280
+        and scene.render.resolution_y == 720
         and scene.render.engine == "CYCLES"
         and scene.cycles.samples >= 32
         and scene.cycles.use_denoising
@@ -143,7 +143,7 @@ def main():
         and scene.render.ffmpeg.format == "MPEG4"
         and scene.render.ffmpeg.codec == "H264"
         and scene.render.ffmpeg.audio_codec == "NONE"
-        and str(scene.render.filepath).endswith("fern_pickup_rebuild_1080p.mp4")
+        and str(scene.render.filepath).endswith("fern_pickup_rebuild_720p.mp4")
     )
     add(
         "h264_silent_mp4_configuration",
@@ -166,6 +166,21 @@ def main():
         mesh_skin_ok,
         f"bones={len(armature.data.bones)}; visible meshes={len(human_meshes)}; "
         f"all meshes bound to imported armature={mesh_skin_ok}"
+    )
+
+    native_clips = set(json.loads(str(scene.get("human_source_native_animations", "[]"))))
+    prerigged_source_ok = (
+        scene.get("human_rig_source_type") == "pre_rigged_imported_asset"
+        and int(scene.get("human_source_rig_bones", 0)) >= 50
+        and {"walk", "idle"}.issubset(native_clips)
+        and len(armature.data.bones) >= 50
+        and mesh_skin_ok
+    )
+    add(
+        "pre_rigged_human_asset_only",
+        prerigged_source_ok,
+        f"source={scene.get('human_rig_source_type')}; source bones={scene.get('human_source_rig_bones')}; "
+        f"native clips={sorted(native_clips)}; imported bones={len(armature.data.bones)}"
     )
 
     scene.frame_set(walk_start)
