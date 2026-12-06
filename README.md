@@ -82,7 +82,7 @@ quality-gate results, rather than stopping after the first failed gate. It check
 the skinned character, scene format, dimensions, forward path, heading, root
 speed, foot/floor contact, collision bodies, crate placement, stationary
 pre-contact behaviour, hand contact, continuous attachment and lift distance.
-The workflow then benchmarks a representative pickup frame, renders the MP4,
+The workflow then benchmarks representative walk, contact and lift frames, estimates the full 240-frame render duration against the job budget, renders the MP4,
 and uses FFprobe to verify H.264, 1280×720, yuv420p, 24 fps, 240 decoded frames,
 10-second duration, no audio stream and a non-trivial file size. The scene,
 validation report, benchmark image, MP4 and asset provenance are uploaded as a
