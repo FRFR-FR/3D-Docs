@@ -348,12 +348,12 @@ def build():
     stage_asset(desk, 2.05, (0.0, 0.0, 0.0))
     stage_asset(chair, 0.92, (0.0, -1.35, 0.0))
     stage_asset(lamp, 0.95, (0.0, 0.08, 2.75))
-    stage_asset(crate, 0.34, (1.58, -0.13, 0.0))
+    stage_asset(crate, 0.55, (1.58, -0.13, 0.0))
 
     for obj in desk + chair + lamp + crate:
         add_passive_collision(obj)
     grip_root, grip_position, crate_height = make_grip_root(crate, props)
-    if not 0.18 <= crate_height <= 0.65:
+    if not 0.20 <= crate_height <= 0.65:
         raise RuntimeError(f"Pickup prop dimensions are implausible: height={crate_height:.3f}m")
 
     (
