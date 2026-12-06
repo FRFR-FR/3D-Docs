@@ -80,6 +80,20 @@ def world_bounds(objects):
     high = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     return low, high
 
+def raw_world_bounds(objects):
+    """Measure source mesh vertices without armature/shape-key evaluation."""
+    points = [
+        obj.matrix_world @ vertex.co
+        for obj in objects if obj.type == "MESH"
+        for vertex in obj.data.vertices
+    ]
+    if not points:
+        raise RuntimeError("Imported character mesh has no raw vertices")
+    low = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
+    high = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
+    return low, high
+
+
 def evaluated_world_bounds(objects):
     """Measure the actual evaluated skinned mesh in world space."""
     depsgraph = bpy.context.evaluated_depsgraph_get()
@@ -304,6 +318,14 @@ def import_human(record, collection):
         for old_track in list(armature.animation_data.nla_tracks):
             armature.animation_data.nla_tracks.remove(old_track)
 
+    # The GLB importer can retain a non-neutral evaluated pose even after the
+    # active clip is detached. Restore the true armature rest pose before
+    # measuring the source mesh; native clips remain available as datablocks.
+    for pose_bone in armature.pose.bones:
+        pose_bone.matrix_basis = Matrix.Identity(4)
+    bpy.context.scene.frame_set(1)
+    bpy.context.view_layer.update()
+
     # The GLB is authored Y-up and +Z-forward (its vendor dimensions are
     # X=width, Y=height, Z=depth). Align BOTH its up and forward axes. Rotating
     # only +Z can turn the character upside down when the importer has already
@@ -349,9 +371,18 @@ def import_human(record, collection):
         f"source world up={tuple(source_up_raw)}, source world forward={tuple(source_forward_raw)}"
     )
 
+    raw_low, raw_high = raw_world_bounds(meshes)
+    raw_dimensions = raw_high - raw_low
     low, high = evaluated_world_bounds(meshes)
     dimensions = high - low
     source_dimensions = tuple(float(axis) for axis in dimensions)
+    print(
+        f"[human][mesh-audit] raw vertex bounds={tuple(round(float(v), 4) for v in raw_dimensions)}; "
+        f"evaluated skinned bounds={tuple(round(float(v), 4) for v in dimensions)}; "
+        f"armature world matrix={tuple(tuple(round(float(value), 4) for value in row) for row in armature.matrix_world)}; "
+        f"mesh world matrix={tuple(tuple(round(float(value), 4) for value in row) for row in meshes[0].matrix_world)}; "
+        f"mesh modifiers={[ (mod.name, mod.type, getattr(getattr(mod, 'object', None), 'name', None), getattr(mod, 'show_viewport', None)) for mod in meshes[0].modifiers ]}"
+    )
     if any(not math.isfinite(size) or size <= 0.02 for size in source_dimensions):
         raise RuntimeError(f"Human model has invalid oriented bounds: {source_dimensions}")
     height = source_dimensions[2]
