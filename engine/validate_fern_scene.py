@@ -111,6 +111,24 @@ def main():
         f"engine={scene.render.engine}, samples={scene.cycles.samples}, denoising={scene.cycles.use_denoising}"
     )
 
+    output_path_ok = str(scene.render.filepath).endswith("fern_character_pickup_test.mp4")
+    encoding_ok = (
+        scene.render.image_settings.file_format == "FFMPEG"
+        and scene.render.image_settings.color_mode == "RGB"
+        and scene.render.ffmpeg.format == "MPEG4"
+        and scene.render.ffmpeg.codec == "H264"
+        and scene.render.ffmpeg.audio_codec == "NONE"
+        and scene.render.use_file_extension
+        and scene.render.use_motion_blur
+    )
+    record(
+        "render_encoding_configuration",
+        output_path_ok and encoding_ok,
+        f"path={scene.render.filepath}; file_format={scene.render.image_settings.file_format}; "
+        f"container={scene.render.ffmpeg.format}; video_codec={scene.render.ffmpeg.codec}; "
+        f"audio_codec={scene.render.ffmpeg.audio_codec}; motion_blur={scene.render.use_motion_blur}"
+    )
+
     if str(scene.get("human_asset_id", "")) != "fern_casual_human":
         raise RuntimeError("Visible character is not the approved CC0 Casual Walker")
 
