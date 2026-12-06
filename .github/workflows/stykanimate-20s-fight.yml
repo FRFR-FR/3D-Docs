@@ -1,4 +1,5 @@
 name: StykAnimate 20s Three-Character Phonk Edit
+# This workflow builds a new, isolated 20-second vertical edit.
 
 on:
   push:
