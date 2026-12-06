@@ -9,6 +9,9 @@ on:
       - 'engine/validate_fern_scene.py'
       - 'engine/polyhaven_sync.py'
       - 'engine/character_sync.py'
+      - 'config/default.json'
+      - 'requirements.txt'
+      - 'assets/asset_registry.json'
       - '.github/workflows/build-fern-test.yml'
   workflow_dispatch:
     inputs:
@@ -130,6 +133,18 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
+      - name: Static syntax and configuration checks
+        run: |
+          set -euo pipefail
+          python -m py_compile \
+            engine/build_fern_test_scene.py \
+            engine/benchmark_fern_test_scene.py \
+            engine/validate_fern_scene.py \
+            engine/character_sync.py \
+            engine/polyhaven_sync.py
+          python -m json.tool config/default.json > /dev/null
+          echo "Python syntax and render configuration: PASS"
+
       - name: Download and verify licensed 2K set assets
         env:
           POLYHAVEN_RESOLUTION: ${{ inputs.resolution || '2k' }}
@@ -158,15 +173,18 @@ jobs:
           print("Scene quality gates: PASS")
           PY
 
-      - name: Benchmark representative pickup frame
-        timeout-minutes: 4
+      - name: Benchmark representative pickup frames
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.render }}
+        timeout-minutes: 15
         run: |
           set -euo pipefail
           project="output/fern_character_pickup_test/fern_character_pickup_test.blend"
-          .tools/blender/blender --background "$project" --python engine/benchmark_fern_test_scene.py -- --max-seconds 180
-          test -n "$(find output/fern_character_pickup_test/benchmark -maxdepth 1 -name '*.png' -size +0c -print -quit)"
+          .tools/blender/blender --background "$project" --python engine/benchmark_fern_test_scene.py -- --max-seconds 180 --max-estimated-minutes 132
+          test -s "output/fern_character_pickup_test/benchmark/benchmark_report.json"
+          test -n "$(find output/fern_character_pickup_test/benchmark -maxdepth 1 -name '*.png' -size +10000c -print -quit)"
 
       - name: Render 10-second MP4
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.render }}
         timeout-minutes: 150
         shell: bash
         run: |
@@ -176,25 +194,36 @@ jobs:
           test -s "$project"
           .tools/blender/blender --background "$project" -a
           test -s "$video"
-          ffprobe -count_frames -v error -select_streams v:0 \
-            -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames \
-            -show_entries format=duration,size -of json "$video" > /tmp/video_probe.json
+          ffprobe -count_frames -v error \
+            -show_entries stream=codec_type,codec_name,pix_fmt,width,height,r_frame_rate,avg_frame_rate,nb_read_frames:format=duration,size \
+            -of json "$video" > /tmp/video_probe.json
           python - <<'PY'
           import json
           from pathlib import Path
           info = json.loads(Path("/tmp/video_probe.json").read_text())
-          stream = info["streams"][0]
+          videos = [stream for stream in info["streams"] if stream.get("codec_type") == "video"]
+          audios = [stream for stream in info["streams"] if stream.get("codec_type") == "audio"]
+          assert len(videos) == 1, f"Expected exactly one video stream: {info}"
+          assert not audios, f"Unexpected audio stream in silent animation test: {audios}"
+          stream = videos[0]
           duration = float(info["format"]["duration"])
           frames = int(stream.get("nb_read_frames", 0))
+          size = int(info["format"].get("size", 0))
           assert stream["codec_name"] == "h264", stream
+          assert stream.get("pix_fmt") == "yuv420p", stream
           assert (stream["width"], stream["height"]) == (1280, 720), stream
           assert stream["r_frame_rate"] == "24/1", stream
+          assert stream["avg_frame_rate"] == "24/1", stream
           assert frames == 240, f"Expected 240 frames, got {frames}"
           assert abs(duration - 10.0) < 0.03, f"Expected 10s, got {duration}"
-          print(f"VIDEO VERIFIED: {frames} frames, {duration:.3f}s, 1280x720 @ 24fps, H.264")
+          assert size > 100_000, f"MP4 is implausibly small: {size} bytes"
+          print(
+              f"VIDEO VERIFIED: {frames} frames, {duration:.3f}s, "
+              f"{size:,} bytes, 1280x720 yuv420p @ 24fps, H.264, silent"
+          )
           PY
-
       - name: Upload verified scene, report, render and asset provenance
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.render }}
         uses: actions/upload-artifact@v4
         with:
           name: fern-human-pickup-2k-verified
@@ -203,6 +232,7 @@ jobs:
             output/fern_character_pickup_test/fern_character_pickup_test.mp4
             output/fern_character_pickup_test/scene_validation.json
             output/fern_character_pickup_test/benchmark/*.png
+            output/fern_character_pickup_test/benchmark/benchmark_report.json
             assets/asset_registry.json
           if-no-files-found: error
           retention-days: 14
