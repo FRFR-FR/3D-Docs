@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import struct
 import time
 from pathlib import Path
 
@@ -46,15 +47,46 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 def valid_glb(path: Path) -> bool:
+    """Validate the complete GLB v2 chunk table and parse its JSON document."""
     if not path.is_file() or path.stat().st_size < 100_000:
         return False
-    with path.open("rb") as stream:
-        header = stream.read(12)
-    if len(header) != 12 or header[:4] != b"glTF":
+    file_size = path.stat().st_size
+    try:
+        with path.open("rb") as stream:
+            header = stream.read(12)
+            if len(header) != 12 or header[:4] != b"glTF":
+                return False
+            version, declared_size = struct.unpack("<II", header[4:12])
+            if version != 2 or declared_size != file_size:
+                return False
+            cursor = 12
+            json_document = None
+            chunk_count = 0
+            while cursor < file_size:
+                stream.seek(cursor)
+                chunk_header = stream.read(8)
+                if len(chunk_header) != 8:
+                    return False
+                chunk_length, chunk_type = struct.unpack("<II", chunk_header)
+                cursor += 8
+                if chunk_length <= 0 or cursor + chunk_length > file_size:
+                    return False
+                chunk = stream.read(chunk_length)
+                if len(chunk) != chunk_length:
+                    return False
+                if chunk_type == 0x4E4F534A:
+                    if json_document is not None:
+                        return False
+                    json_document = json.loads(
+                        chunk.decode("utf-8").rstrip()
+                    )
+                cursor += chunk_length
+                chunk_count += 1
+            if cursor != file_size or chunk_count < 1 or not isinstance(json_document, dict):
+                return False
+            return bool(json_document.get("nodes") and json_document.get("meshes"))
+    except (OSError, ValueError, UnicodeDecodeError, struct.error):
         return False
-    version = int.from_bytes(header[4:8], "little")
-    declared_size = int.from_bytes(header[8:12], "little")
-    return version == 2 and declared_size == path.stat().st_size
 
 def download(source: dict) -> dict:
     target = ROOT / source["path"]
@@ -113,7 +145,12 @@ def main() -> None:
     registry["schema_version"] = max(1, int(registry.get("schema_version", 1)))
     registry["assets"] = retained + downloaded
     REGISTRY.parent.mkdir(parents=True, exist_ok=True)
-    REGISTRY.write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
+    encoded = json.dumps(registry, indent=2) + "\n"
+    json.loads(encoded)
+    temporary = REGISTRY.with_suffix(".json.tmp")
+    temporary.write_text(encoded, encoding="utf-8")
+    json.loads(temporary.read_text(encoding="utf-8"))
+    temporary.replace(REGISTRY)
     print("[asset-manifest] Registered 2 external CC0 assets.", flush=True)
 
 if __name__ == "__main__":

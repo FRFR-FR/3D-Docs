@@ -169,10 +169,31 @@ def create_rig_from_imported_clothed_figure(rig_path: Path, figure_path: Path) -
     donor_meshes = [obj for obj in rig_objects if obj.type == "MESH"]
     for obj in donor_meshes:
         bpy.data.objects.remove(obj, do_unlink=True)
+    original_world = rig.matrix_world.copy()
+    if rig.parent is not None:
+        rig.parent = None
+        rig.matrix_world = original_world
     rig.location = (0.0, 0.0, 0.0)
-    rig.rotation_euler = (0.0, 0.0, 0.0)
+    rig.rotation_mode = "QUATERNION"
     rig.scale = (1.0, 1.0, 1.0)
     bpy.context.view_layer.update()
+
+    # Retain the GLB import's original orientation, then apply a world-space
+    # correction so the source's authored +Z forward axis points along scene -Y.
+    source_forward = (rig.matrix_world.to_3x3() @ Vector((0.0, 0.0, 1.0))).normalized()
+    if source_forward.length < 0.5:
+        raise RuntimeError("Could not determine the imported rig's authored forward axis")
+    world_delta = source_forward.rotation_difference(Vector((0.0, -1.0, 0.0)))
+    rig.rotation_quaternion = world_delta @ rig.rotation_quaternion
+    bpy.context.view_layer.update()
+    aligned_forward = (rig.matrix_world.to_3x3() @ Vector((0.0, 0.0, 1.0))).normalized()
+    alignment_dot = aligned_forward.dot(Vector((0.0, -1.0, 0.0)))
+    if alignment_dot < 0.999:
+        raise RuntimeError(
+            f"Imported rig forward-axis alignment failed: dot={alignment_dot:.5f}; "
+            f"world forward={tuple(aligned_forward)}"
+        )
+    log(f"Aligned imported rig forward axis to scene -Y; alignment dot={alignment_dot:.5f}")
 
     # Import the actual featureless, clothed CC0 architectural figure.
     figure_objects = import_glb(figure_path)
@@ -204,10 +225,46 @@ def create_rig_from_imported_clothed_figure(rig_path: Path, figure_path: Path) -
     except Exception as exc:
         raise RuntimeError(f"Could not bind the imported faceless figure to the imported rig: {exc}") from exc
 
+    skinning_stats = []
+    bone_names = {bone.name for bone in rig.data.bones}
     for obj in figure_meshes:
-        modifiers = [mod for mod in obj.modifiers if mod.type == "ARMATURE" and mod.object == rig]
-        if not modifiers or not obj.vertex_groups:
+        modifiers = [
+            mod for mod in obj.modifiers
+            if mod.type == "ARMATURE" and mod.object == rig and mod.use_deform
+        ]
+        if not modifiers or not obj.vertex_groups or not obj.data.vertices:
             raise RuntimeError(f"Automatic skin binding did not complete for imported mesh {obj.name}")
+        matching_groups = {group.name for group in obj.vertex_groups if group.name in bone_names}
+        weighted_vertices = 0
+        badly_weighted_vertices = 0
+        for vertex in obj.data.vertices:
+            total_weight = sum(
+                assignment.weight
+                for assignment in vertex.groups
+                if assignment.group < len(obj.vertex_groups)
+                and obj.vertex_groups[assignment.group].name in bone_names
+            )
+            if total_weight > 0.001:
+                weighted_vertices += 1
+            if total_weight < 0.90 or total_weight > 1.10:
+                badly_weighted_vertices += 1
+        vertex_count = len(obj.data.vertices)
+        coverage = weighted_vertices / vertex_count
+        bad_ratio = badly_weighted_vertices / vertex_count
+        if coverage < 0.985:
+            raise RuntimeError(f"Too many unweighted vertices on {obj.name}: {coverage:.2%} weighted")
+        if bad_ratio > 0.03:
+            raise RuntimeError(f"Unnormalized skin weights on {obj.name}: {bad_ratio:.2%} outside 0.90-1.10")
+        if len(matching_groups) < 12:
+            raise RuntimeError(f"Too few humanoid bone groups on {obj.name}: {len(matching_groups)}")
+        skinning_stats.append({
+            "mesh": obj.name,
+            "vertices": vertex_count,
+            "weighted_fraction": round(coverage, 5),
+            "normalized_fraction": round(1.0-bad_ratio, 5),
+            "bone_groups": len(matching_groups),
+        })
+        log(f"Skin QA {obj.name}: {coverage:.2%} weighted; {1.0-bad_ratio:.2%} normalized; {len(matching_groups)} bone groups")
 
     # Preserve the neutral white architectural-figure materials; do not create new textures.
     for obj in figure_meshes:
@@ -229,13 +286,56 @@ def create_rig_from_imported_clothed_figure(rig_path: Path, figure_path: Path) -
     log(f"Imported faceless clothing mesh: {[obj.name for obj in figure_meshes]}; height={1.79:.2f} m; automatic skin binding passed")
     return rig, figure_objects, "white"
 
+def iter_action_fcurves(action):
+    """Yield curves from legacy and layered Blender Action datablocks."""
+    legacy = getattr(action, "fcurves", None)
+    if legacy is not None:
+        yield from legacy
+        return
+    for layer in getattr(action, "layers", ()):
+        for strip in getattr(layer, "strips", ()):
+            bags = getattr(strip, "channelbags", None)
+            if bags is not None:
+                for bag in bags:
+                    yield from getattr(bag, "fcurves", ())
+                continue
+            getter = getattr(strip, "channelbag", None)
+            if getter is not None:
+                for slot in getattr(action, "slots", ()):
+                    try:
+                        bag = getter(slot)
+                    except Exception:
+                        bag = None
+                    if bag is not None:
+                        yield from getattr(bag, "fcurves", ())
+
 def find_action(fragment: str):
     target = norm(fragment)
     matches = [action for action in bpy.data.actions if target in norm(action.name)]
     if not matches:
         available = sorted(action.name for action in bpy.data.actions)
         raise RuntimeError(f"Missing imported action {fragment!r}; available actions: {available}")
-    return max(matches, key=lambda action: len(action.fcurves))
+    exact = [action for action in matches if norm(action.name) == target]
+    if exact:
+        matches = exact
+    if len(matches) != 1:
+        raise RuntimeError(f"Ambiguous imported action {fragment!r}: {[a.name for a in matches]}")
+    action = matches[0]
+    if action.frame_range[1] <= action.frame_range[0]:
+        raise RuntimeError(f"Invalid frame range for imported action {action.name!r}: {tuple(action.frame_range)}")
+    return action
+
+def set_action_interpolation(action, data_paths=("location",)):
+    count = 0
+    for curve in iter_action_fcurves(action):
+        if curve.data_path not in data_paths:
+            continue
+        for point in curve.keyframe_points:
+            point.interpolation = "BEZIER"
+            point.handle_left_type = "AUTO_CLAMPED"
+            point.handle_right_type = "AUTO_CLAMPED"
+            count += 1
+    return count
 
 def add_strip(track, action, start_frame: int, repeat: float = 1.0, scale: float = 1.0):
     strip = track.strips.new(action.name, int(start_frame), action)
@@ -249,73 +349,6 @@ def add_strip(track, action, start_frame: int, repeat: float = 1.0, scale: float
     strip.blend_in = 0.0
     strip.blend_out = 0.0
     return strip
-
-def setup_performance(rig: bpy.types.Object) -> tuple[int, int, int, bpy.types.PoseBone]:
-    walk = find_action("Walk")
-    pickup = find_action("Pick Up")
-    idle = find_action("Idle")
-
-    animation = rig.animation_data_create()
-    for old in list(animation.nla_tracks):
-        animation.nla_tracks.remove(old)
-    animation.action = None
-    track = animation.nla_tracks.new()
-    track.name = "DOCUMENTARY PERFORMANCE | approach, reach, grasp, lift"
-
-    walk_strip = add_strip(track, walk, 1, repeat=1.0, scale=0.88)
-    walk_end = int(math.ceil(walk_strip.frame_end))
-    pickup_start = walk_end + 1
-    pickup_strip = add_strip(track, pickup, pickup_start, repeat=1.0, scale=0.72)
-    pickup_end = int(math.ceil(pickup_strip.frame_end))
-    idle_start = pickup_end + 1
-    remaining = max(1, FRAMES - idle_start + 1)
-    idle_duration = max(1.0, float(idle.frame_range[1] - idle.frame_range[0]))
-    add_strip(track, idle, idle_start, repeat=max(1.0, (remaining + 2) / idle_duration))
-
-    # Face the open-front camera. Local -Y is the imported Mixamo mannequin's forward direction.
-    final_location = Vector((0.0, 0.0, 0.0))
-    start_location = Vector((0.0, 0.72, 0.0))
-    rig.location = start_location
-    rig.rotation_euler = (0.0, 0.0, 0.0)
-    rig.keyframe_insert(data_path="location", frame=1)
-    rig.location = final_location
-    rig.keyframe_insert(data_path="location", frame=walk_end)
-    rig.keyframe_insert(data_path="rotation_euler", frame=1)
-    rig.keyframe_insert(data_path="rotation_euler", frame=walk_end)
-
-    # Select the hand that actually reaches in front, preferring the right hand.
-    candidate_names = ("mixamorig:RightHand", "mixamorig:LeftHand")
-    hands = [rig.pose.bones[name] for name in candidate_names if name in rig.pose.bones]
-    if not hands:
-        raise RuntimeError("Imported rig has no usable hand bones")
-    contact_frame = int(round(pickup_start + (pickup_end - pickup_start) * 0.62))
-    return walk_end, pickup_start, contact_frame, hands[0]
-
-def choose_reaching_hand(rig: bpy.types.Object, contact_frame: int) -> tuple[bpy.types.PoseBone, float, Vector]:
-    scene = bpy.context.scene
-    scene.frame_set(contact_frame)
-    bpy.context.view_layer.update()
-    forward = (rig.matrix_world.to_3x3() @ Vector((0.0, -1.0, 0.0))).normalized()
-    hips = rig.pose.bones.get("mixamorig:Hips")
-    if hips is None:
-        raise RuntimeError("Imported rig has no Mixamo hips bone")
-    hip_pos = (rig.matrix_world @ hips.matrix).translation
-    candidates = []
-    for name in ("mixamorig:RightHand", "mixamorig:LeftHand"):
-        hand = rig.pose.bones.get(name)
-        if hand is None:
-            continue
-        world = rig.matrix_world @ hand.matrix
-        reach = (world.translation - hip_pos).dot(forward)
-        candidates.append((reach, hand, world.translation.copy()))
-    if not candidates:
-        raise RuntimeError("No hand bone available for pickup")
-    candidates.sort(key=lambda item: item[0], reverse=True)
-    reach, hand, position = candidates[0]
-    if reach < 0.18:
-        raise RuntimeError(f"Pickup rejected: neither hand reaches in front of the character (best forward reach={reach:.3f} m).")
-    log(f"Forward-facing pickup hand: {hand.name}; forward reach={reach:.3f} m; contact z={position.z:.3f} m")
-    return hand, reach, position
 
 def add_area_light(name: str, location: Vector, target: Vector, energy: float, color: tuple[float, float, float], size: float):
     data = bpy.data.lights.new(name, "AREA")
@@ -349,8 +382,8 @@ def main() -> None:
     desk_record, desk_path = verify_asset(records, DESK_ID, {"CC0 1.0"})
     prop_record, prop_path = verify_asset(records, PROP_ID, {"CC0 1.0"})
 
-    if bpy.app.version < (5, 2, 5):
-        raise RuntimeError(f"Blender 5.2.5+ required, got {bpy.app.version_string}")
+    if bpy.app.version < (5, 3, 0):
+        raise RuntimeError(f"Blender 5.3.0+ required, got {bpy.app.version_string}")
 
     clear_scene()
     scene = bpy.context.scene
@@ -368,7 +401,7 @@ def main() -> None:
     scene.render.use_motion_blur = True
     scene.render.motion_blur_shutter = 0.25
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = 8
+    scene.render.threads = max(1, min(4, __import__("os").cpu_count() or 2))
     scene.render.use_stamp = False
     scene.world.color = (0.045, 0.05, 0.06)
 
@@ -408,7 +441,6 @@ def main() -> None:
 
     # Work in room-local world coordinates; place the figure well inside the room, facing the open front.
     rig.location = (room_center.x, room_center.y + 0.35, floor_z)
-    rig.rotation_euler = (0.0, 0.0, 0.0)
     bpy.context.view_layer.update()
 
     # Use the imported character's native Walk/Idle clips. The pickup reach itself is
@@ -423,6 +455,8 @@ def main() -> None:
     track.name = "DOCUMENTARY PERFORMANCE | walk, IK reach, grasp, lift, idle"
     walk_strip = add_strip(track, walk_action, 1, repeat=1.0, scale=0.88)
     walk_end = int(math.ceil(walk_strip.frame_end))
+    if walk_end >= FRAMES - 24:
+        raise RuntimeError(f"Imported Walk action is too long for the 5-second pickup timeline: {walk_end}")
     idle_start = walk_end + 1
     idle_duration = max(1.0, float(idle_action.frame_range[1] - idle_action.frame_range[0]))
     add_strip(track, idle_action, idle_start, repeat=max(1.0, (FRAMES - idle_start + 2) / idle_duration))
@@ -434,8 +468,8 @@ def main() -> None:
     rig.location = final_location
     rig.keyframe_insert(data_path="location", frame=walk_end)
     rig.rotation_euler = (0.0, 0.0, 0.0)
-    rig.keyframe_insert(data_path="rotation_euler", frame=1)
-    rig.keyframe_insert(data_path="rotation_euler", frame=walk_end)
+    rig.keyframe_insert(data_path="rotation_quaternion", frame=1)
+    rig.keyframe_insert(data_path="rotation_quaternion", frame=walk_end)
 
     # Build a real hand-to-prop reach using an IK target on the imported humanoid rig.
     scene.frame_set(walk_end)
@@ -445,13 +479,25 @@ def main() -> None:
         raise RuntimeError("Imported humanoid rig has no usable hand bone")
     hand = rig.pose.bones[hand_name]
     hand_start = rig.matrix_world @ Vector(hand.tail)
-    forward = (rig.matrix_world.to_3x3() @ Vector((0.0, -1.0, 0.0))).normalized()
+    forward = (rig.matrix_world.to_3x3() @ Vector((0.0, 0.0, 1.0))).normalized()
     hip = rig.pose.bones.get("mixamorig:Hips")
     if hip is None:
         raise RuntimeError("Imported humanoid rig has no Mixamo hips bone")
     hip_position = (rig.matrix_world @ hip.matrix).translation
     target_position = hand_start + forward * 0.42 + Vector((0.0, 0.0, -0.24))
     target_position.z = max(floor_z + 0.78, min(floor_z + 1.00, target_position.z))
+
+    # The imported desk must sit on the floor without being lifted through it.
+    # Keep the hand/grip centre 11cm above the tabletop, matching the imported
+    # crate's 22cm normalized height.
+    minimum_table_top = floor_z + desk_dims.z + 0.02
+    target_desk_top = max(target_position.z - 0.11, minimum_table_top)
+    if target_desk_top > floor_z + 1.10:
+        raise RuntimeError(
+            f"Imported desk is too tall for a natural pickup position: "
+            f"required top={target_desk_top-floor_z:.3f}m above floor"
+        )
+    target_position.z = target_desk_top + 0.11
     forward_reach = (target_position - hip_position).dot(forward)
     if forward_reach < 0.18:
         raise RuntimeError(f"IK pickup target is not in front of the character: {forward_reach:.3f} m")
@@ -496,11 +542,8 @@ def main() -> None:
         hand_target.location = position
         hand_target.keyframe_insert(data_path="location", frame=frame)
     if hand_target.animation_data and hand_target.animation_data.action:
-        for curve in hand_target.animation_data.action.fcurves:
-            for point in curve.keyframe_points:
-                point.interpolation = "BEZIER"
-                point.handle_left_type = "AUTO_CLAMPED"
-                point.handle_right_type = "AUTO_CLAMPED"
+        changed = set_action_interpolation(hand_target.animation_data.action, data_paths=("location",))
+        log(f"Pickup target interpolation: adjusted {changed} keyframe points")
 
     scene.frame_set(contact_frame)
     bpy.context.view_layer.update()
@@ -511,20 +554,33 @@ def main() -> None:
         raise RuntimeError(f"IK hand failed to reach pickup target: {contact_error:.3f} m")
     log(f"IK pickup contact frame={contact_frame}; hand={hand_name}; forward reach={forward_reach:.3f} m; contact error={contact_error:.3f} m")
 
-    # Put the imported desk beneath the contact point. Its tabletop meets the imported hand position.
-    target_desk_top = hand_position.z - (0.22 / 2.0)
+    # The planned tabletop height was constrained against the imported desk's
+    # actual vertical dimension before hand-target keyframes were authored.
+    measured_desk_top = hand_position.z - 0.11
+    if abs(measured_desk_top - target_desk_top) > 0.025:
+        raise RuntimeError(
+            f"Hand target and planned desk height diverged: "
+            f"planned={target_desk_top-floor_z:.3f}m; measured={measured_desk_top-floor_z:.3f}m"
+        )
     if not floor_z + 0.55 <= target_desk_top <= floor_z + 1.10:
         raise RuntimeError(f"Rejected unrealistic desk height: {target_desk_top - floor_z:.3f} m above floor")
     set_group_top_to(
         desk_objects,
-        (hand_position.x, hand_position.y + 0.24),
+        (hand_position.x, hand_position.y + 0.20),
         target_desk_top,
         target_width=1.45
     )
     placed_desk_low, placed_desk_high, _desk_c, _desk_d = bounds(desk_meshes)
-    if placed_desk_low.z < floor_z - 0.08:
-        group_transform(desk_objects, Matrix.Translation(Vector((0.0, 0.0, floor_z - placed_desk_low.z))))
-        placed_desk_low, placed_desk_high, _desk_c, _desk_d = bounds(desk_meshes)
+    if placed_desk_low.z < floor_z - 0.04 or placed_desk_low.z > floor_z + 0.08:
+        raise RuntimeError(
+            f"Imported desk does not stand on the room floor: "
+            f"bottom={placed_desk_low.z-floor_z:.3f}m relative to floor"
+        )
+    if abs(placed_desk_high.z - target_desk_top) > 0.02:
+        raise RuntimeError(
+            f"Imported desk tabletop missed planned height: "
+            f"actual={placed_desk_high.z-floor_z:.3f}m; planned={target_desk_top-floor_z:.3f}m"
+        )
 
     # Scale and place the imported crate so its base sits on the table and its center meets the hand.
     prop_transform = (
@@ -546,7 +602,6 @@ def main() -> None:
     scene.frame_set(contact_frame)
     bpy.context.view_layer.update()
     hand_world = rig.matrix_world @ Vector(hand.tail)
-    actual_hand_position = hand_world.copy()
     # Keep the crate on the desk until the IK target reaches it; do not offset it to the wrist.
     bpy.context.view_layer.update()
 
@@ -560,18 +615,24 @@ def main() -> None:
     attach.owner_space = "WORLD"
     attach.target_space = "WORLD"
     attach.influence = 0.0
-    attach.keyframe_insert(data_path="influence", frame=contact_frame - 1)
+    attach.keyframe_insert(data_path="influence", frame=contact_frame)
     attach.influence = 1.0
     attach.keyframe_insert(data_path="influence", frame=contact_frame + 1)
+    # Keep the crate fully stationary through the exact hand-contact frame.
+    if prop_anchor.animation_data and prop_anchor.animation_data.action:
+        for curve in iter_action_fcurves(prop_anchor.animation_data.action):
+            if curve.data_path.endswith(".influence"):
+                for point in curve.keyframe_points:
+                    point.interpolation = "CONSTANT"
 
     # The camera is on the character's front side, not behind the figure.
     camera_target = Vector((room_center.x, hand_position.y + 0.2, floor_z + 1.0))
     camera_front = Vector((room_center.x + 2.4, room_low.y - 2.4, floor_z + 2.0))
-    forward = (rig.matrix_world.to_3x3() @ Vector((0.0, -1.0, 0.0))).normalized()
+    forward = (rig.matrix_world.to_3x3() @ Vector((0.0, 0.0, 1.0))).normalized()
     camera_front_dot = (camera_front - rig.location).dot(forward)
     if camera_front_dot <= 0.3:
         raise RuntimeError(f"Camera is not on the character's front side (front dot={camera_front_dot:.3f})")
-    add_camera(camera_target, camera_front)
+    camera = add_camera(camera_target, camera_front)
 
     # Lighting is authored; all visible scene geometry is still imported from the licensed assets.
     target = Vector((room_center.x, hand_position.y, floor_z + 1.0))
@@ -584,7 +645,7 @@ def main() -> None:
     bpy.context.view_layer.update()
     final_hand_world = rig.matrix_world @ Vector(hand.tail)
     final_hip_world = rig.matrix_world @ rig.pose.bones["mixamorig:Hips"].matrix
-    final_forward = (rig.matrix_world.to_3x3() @ Vector((0.0, -1.0, 0.0))).normalized()
+    final_forward = (rig.matrix_world.to_3x3() @ Vector((0.0, 0.0, 1.0))).normalized()
     final_reach = (final_hand_world - final_hip_world.translation).dot(final_forward)
     final_prop_world = prop_anchor.matrix_world.translation.copy()
     contact_error = (final_hand_world - final_prop_world).length
@@ -602,14 +663,7 @@ def main() -> None:
     if unexpected:
         raise RuntimeError(f"Unexpected non-imported mesh objects detected: {sorted(unexpected)}")
 
-    # Render representative QA frames. The separate workflow renders the final MP4.
-    qa_frames = sorted(set((1, max(2, contact_frame - 4), contact_frame, min(FRAMES, contact_frame + 12), FRAMES)))
-    for frame in qa_frames:
-        scene.frame_set(frame)
-        scene.render.image_settings.file_format = "PNG"
-        scene.render.filepath = str(OUT_DIR / f"qa_frame_{frame:03d}.png")
-        bpy.ops.render.render(write_still=True)
-
+    # QA stills are rendered by the independent validator after reopening this saved project.
     scene.render.image_settings.file_format = "FFMPEG"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.ffmpeg.format = "MPEG4"
@@ -622,6 +676,27 @@ def main() -> None:
     scene.frame_start, scene.frame_end = 1, FRAMES
     scene.frame_set(1)
 
+    scene["scene_qc_version"] = "1.0"
+    scene["character_rig_name"] = rig.name
+    scene["figure_mesh_names"] = json.dumps([obj.name for obj in mesh_objects(figure_objects)])
+    scene["room_mesh_names"] = json.dumps([obj.name for obj in room_meshes])
+    scene["desk_mesh_names"] = json.dumps([obj.name for obj in desk_meshes])
+    scene["prop_mesh_names"] = json.dumps([obj.name for obj in prop_meshes])
+    scene["hand_bone_name"] = hand_name
+    scene["hand_target_name"] = hand_target.name
+    scene["prop_anchor_name"] = prop_anchor.name
+    scene["camera_name"] = camera.name
+    scene["walk_start_frame"] = 1
+    scene["walk_end_frame"] = walk_end
+    scene["pickup_contact_frame"] = contact_frame
+    scene["pickup_lift_frame"] = lift_frame
+    scene["pickup_hold_frame"] = hold_frame
+    scene["room_floor_z"] = float(floor_z)
+    scene["desk_top_z"] = float(target_desk_top)
+    scene["expected_forward_world"] = json.dumps([float(v) for v in forward])
+    scene["expected_contact_tolerance_m"] = 0.16
+    scene["skinning_stats"] = json.dumps(skinning_stats)
+
     report = {
         "scene": "faceless white clothed figure walks to a furnished interior desk and picks up an imported crate",
         "output": str(VIDEO_PATH.relative_to(ROOT)),
@@ -632,6 +707,10 @@ def main() -> None:
         "audio": "none",
         "captions": "none",
         "camera": "front three-quarter; validated in front of character",
+        "walk_end_frame": walk_end,
+        "lift_frame": lift_frame,
+        "hold_frame": hold_frame,
+        "skinning": skinning_stats,
         "pickup_validation": {
             "contact_frame": contact_frame,
             "hand_bone": hand_name,

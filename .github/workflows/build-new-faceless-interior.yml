@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'engine/build_faceless_room_pickup_scene.py'
+      - 'engine/validate_faceless_room_scene.py'
       - 'engine/faceless_room_asset_sync.py'
       - 'engine/polyhaven_sync.py'
       - 'engine/character_sync.py'
@@ -26,19 +27,21 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install Blender 5.2.5 and FFmpeg
+      - name: Install Blender 5.3.0, FFmpeg and asset verifiers
         shell: bash
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y ffmpeg xz-utils libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+          sudo apt-get install -y ffmpeg xz-utils zstd gzip libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+          command -v zstd
+          command -v gzip
           mkdir -p .tools/blender
           BLENDER_BIN=".tools/blender/blender"
-          EXPECTED_VERSION="5.2.5"
-          archive="/tmp/blender-5.2.5-linux-x64.tar.xz"
+          EXPECTED_VERSION="5.3.0"
+          archive="/tmp/blender-5.3.0-linux-x64.tar.xz"
           urls=(
-            "https://mirror.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
-            "https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+            "https://mirror.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
+            "https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
           )
           installed="false"
           for url in "${urls[@]}"; do
@@ -54,7 +57,10 @@ jobs:
             fi
             rm -rf /tmp/blender-unpack
             mkdir -p /tmp/blender-unpack
-            tar -xJf "$archive" -C /tmp/blender-unpack
+            if ! tar -xJf "$archive" -C /tmp/blender-unpack; then
+              echo "Archive extraction failed; trying the next mirror."
+              continue
+            fi
             blender_bin="$(find /tmp/blender-unpack -type f -name blender -perm /111 -print -quit || true)"
             [[ -n "$blender_bin" ]] || continue
             cp -a "$(dirname "$blender_bin")/." .tools/blender/
@@ -66,24 +72,75 @@ jobs:
             rm -rf .tools/blender
             mkdir -p .tools/blender
           done
-          [[ "$installed" == "true" ]] || { echo "Blender 5.2.5 install failed"; exit 1; }
-          "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5,2,5); print(bpy.app.version_string)"
+          [[ "$installed" == "true" ]] || { echo "Blender $EXPECTED_VERSION install failed"; exit 1; }
+          "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5,3,0); print(bpy.app.version_string)"
 
-      - name: Install asset downloader dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Install minimal asset downloader dependency
+        run: python -m pip install --upgrade "requests>=2.32,<3"
 
-      - name: Download 2K furnished interior, desk and prop assets
+      - name: Compile and audit pipeline scripts
+        run: |
+          set -euo pipefail
+          python -m compileall -q \
+            engine/build_faceless_room_pickup_scene.py \
+            engine/validate_faceless_room_scene.py \
+            engine/faceless_room_asset_sync.py \
+            engine/polyhaven_sync.py \
+            engine/character_sync.py
+
+      - name: Download and verify 2K room, furniture, prop and character assets
         env:
           POLYHAVEN_RESOLUTION: 2k
         run: |
+          set -euo pipefail
           python engine/polyhaven_sync.py
           python engine/faceless_room_asset_sync.py
           python engine/character_sync.py
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root=Path(".")
+          registry_path=Path("assets/asset_registry.json")
+          data=json.loads(registry_path.read_text(encoding="utf-8"))
+          ids={x["id"] for x in data.get("assets", [])}
+          required={"grab3d_hotel_room_2k","innerscene_abstract_white_man","fern_casual_human","metal_office_desk","wooden_crate_01"}
+          assert required <= ids, f"Missing registry records: {sorted(required-ids)}"
+          if len(ids) != len(data.get("assets", [])):
+              raise SystemExit("Duplicate asset IDs found in registry")
+          for item in data["assets"]:
+              for field in ("local_path","source_url","creator","license","attribution","sha256"):
+                  assert item.get(field), f"{item.get('id')} missing {field}"
+              path=(root/item["local_path"]).resolve()
+              if not path.is_file():
+                  raise SystemExit(f"Missing asset: {item['id']} -> {path}")
+              digest=hashlib.sha256(path.read_bytes()).hexdigest()
+              assert digest == item["sha256"], f"SHA-256 mismatch: {item['id']}"
+          print(f"Asset manifest passed: {len(ids)} unique records with verified files and SHA-256 hashes.")
+          PY
 
-      - name: Assemble separate faceless interior scene and QA frames
+      - name: Assemble separate faceless interior scene
         run: .tools/blender/blender --background --python engine/build_faceless_room_pickup_scene.py
 
-      - name: Render separate 5-second 720p MP4
+      - name: Reopen, validate movement/contact/placement and render QA frames
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          project="output/faceless_interior_pickup_test/faceless_interior_pickup_test.blend"
+          test -s "$project"
+          .tools/blender/blender --background "$project" --python engine/validate_faceless_room_scene.py
+          test -s "output/faceless_interior_pickup_test/faceless_room_qa_report.json"
+          test -n "$(find output/faceless_interior_pickup_test -maxdepth 1 -name 'qa_frame_*.png' -size +10k -print -quit)"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report=json.loads(Path("output/faceless_interior_pickup_test/faceless_room_qa_report.json").read_text())
+          assert report["status"]=="passed", report
+          assert all(item["passed"] for item in report["checks"]), report
+          assert len(report["qa_frames"]) >= 5, report
+          print(f"Scene QA passed: {len(report['checks'])} hard gates; {len(report['qa_frames'])} QA frames.")
+          PY
+
+      - name: Render and verify separate 5-second 720p MP4
         timeout-minutes: 130
         shell: bash
         run: |
@@ -91,22 +148,31 @@ jobs:
           project="output/faceless_interior_pickup_test/faceless_interior_pickup_test.blend"
           video="output/faceless_interior_pickup_test/faceless_interior_pickup_test_720p.mp4"
           test -s "$project"
+          rm -f "$video"
           .tools/blender/blender --background "$project" -a
           test -s "$video"
-          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,codec_type -show_entries format=duration,size -of json "$video" > output/faceless_interior_pickup_test/ffprobe.json
+          ffprobe -count_frames -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames,codec_type -show_entries format=duration,size -of json "$video" > output/faceless_interior_pickup_test/ffprobe.json
           python - <<'PY'
           import json
-          p="output/faceless_interior_pickup_test/ffprobe.json"
-          d=json.load(open(p))
-          v=next(s for s in d["streams"] if s["codec_type"]=="video")
-          duration=float(d["format"]["duration"])
-          assert v["width"]==1280 and v["height"]==720, v
-          assert abs(duration-5.0)<0.15, duration
-          assert not any(s["codec_type"]=="audio" for s in d["streams"]), d["streams"]
-          print(f"VALIDATED {v['width']}x{v['height']} {duration:.3f}s silent MP4")
+          from pathlib import Path
+          info=json.loads(Path("output/faceless_interior_pickup_test/ffprobe.json").read_text())
+          videos=[s for s in info["streams"] if s["codec_type"]=="video"]
+          assert len(videos)==1, info["streams"]
+          stream=videos[0]
+          duration=float(info["format"]["duration"])
+          frames=int(stream.get("nb_read_frames",0))
+          size=int(info["format"]["size"])
+          assert stream["codec_name"]=="h264", stream
+          assert (stream["width"],stream["height"])==(1280,720), stream
+          assert stream["r_frame_rate"]=="24/1", stream
+          assert frames==120, f"Expected 120 frames, got {frames}"
+          assert abs(duration-5.0)<0.08, f"Expected 5.0s, got {duration}"
+          assert size>100000, f"MP4 looks incomplete: {size} bytes"
+          assert not any(s["codec_type"]=="audio" for s in info["streams"]), info["streams"]
+          print(f"VIDEO VERIFIED: {frames} frames, {duration:.3f}s, 1280x720 @24fps, H.264, silent, {size:,} bytes")
           PY
 
-      - name: Upload new render and QA package
+      - name: Upload validated MP4, editable scene and QA package
         uses: actions/upload-artifact@v4
         with:
           name: NEW-Faceless-Minimalist-Interior-Pickup-720p
@@ -115,6 +181,7 @@ jobs:
             output/faceless_interior_pickup_test/faceless_interior_pickup_test.blend
             output/faceless_interior_pickup_test/qa_frame_*.png
             output/faceless_interior_pickup_test/render_report.json
+            output/faceless_interior_pickup_test/faceless_room_qa_report.json
             output/faceless_interior_pickup_test/ffprobe.json
             assets/asset_registry.json
           if-no-files-found: error

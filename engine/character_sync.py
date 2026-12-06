@@ -69,7 +69,7 @@ def write_animation_only_glb(source: Path, destination: Path) -> None:
     json_chunks = [chunk for kind, chunk in chunks if kind == 0x4E4F534A]
     if len(json_chunks) != 1:
         raise IOError("Expected exactly one GLB JSON chunk")
-    document = json.loads(json_chunks[0].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+    document = json.loads(json_chunks[0].decode("utf-8").rstrip())
     # The donor's display mesh is discarded by the scene builder. Strip it before import
     # so Blender never needs the donor's KHR_texture_basisu-compressed display textures.
     for node in document.get("nodes", []):
@@ -186,7 +186,13 @@ def main() -> None:
     preserved = [item for item in old_registry.get("assets", []) if item.get("id") not in {ASSET_ID, "fern_mannequin_man", "fern_pickup_motion_source"}]
     old_registry["schema_version"] = max(1, int(old_registry.get("schema_version", 1)))
     old_registry["assets"] = preserved + [record]
-    REGISTRY.write_text(json.dumps(old_registry, indent=2) + "\n", encoding="utf-8")
+    encoded_registry = json.dumps(old_registry, indent=2) + "\n"
+    json.loads(encoded_registry)
+    REGISTRY.parent.mkdir(parents=True, exist_ok=True)
+    temporary_registry = REGISTRY.with_suffix(".json.tmp")
+    temporary_registry.write_text(encoded_registry, encoding="utf-8")
+    json.loads(temporary_registry.read_text(encoding="utf-8"))
+    temporary_registry.replace(REGISTRY)
     print(f"[human] Verified {bone_count}-bone animation rig; embedded clips: {animation_names}")
     print(f"[human] Source SHA-256: {EXPECTED_SHA256}")
     print(f"[human] Stripped rig SHA-256: {sha256(TARGET)}; bytes={TARGET.stat().st_size}")

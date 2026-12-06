@@ -210,7 +210,13 @@ def main() -> None:
     registry["schema_version"] = max(1, int(registry.get("schema_version", 1)))
     registry["assets"] = retained + records
     registry["powered_by"] = "Poly Haven"
-    REGISTRY.write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
+    encoded = json.dumps(registry, indent=2) + "\n"
+    json.loads(encoded)
+    REGISTRY.parent.mkdir(parents=True, exist_ok=True)
+    temporary = REGISTRY.with_suffix(".json.tmp")
+    temporary.write_text(encoded, encoding="utf-8")
+    json.loads(temporary.read_text(encoding="utf-8"))
+    temporary.replace(REGISTRY)
     print(f"Imported asset files: {len(MODEL_IDS)} models + 1 HDRI. Powered by Poly Haven.")
 
 if __name__ == "__main__":
