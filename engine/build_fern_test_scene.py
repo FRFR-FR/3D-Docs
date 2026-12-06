@@ -20,7 +20,13 @@ HUMAN_ID = "fern_casual_human"
 
 def load_records():
     data = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    return {item["id"]: item for item in data.get("assets", [])}
+    assets = data.get("assets", [])
+    if not isinstance(assets, list):
+        raise TypeError("Asset registry 'assets' must be a JSON array")
+    ids = [item.get("id") for item in assets if isinstance(item, dict)]
+    if len(ids) != len(assets) or len(ids) != len(set(ids)):
+        raise ValueError("Asset registry contains malformed or duplicate asset IDs")
+    return {item["id"]: item for item in assets}
 
 def verify_asset(record):
     required = ("local_path", "source_url", "creator", "license", "attribution", "sha256")
@@ -29,7 +35,13 @@ def verify_asset(record):
         raise ValueError(f"{record.get('id')} missing provenance fields: {missing}")
     if record["license"] not in {"CC0 1.0", "CC BY 4.0"}:
         raise ValueError(f"Unapproved asset license: {record['license']}")
+    if not str(record["source_url"]).startswith("https://"):
+        raise ValueError(f"Asset source must be HTTPS: {record['source_url']}")
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", str(record["sha256"])):
+        raise ValueError(f"Asset SHA-256 is malformed: {record.get('id')}")
     path = (ROOT / record["local_path"]).resolve()
+    if not path.is_relative_to(ROOT.resolve()):
+        raise ValueError(f"Asset path escapes the repository: {record['local_path']}")
     if not path.is_file():
         raise FileNotFoundError(path)
     digest = hashlib.sha256()
@@ -68,19 +80,96 @@ def world_bounds(objects):
     high = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     return low, high
 
+def evaluated_world_bounds(objects):
+    """Measure the actual evaluated skinned mesh in world space."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    points = []
+    for obj in objects:
+        if obj.type != "MESH":
+            continue
+        evaluated = obj.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
+        try:
+            points.extend(evaluated.matrix_world @ vertex.co for vertex in mesh.vertices)
+        finally:
+            evaluated.to_mesh_clear()
+    if not points:
+        raise RuntimeError("Evaluated character geometry has no measurable vertices")
+    low = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
+    high = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
+    return low, high
+
+
+def set_linear_interpolation(obj, paths=("location",)):
+    animation = obj.animation_data
+    if not animation:
+        return
+    actions = []
+    if animation.action:
+        actions.append(animation.action)
+    for track in animation.nla_tracks:
+        for strip in track.strips:
+            if strip.action and strip.action not in actions:
+                actions.append(strip.action)
+    for action in actions:
+        for curve in getattr(action, "fcurves", []):
+            if curve.data_path not in paths:
+                continue
+            for point in curve.keyframe_points:
+                point.interpolation = "LINEAR"
+
+
 def stage_asset(objects, target_width, location):
+    """Scale/position an imported asset as one hierarchy without double transforms."""
     low, high = world_bounds(objects)
     dimensions = high - low
     factor = target_width / max(dimensions.x, dimensions.y, 0.001)
     center = (low + high) * 0.5
     offset = Vector(location)
-    for obj in objects:
-        matrix = obj.matrix_world.copy()
-        matrix.translation = (matrix.translation - center) * factor
-        matrix.translation.z += -low.z * factor
-        matrix.translation += offset
-        obj.matrix_world = matrix
-        obj.scale = obj.scale * factor
+    object_set = set(objects)
+    top_level = [obj for obj in objects if obj.parent not in object_set]
+    if not top_level:
+        raise RuntimeError("Imported set asset has no top-level objects")
+
+    root = bpy.data.objects.new("STAGE ROOT | imported asset group", None)
+    bpy.context.scene.collection.objects.link(root)
+    root.empty_display_type = "PLAIN_AXES"
+    root.empty_display_size = 0.12
+    for obj in top_level:
+        world = obj.matrix_world.copy()
+        obj.parent = root
+        obj.matrix_parent_inverse = Matrix.Identity(4)
+        obj.matrix_world = world
+
+    root.scale = (factor, factor, factor)
+    root.location = (
+        offset.x - center.x * factor,
+        offset.y - center.y * factor,
+        offset.z - low.z * factor,
+    )
+    bpy.context.view_layer.update()
+
+    placed_low, placed_high = world_bounds(objects)
+    placed_dimensions = placed_high - placed_low
+    horizontal_center = Vector(((placed_low.x + placed_high.x) * 0.5,
+                                (placed_low.y + placed_high.y) * 0.5))
+    expected_center = Vector((offset.x, offset.y))
+    if abs(float(placed_low.z - offset.z)) > 0.006:
+        raise RuntimeError(
+            f"Imported asset ground placement failed: bottom z={placed_low.z:.4f}m, "
+            f"expected={offset.z:.4f}m"
+        )
+    if (horizontal_center - expected_center).length > 0.01:
+        raise RuntimeError(
+            f"Imported asset centring failed: center={tuple(horizontal_center)}, "
+            f"expected={tuple(expected_center)}"
+        )
+    if abs(max(placed_dimensions.x, placed_dimensions.y) - target_width) > 0.015:
+        raise RuntimeError(
+            f"Imported asset scale failed: width={max(placed_dimensions.x, placed_dimensions.y):.3f}m, "
+            f"expected={target_width:.3f}m"
+        )
+    return root
 
 def set_smooth_interpolation(obj, paths=("location",)):
     animation = obj.animation_data
@@ -160,8 +249,8 @@ def import_human(record, collection):
     skin_bones = len(armature.data.bones)
     if skin_bones < 50:
         raise RuntimeError(f"Visible model is not a full humanoid rig: {skin_bones} bones")
-    names = {bone.name for bone in armature.data.bones}
     right_hand = find_bone(armature, ("RightHand", "Hand_R", "HandR", "RHand"))
+    hips = find_bone(armature, ("Hips", "Hip", "Pelvis"), required=False)
     left_foot = find_bone(armature, ("LeftFoot", "Foot_L", "FootL", "LFoot"), required=False)
     right_foot = find_bone(armature, ("RightFoot", "Foot_R", "FootR", "RFoot"), required=False)
 
@@ -177,36 +266,65 @@ def import_human(record, collection):
         obj.parent = controller
         obj.matrix_world = world
 
-    low, high = world_bounds(meshes)
-    dimensions = high - low
-    source_dimensions = tuple(float(axis) for axis in dimensions)
-    if any(not math.isfinite(size) or size <= 0.02 for size in source_dimensions):
-        raise RuntimeError(f"Human model has invalid imported bounds: {source_dimensions}")
-    height = source_dimensions[2]
-    # Imported glTF assets can use different authoring-unit scales. Validate
-    # the model's upright proportions first, then normalize the rig to 1.75 m.
-    if not 0.75 <= height <= 4.0:
-        raise RuntimeError(f"Human model source height is outside safe normalization bounds: {height:.3f} m")
-    horizontal_span = max(source_dimensions[0], source_dimensions[1])
-    if height < horizontal_span * 0.90:
-        raise RuntimeError(
-            f"Human model is not upright in Blender space: bounds={source_dimensions}"
-        )
-    scale = 1.75 / height
-    controller.scale = (scale, scale, scale)
-    print(
-        f"[human] Source bounds {source_dimensions}; "
-        f"normalized height {height * scale:.3f}m (scale {scale:.5f})"
-    )
+    # Clear any automatically selected source action while measuring the
+    # neutral geometry; the imported native actions remain in bpy.data.actions.
+    if armature.animation_data:
+        armature.animation_data.action = None
+        for old_track in list(armature.animation_data.nla_tracks):
+            armature.animation_data.nla_tracks.remove(old_track)
 
-    # The asset is authored facing +Z. The glTF importer may rotate its up-axis;
-    # derive the actual Blender-space forward vector from the imported armature.
+    # Align the source's real +Z forward axis to the scene's +Y walk path
+    # before measuring height. Measuring before rotation can select the wrong axis.
     imported_forward = armature.matrix_world.to_3x3() @ Vector((0.0, 0.0, 1.0))
     if imported_forward.length < 0.5:
         raise RuntimeError("Could not determine the imported character's forward axis")
     controller.rotation_mode = "QUATERNION"
     controller.rotation_quaternion = imported_forward.normalized().rotation_difference(Vector((0, 1, 0)))
-    controller.location = (1.48, -1.72, 0.0)
+    controller.location = (0.0, 0.0, 0.0)
+    bpy.context.scene.frame_set(1)
+    bpy.context.view_layer.update()
+
+    low, high = evaluated_world_bounds(meshes)
+    dimensions = high - low
+    source_dimensions = tuple(float(axis) for axis in dimensions)
+    if any(not math.isfinite(size) or size <= 0.02 for size in source_dimensions):
+        raise RuntimeError(f"Human model has invalid oriented bounds: {source_dimensions}")
+    height = source_dimensions[2]
+    if not 0.75 <= height <= 4.0:
+        raise RuntimeError(f"Human is not upright after glTF axis correction: oriented bounds={source_dimensions}")
+    horizontal_depth = min(source_dimensions[0], source_dimensions[1])
+    if horizontal_depth > height * 0.65:
+        raise RuntimeError(
+            "Human proportions are implausible after axis correction: "
+            f"height={height:.3f}m, narrow horizontal dimension={horizontal_depth:.3f}m, "
+            f"bounds={source_dimensions}"
+        )
+
+    scale = 1.75 / height
+    controller.scale = (scale, scale, scale)
+    bpy.context.view_layer.update()
+
+    # Measure the evaluated skinned geometry after scale and rotation, then
+    # place its lowest vertex exactly on the stage plane. Do not assume the GLB
+    # object's origin is at the feet.
+    scaled_low, scaled_high = evaluated_world_bounds(meshes)
+    ground_offset = -float(scaled_low.z)
+    if not math.isfinite(ground_offset) or abs(ground_offset) > 1.75:
+        raise RuntimeError(f"Character ground-origin correction is implausible: {ground_offset:.3f}m")
+    controller.location = (1.48, -1.72, ground_offset)
+    bpy.context.view_layer.update()
+    final_low, final_high = evaluated_world_bounds(meshes)
+    final_dimensions = final_high - final_low
+    if abs(final_low.z) > 0.005:
+        raise RuntimeError(f"Could not place human feet on floor: lowest mesh z={final_low.z:.4f}m")
+    if abs(final_dimensions.z - 1.75) > 0.015:
+        raise RuntimeError(f"Normalized human height is wrong: {final_dimensions.z:.3f}m")
+
+    print(
+        f"[human] Oriented source bounds {source_dimensions}; "
+        f"normalized dimensions {tuple(round(float(v), 3) for v in final_dimensions)}m; "
+        f"ground-origin correction={ground_offset:.3f}m"
+    )
 
     # Preserve the imported material look; only make glossy clothing more natural.
     seen_materials = set()
@@ -220,7 +338,7 @@ def import_human(record, collection):
                 roughness = shader.inputs.get("Roughness")
                 if roughness is not None:
                     roughness.default_value = max(0.48, float(roughness.default_value))
-    return controller, armature, meshes, skin_bones, right_hand, left_foot, right_foot, height
+    return controller, armature, meshes, skin_bones, right_hand, left_foot, right_foot, hips, height, ground_offset
 
 def add_passive_collision(obj, friction=0.75):
     if obj.type != "MESH":
@@ -241,7 +359,7 @@ def add_passive_collision(obj, friction=0.75):
     obj.select_set(False)
 
 def add_stage_floor():
-    bpy.ops.mesh.primitive_plane_add(size=100, location=(0, 0, -0.025))
+    bpy.ops.mesh.primitive_plane_add(size=100, location=(0, 0, 0.0))
     floor = bpy.context.object
     floor.name = "COLLIDER | passive floor"
     material = bpy.data.materials.new("STAGE | charcoal microcement")
@@ -264,11 +382,14 @@ def make_grip_root(objects, collection):
     root.location = grip
     root.matrix_world = Matrix.Translation(grip)
 
-    # Preserve every mesh's world transform explicitly. Blender parenting
-    # otherwise retains the child's local transform, which adds the parent's
-    # translation a second time and moves the crate away from its staged spot.
+    # Parent only the imported hierarchy roots. Their descendants keep their
+    # existing parent links, while every top-level world transform is preserved.
     parent_inverse = root.matrix_world.inverted()
-    for obj in objects:
+    object_set = set(objects)
+    top_level = [obj for obj in objects if obj.parent not in object_set]
+    if not top_level:
+        raise RuntimeError("Crate hierarchy has no top-level objects")
+    for obj in top_level:
         world = obj.matrix_world.copy()
         obj.parent = root
         obj.matrix_parent_inverse = parent_inverse
@@ -396,7 +517,7 @@ def build():
 
     (
         controller, armature, human_meshes, bone_count, hand_name,
-        left_foot_name, right_foot_name, measured_height
+        left_foot_name, right_foot_name, hips_name, measured_height, ground_offset
     ) = import_human(pack[HUMAN_ID], characters)
 
     walk_action = find_action("walk")
@@ -407,23 +528,72 @@ def build():
     animation_data.action = None
     track = animation_data.nla_tracks.new()
     track.name = "HUMAN PERFORMANCE | walk to pickup and idle"
-    walk_strip = add_nla_strip(track, walk_action, 1, repeat=3.0, scale=FPS / 30.0)
+    # Casual Walker's native walk cycle is a one-second in-place clip designed
+    # for 1.3m/s root travel. Time-scale one cycle to the staged 1.30m approach;
+    # do not repeat it three times over the same short path.
+    walk_distance = 1.30
+    expected_walk_speed = 1.30
+    source_walk_frames = max(1.0, float(walk_action.frame_range[1] - walk_action.frame_range[0]))
+    source_walk_seconds = source_walk_frames / FPS
+    target_walk_seconds = walk_distance / expected_walk_speed
+    walk_scale = target_walk_seconds / source_walk_seconds
+    walk_strip = add_nla_strip(track, walk_action, 1, repeat=1.0, scale=walk_scale)
+    walk_strip.blend_in = 2.0
+    walk_strip.blend_out = 2.0
     walk_end = int(math.ceil(walk_strip.frame_end))
+    actual_walk_seconds = max(1.0 / FPS, (walk_strip.frame_end - walk_strip.frame_start) / FPS)
+
     # Blender NLA tracks reject overlapping strips on the same track.
-    # Start idle on the first frame after walk; blend_in provides a short transition.
+    # Start idle on the first frame after walk; retain the imported 24fps clip rate.
     idle_start = walk_end + 1
     remaining = END - idle_start + 1
     idle_length = max(1.0, float(idle_action.frame_range[1] - idle_action.frame_range[0]))
-    add_nla_strip(track, idle_action, idle_start, repeat=max(1.0, (remaining / (idle_length * (FPS / 30.0))) + 1.0), scale=FPS / 30.0)
+    add_nla_strip(track, idle_action, idle_start, repeat=max(1.0, (remaining / idle_length) + 1.0), scale=1.0)
 
-    walk_start = Vector((1.48, -1.72, 0.0))
-    walk_stop = Vector((1.48, -0.42, 0.0))
+    walk_start = Vector((1.48, -1.72, ground_offset))
+    walk_stop = Vector((1.48, -0.42, ground_offset))
     path_direction = (walk_stop - walk_start).normalized()
     controller.location = walk_start
     controller.keyframe_insert(data_path="location", frame=1)
     controller.location = walk_stop
     controller.keyframe_insert(data_path="location", frame=walk_end)
-    set_smooth_interpolation(controller, ("location",))
+    set_linear_interpolation(controller, ("location",))
+
+    # A neutral-frame ground offset is not sufficient for an animated walk:
+    # verify the deformed, skinned surface over the complete approach cycle.
+    walk_minimum_z = math.inf
+    for frame in range(1, walk_end + 1):
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        animated_low, _ = evaluated_world_bounds(human_meshes)
+        walk_minimum_z = min(walk_minimum_z, float(animated_low.z))
+    gait_ground_adjustment = -walk_minimum_z
+    if abs(gait_ground_adjustment) > 0.005:
+        ground_offset += gait_ground_adjustment
+        walk_start.z = ground_offset
+        walk_stop.z = ground_offset
+        controller.location = walk_start
+        controller.keyframe_insert(data_path="location", frame=1)
+        controller.location = walk_stop
+        controller.keyframe_insert(data_path="location", frame=walk_end)
+        set_linear_interpolation(controller, ("location",))
+        print(
+            f"[human] Corrected animated gait ground offset by {gait_ground_adjustment:.4f}m "
+            f"(initial minimum z={walk_minimum_z:.4f}m)"
+        )
+
+    # Re-sample after the correction. A bad rig/animation must stop before IK,
+    # contact placement or rendering, rather than be hidden by a loose tolerance.
+    corrected_minimum_z = math.inf
+    for frame in range(1, walk_end + 1):
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        animated_low, _ = evaluated_world_bounds(human_meshes)
+        corrected_minimum_z = min(corrected_minimum_z, float(animated_low.z))
+    if abs(corrected_minimum_z) > 0.005:
+        raise RuntimeError(
+            f"Animated human is not grounded after gait correction: minimum z={corrected_minimum_z:.4f}m"
+        )
 
     # Check the actual imported forward vector before the animation is saved.
     scene.frame_set(walk_end)
@@ -531,6 +701,7 @@ def build():
     scene["hand_bone_name"] = hand_name
     scene["left_foot_bone_name"] = left_foot_name or ""
     scene["right_foot_bone_name"] = right_foot_name or ""
+    scene["hips_bone_name"] = hips_name or ""
     scene["hand_target_name"] = hand_target.name
     scene["crate_root_name"] = grip_root.name
     scene["crate_mesh_names"] = json.dumps([obj.name for obj in crate])
@@ -545,9 +716,15 @@ def build():
     scene["expected_path_x"] = float(walk_start.x)
     scene["expected_path_y_direction"] = 1.0
     scene["expected_character_height_m"] = 1.75
+    scene["expected_ground_offset_m"] = float(ground_offset)
+    scene["gait_ground_adjustment_m"] = float(gait_ground_adjustment)
+    scene["walk_minimum_z_after_correction_m"] = float(corrected_minimum_z)
+    scene["expected_walk_speed_mps"] = 1.30
+    scene["walk_duration_seconds"] = float(actual_walk_seconds)
+    scene["walk_source_duration_seconds"] = float(source_walk_seconds)
     scene["expected_crate_height_m"] = float(crate_height)
     scene["expected_contact_tolerance_m"] = 0.07
-    scene["quality_gate_version"] = "2.0"
+    scene["quality_gate_version"] = "3.0"
 
     OUT.mkdir(parents=True, exist_ok=True)
     scene.frame_set(1)
@@ -563,7 +740,7 @@ def build():
     scene.render.use_file_extension = True
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "fern_character_pickup_test.blend"))
     print(f"[human] Clothed CC0 character: {bone_count} bones, height {measured_height:.3f}m")
-    print(f"[walk] Straight path {tuple(walk_start)} -> {tuple(walk_stop)}; frames 1-{walk_end}")
+    print(f"[walk] Straight path {tuple(walk_start)} -> {tuple(walk_stop)}; frames 1-{walk_end}; speed={walk_distance / actual_walk_seconds:.3f}m/s; source clip={source_walk_seconds:.3f}s; scale={walk_scale:.4f}")
     print(f"[pickup] Crate grip {tuple(grip_position)}; human hand {hand_name}; contact frame {contact_frame}")
     print(f"[pickup] Lift frame {lift_frame}; hold frame {hold_frame}; crate height {crate_height:.3f}m")
     print(f"[render] Duration {SECONDS}s / {END} frames at {FPS} fps, 1280x720")
