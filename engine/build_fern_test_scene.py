@@ -542,14 +542,17 @@ def configure_world(record):
     background.inputs["Strength"].default_value = 0.18
 
 def keyframe_hand_target(target, start_position, grip_position, walk_end, contact_frame, lift_frame, hold_frame):
+    lifted_position = grip_position + Vector((0.0, 0.0, 0.46))
     keys = (
         (walk_end, start_position),
         (walk_end + 4, start_position),
         (contact_frame, grip_position),
-        (contact_frame + 2, grip_position),
-        (lift_frame, grip_position + Vector((0.0, 0.0, 0.46))),
-        (hold_frame, grip_position + Vector((0.0, 0.0, 0.46))),
-        (END, grip_position + Vector((0.0, 0.0, 0.46))),
+        # Hold the hand exactly at the crate grip until the designated lift
+        # frame. The prop must not start moving during the contact/attachment beat.
+        (lift_frame - 1, grip_position),
+        (lift_frame, lifted_position),
+        (hold_frame, lifted_position),
+        (END, lifted_position),
     )
     for frame, position in keys:
         target.location = position
@@ -602,8 +605,16 @@ def build():
     stage_asset(lamp, 0.95, (0.0, 0.08, 2.75))
     stage_asset(crate, 0.55, (1.58, -0.13, 0.0))
 
-    for obj in desk + chair + lamp + crate:
+    for obj in desk + chair + lamp:
         add_passive_collision(obj)
+    for obj in crate:
+        add_passive_collision(obj)
+        # The crate is a passive collider, but its transform is animation-driven
+        # after pickup. Mark it kinematic so the rigid-body world follows the
+        # zero-offset hand attachment rather than freezing it as a static body.
+        if obj.rigid_body is None:
+            raise RuntimeError(f"Crate collision body was not created: {obj.name}")
+        obj.rigid_body.kinematic = True
     grip_root, grip_position, crate_height = make_grip_root(crate, props)
     if not 0.20 <= crate_height <= 0.65:
         raise RuntimeError(f"Pickup prop dimensions are implausible: height={crate_height:.3f}m")
