@@ -1,0 +1,202 @@
+name: StykAnimate 10s Pickup Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/stykanimate/**'
+      - '.github/workflows/stykanimate-10s-test.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: stykanimate-10s-pickup-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  animate-and-render:
+    name: Build StykAnimate and render 10s animation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      STYK_ROOT: ${{ runner.temp }}/StykAnimate-App
+      CARGO_TARGET_DIR: ${{ runner.temp }}/styk-cargo-target
+      OUTPUT_DIR: output/stykanimate_10s_test
+      STYK_COMMIT: 886faaafc199e034b7a12dd2822b6e4073554abc
+    steps:
+      - name: Check out 3D-Docs
+        uses: actions/checkout@v4
+
+      - name: Install build and video tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang cmake pkg-config curl git ffmpeg \
+            libvulkan-dev libx11-dev libxkbcommon-dev libxrandr-dev \
+            libxcursor-dev libxi-dev libasound2-dev libudev-dev
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install pinned Rust toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.99.1 --profile minimal
+          rustup +1.99.1 component add rustfmt
+          rustc +1.99.1 --version
+          cargo +1.99.1 --version
+
+      - name: Check out StykAnimate source at pinned revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/filippocalippo/StykAnimate-App.git "$STYK_ROOT"
+          git -C "$STYK_ROOT" checkout --detach "$STYK_COMMIT"
+          actual="$(git -C "$STYK_ROOT" rev-parse HEAD)"
+          test "$actual" = "$STYK_COMMIT"
+          node --version
+          node --check tools/stykanimate/build_pickup_test.mjs
+
+      - name: Restore StykAnimate Rust build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ${{ runner.temp }}/styk-cargo-target
+          key: stykanimate-cargo-${{ runner.os }}-886faaafc199e034b7a12dd2822b6e4073554abc-v1
+          restore-keys: |
+            stykanimate-cargo-${{ runner.os }}-
+
+      - name: Build StykAnimate headless renderer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$STYK_ROOT"
+          cargo +1.99.1 build --release --locked --manifest-path engine/Cargo.toml -p styk-cli
+          test -x "$CARGO_TARGET_DIR/release/styk"
+          "$CARGO_TARGET_DIR/release/styk" --help || true
+
+      - name: Create editable 10-second animation project
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/stykanimate/build_pickup_test.mjs
+          test -s "$OUTPUT_DIR/stykanimate_walk_pickup_test.styk"
+          test -s "$OUTPUT_DIR/animation_report.json"
+          python - <<'PY'
+          import json, os
+          path = os.path.join(os.environ["OUTPUT_DIR"], "animation_report.json")
+          report = json.load(open(path, encoding="utf-8"))
+          assert report["duration_seconds"] == 10
+          assert report["fps"] == 24
+          assert report["frame_count"] == 240
+          assert report["render_target"] == {"width": 1280, "height": 720}
+          print("Animation manifest verified:", report["action"])
+          PY
+          "$CARGO_TARGET_DIR/release/styk" info "$OUTPUT_DIR/stykanimate_walk_pickup_test.styk"
+
+      - name: Render animation frames with StykAnimate engine
+        shell: bash
+        timeout-minutes: 90
+        run: |
+          set -euo pipefail
+          FRAME_DIR="$RUNNER_TEMP/stykanimate-frames"
+          mkdir -p "$FRAME_DIR"
+          "$CARGO_TARGET_DIR/release/styk" export \
+            "$OUTPUT_DIR/stykanimate_walk_pickup_test.styk" \
+            "0-239" "$FRAME_DIR" --size 1280x720 --cpu --matte
+          frame_count="$(find "$FRAME_DIR" -maxdepth 1 -type f -name 'frame-*.png' | wc -l)"
+          echo "Rendered frames: $frame_count"
+          test "$frame_count" -eq 240
+          printf '%s\n' "$FRAME_DIR" > "$RUNNER_TEMP/stykanimate-frame-dir.txt"
+
+      - name: Encode and validate 720p MP4
+        shell: bash
+        run: |
+          set -euo pipefail
+          FRAME_DIR="$(cat "$RUNNER_TEMP/stykanimate-frame-dir.txt")"
+          VIDEO="$OUTPUT_DIR/stykanimate_walk_pickup_test.mp4"
+          ffmpeg -y -hide_banner -loglevel warning \
+            -framerate 24 -start_number 0 -i "$FRAME_DIR/frame-%06d.png" \
+            -frames:v 240 -an -c:v libx264 -preset medium -crf 18 \
+            -pix_fmt yuv420p -movflags +faststart "$VIDEO"
+          test -s "$VIDEO"
+          ffprobe -v error -count_frames -select_streams v:0 \
+            -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames \
+            -show_entries format=duration,size -of json "$VIDEO" > "$OUTPUT_DIR/video_validation.json"
+          python - <<'PY'
+          import json, os
+          path = os.path.join(os.environ["OUTPUT_DIR"], "video_validation.json")
+          data = json.load(open(path, encoding="utf-8"))
+          stream = data["streams"][0]
+          duration = float(data["format"]["duration"])
+          assert stream["codec_name"] == "h264", stream
+          assert stream["width"] == 1280 and stream["height"] == 720, stream
+          assert stream["r_frame_rate"] == "24/1", stream
+          assert int(stream["nb_read_frames"]) == 240, stream
+          assert abs(duration - 10.0) < 0.05, duration
+          print(f"PASS: H.264 {stream['width']}x{stream['height']} at 24 fps; {stream['nb_read_frames']} frames; {duration:.3f}s")
+          print(f"MP4 size: {int(data['format']['size']):,} bytes")
+          PY
+
+      - name: Create visual contact sheet
+        shell: bash
+        run: |
+          set -euo pipefail
+          FRAME_DIR="$(cat "$RUNNER_TEMP/stykanimate-frame-dir.txt")"
+          ffmpeg -y -hide_banner -loglevel warning -framerate 24 \
+            -i "$FRAME_DIR/frame-%06d.png" \
+            -vf "select='eq(n,0)+eq(n,47)+eq(n,95)+eq(n,137)+eq(n,159)+eq(n,239)',scale=480:270,tile=3x2" \
+            -frames:v 1 "$OUTPUT_DIR/contact-sheet.png"
+          test -s "$OUTPUT_DIR/contact-sheet.png"
+          rm -rf "$FRAME_DIR"
+
+      - name: Record software provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$OUTPUT_DIR/NOTICE.txt" <<EOF
+          Animation engine: StykAnimate
+          Source: https://github.com/filippocalippo/StykAnimate-App
+          Pinned source commit: $STYK_COMMIT
+          License: GPL-3.0-or-later
+          Rendering mode: StykAnimate Rust engine, CPU raster backend
+          Output: 1280x720, 24 fps, 240 frames, 10 seconds
+          The human is StykAnimate's built-in example stick-figure rig.
+          The table, crate and ground figures are simple geometry authored for this test.
+          This workflow does not modify the Blender documentary scenes or their assets.
+          GitHub-hosted runners are temporary; the renderer is built for this workflow run.
+          EOF
+          {
+            echo "## StykAnimate 10-second pickup test"
+            echo ""
+            echo "- Pinned StykAnimate commit: `$STYK_COMMIT`"
+            echo "- Animation project: `stykanimate_walk_pickup_test.styk`"
+            echo "- MP4: `stykanimate_walk_pickup_test.mp4`"
+            echo "- Render validation: passed (1280x720, H.264, 24 fps, 240 frames, 10 seconds)"
+            echo "- Blender pipeline: untouched"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload editable project and rendered test
+        uses: actions/upload-artifact@v4
+        with:
+          name: stykanimate-10s-pickup-test
+          path: |
+            output/stykanimate_10s_test/stykanimate_walk_pickup_test.styk
+            output/stykanimate_10s_test/stykanimate_walk_pickup_test.mp4
+            output/stykanimate_10s_test/animation_report.json
+            output/stykanimate_10s_test/video_validation.json
+            output/stykanimate_10s_test/contact-sheet.png
+            output/stykanimate_10s_test/NOTICE.txt
+          if-no-files-found: error
+          retention-days: 14
