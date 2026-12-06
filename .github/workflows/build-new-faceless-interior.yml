@@ -1,0 +1,113 @@
+name: Build NEW faceless minimalist interior pickup render
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: faceless-interior-pickup-new-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender 5.2.5 and FFmpeg
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xz-utils libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+          mkdir -p .tools/blender
+          BLENDER_BIN=".tools/blender/blender"
+          EXPECTED_VERSION="5.2.5"
+          archive="/tmp/blender-5.2.5-linux-x64.tar.xz"
+          urls=(
+            "https://mirror.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+            "https://mirror.nju.edu.cn/blender/blender-release/Blender5.2/blender-5.2.5-linux-x64.tar.xz"
+          )
+          installed="false"
+          for url in "\${urls[@]}"; do
+            echo "Trying Blender mirror: $url"
+            rm -f "$archive"
+            if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 1500 -A "FRFR-3D-Docs-FacelessInterior/1.0" "$url" -o "$archive"; then
+              continue
+            fi
+            bytes="$(stat -c '%s' "$archive")"
+            if [[ "$bytes" -lt 300000000 ]] || ! xz -t "$archive"; then
+              echo "Rejected incomplete/invalid Blender archive."
+              continue
+            fi
+            rm -rf /tmp/blender-unpack
+            mkdir -p /tmp/blender-unpack
+            tar -xJf "$archive" -C /tmp/blender-unpack
+            blender_bin="$(find /tmp/blender-unpack -type f -name blender -perm /111 -print -quit || true)"
+            [[ -n "$blender_bin" ]] || continue
+            cp -a "$(dirname "$blender_bin")/." .tools/blender/
+            version="$("$BLENDER_BIN" --version | head -n 1)"
+            if [[ "$version" == *"$EXPECTED_VERSION"* ]]; then
+              installed="true"
+              break
+            fi
+            rm -rf .tools/blender
+            mkdir -p .tools/blender
+          done
+          [[ "$installed" == "true" ]] || { echo "Blender 5.2.5 install failed"; exit 1; }
+          "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5,2,5); print(bpy.app.version_string)"
+
+      - name: Install asset downloader dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+
+      - name: Download 2K furnished interior, desk and prop assets
+        env:
+          POLYHAVEN_RESOLUTION: 2k
+        run: |
+          python engine/polyhaven_sync.py
+          python engine/faceless_room_asset_sync.py
+          python engine/character_sync.py
+
+      - name: Assemble separate faceless interior scene and QA frames
+        run: .tools/blender/blender --background --python engine/build_faceless_room_pickup_scene.py
+
+      - name: Render separate 5-second 720p MP4
+        timeout-minutes: 130
+        shell: bash
+        run: |
+          set -euo pipefail
+          project="output/faceless_interior_pickup_test/faceless_interior_pickup_test.blend"
+          video="output/faceless_interior_pickup_test/faceless_interior_pickup_test_720p.mp4"
+          test -s "$project"
+          .tools/blender/blender --background "$project" -a
+          test -s "$video"
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,codec_type -show_entries format=duration,size -of json "$video" > output/faceless_interior_pickup_test/ffprobe.json
+          python - <<'PY'
+          import json
+          p="output/faceless_interior_pickup_test/ffprobe.json"
+          d=json.load(open(p))
+          v=next(s for s in d["streams"] if s["codec_type"]=="video")
+          duration=float(d["format"]["duration"])
+          assert v["width"]==1280 and v["height"]==720, v
+          assert abs(duration-5.0)<0.15, duration
+          assert not any(s["codec_type"]=="audio" for s in d["streams"]), d["streams"]
+          print(f"VALIDATED {v['width']}x{v['height']} {duration:.3f}s silent MP4")
+          PY
+
+      - name: Upload new render and QA package
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEW-Faceless-Minimalist-Interior-Pickup-720p
+          path: |
+            output/faceless_interior_pickup_test/faceless_interior_pickup_test_720p.mp4
+            output/faceless_interior_pickup_test/faceless_interior_pickup_test.blend
+            output/faceless_interior_pickup_test/qa_frame_*.png
+            output/faceless_interior_pickup_test/render_report.json
+            output/faceless_interior_pickup_test/ffprobe.json
+            assets/asset_registry.json
+          if-no-files-found: error
+          retention-days: 14
