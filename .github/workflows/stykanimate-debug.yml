@@ -1,0 +1,15 @@
+name: StykAnimate workflow diagnostic
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/stykanimate-debug.yml'
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Confirm Actions runner starts
+        run: echo "StykAnimate workflow diagnostics passed"
