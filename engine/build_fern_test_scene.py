@@ -80,22 +80,28 @@ def world_bounds(objects):
     high = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     return low, high
 
-def raw_world_bounds(objects):
-    """Measure source mesh vertices without armature/shape-key evaluation."""
-    points = [
-        obj.matrix_world @ vertex.co
-        for obj in objects if obj.type == "MESH"
-        for vertex in obj.data.vertices
-    ]
+def raw_world_bounds(objects, surface_only=True):
+    """Measure original mesh vertices; optionally ignore unreferenced loose vertices."""
+    points = []
+    for obj in objects:
+        if obj.type != "MESH":
+            continue
+        used = (
+            {index for polygon in obj.data.polygons for index in polygon.vertices}
+            if surface_only else set(range(len(obj.data.vertices)))
+        )
+        if not used:
+            used = set(range(len(obj.data.vertices)))
+        points.extend(obj.matrix_world @ obj.data.vertices[index].co for index in used)
     if not points:
-        raise RuntimeError("Imported character mesh has no raw vertices")
+        raise RuntimeError("Imported character mesh has no measurable vertices")
     low = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
     high = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     return low, high
 
 
-def evaluated_world_bounds(objects):
-    """Measure the actual evaluated skinned mesh in world space."""
+def evaluated_world_bounds(objects, surface_only=True):
+    """Measure evaluated skinned surface vertices in world space."""
     depsgraph = bpy.context.evaluated_depsgraph_get()
     points = []
     for obj in objects:
@@ -104,7 +110,13 @@ def evaluated_world_bounds(objects):
         evaluated = obj.evaluated_get(depsgraph)
         mesh = evaluated.to_mesh()
         try:
-            points.extend(evaluated.matrix_world @ vertex.co for vertex in mesh.vertices)
+            used = (
+                {index for polygon in mesh.polygons for index in polygon.vertices}
+                if surface_only else set(range(len(mesh.vertices)))
+            )
+            if not used:
+                used = set(range(len(mesh.vertices)))
+            points.extend(evaluated.matrix_world @ mesh.vertices[index].co for index in used)
         finally:
             evaluated.to_mesh_clear()
     if not points:
@@ -113,29 +125,6 @@ def evaluated_world_bounds(objects):
     high = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     return low, high
 
-
-def iter_action_fcurves(action):
-    """Yield curves from both legacy and layered Blender 5.x Actions."""
-    legacy = getattr(action, "fcurves", None)
-    if legacy is not None:
-        yield from legacy
-        return
-    for layer in getattr(action, "layers", ()):
-        for strip in getattr(layer, "strips", ()):
-            bags = getattr(strip, "channelbags", None)
-            if bags is not None:
-                for bag in bags:
-                    yield from getattr(bag, "fcurves", ())
-                continue
-            getter = getattr(strip, "channelbag", None)
-            if getter is not None:
-                for slot in getattr(action, "slots", ()):
-                    try:
-                        bag = getter(slot)
-                    except Exception:
-                        bag = None
-                    if bag is not None:
-                        yield from getattr(bag, "fcurves", ())
 
 
 def set_linear_interpolation(obj, paths=("location",)):
@@ -371,14 +360,22 @@ def import_human(record, collection):
         f"source world up={tuple(source_up_raw)}, source world forward={tuple(source_forward_raw)}"
     )
 
-    raw_low, raw_high = raw_world_bounds(meshes)
+    raw_low, raw_high = raw_world_bounds(meshes, surface_only=True)
     raw_dimensions = raw_high - raw_low
-    low, high = evaluated_world_bounds(meshes)
+    all_raw_low, all_raw_high = raw_world_bounds(meshes, surface_only=False)
+    all_raw_dimensions = all_raw_high - all_raw_low
+    low, high = evaluated_world_bounds(meshes, surface_only=True)
     dimensions = high - low
+    all_eval_low, all_eval_high = evaluated_world_bounds(meshes, surface_only=False)
+    all_eval_dimensions = all_eval_high - all_eval_low
     source_dimensions = tuple(float(axis) for axis in dimensions)
     print(
-        f"[human][mesh-audit] raw vertex bounds={tuple(round(float(v), 4) for v in raw_dimensions)}; "
-        f"evaluated skinned bounds={tuple(round(float(v), 4) for v in dimensions)}; "
+        f"[human][mesh-audit] surface raw bounds={tuple(round(float(v), 4) for v in raw_dimensions)}; "
+        f"all raw vertex bounds={tuple(round(float(v), 4) for v in all_raw_dimensions)}; "
+        f"surface skinned bounds={tuple(round(float(v), 4) for v in dimensions)}; "
+        f"all evaluated vertex bounds={tuple(round(float(v), 4) for v in all_eval_dimensions)}; "
+        f"surface vertices={sum(len({idx for poly in obj.data.polygons for idx in poly.vertices}) for obj in meshes)}; "
+        f"total vertices={sum(len(obj.data.vertices) for obj in meshes)}; "
         f"armature world matrix={tuple(tuple(round(float(value), 4) for value in row) for row in armature.matrix_world)}; "
         f"mesh world matrix={tuple(tuple(round(float(value), 4) for value in row) for row in meshes[0].matrix_world)}; "
         f"mesh modifiers={[ (mod.name, mod.type, getattr(getattr(mod, 'object', None), 'name', None), getattr(mod, 'show_viewport', None)) for mod in meshes[0].modifiers ]}"
