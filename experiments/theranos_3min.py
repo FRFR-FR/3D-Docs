@@ -911,7 +911,7 @@ def animate_camera(cam):
         f1 = scene_frame_end(i)
 
         # Camera start position for scene
-        cam.location = (0, sy + 10.0, -0.8)  # centre props and mannequins in the 16:9 picture window
+        cam.location = (0, sy + 10.0, 0.0)  # centre props and mannequins in the 16:9 picture window
         cam.rotation_euler = (math.radians(-90), 0, 0)
         cam.data.ortho_scale = ORTHO_SCALE
         cam.keyframe_insert("location", frame=f0)

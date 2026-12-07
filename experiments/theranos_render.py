@@ -8,7 +8,7 @@ assert scene.frame_start == 1 and scene.frame_end == 4320, (
     f"Expected 4,320 frames, received {scene.frame_start}-{scene.frame_end}"
 )
 assert len(bpy.data.objects) >= 150, "Scene geometry is unexpectedly incomplete."
-assert abs(float(scene.camera.location.z) - (-0.8)) < 0.05, "Camera framing fix is missing."
+assert abs(float(scene.camera.location.z) - 0.0) < 0.05, "Camera framing fix is missing."
 
 scene.render.engine = "BLENDER_EEVEE_NEXT"
 if hasattr(scene.eevee, "taa_render_samples"):

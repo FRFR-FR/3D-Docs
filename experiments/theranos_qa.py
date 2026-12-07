@@ -13,7 +13,7 @@ assert scene.camera is not None, "Master camera is missing."
 assert len(bpy.data.objects) >= 150, f"Unexpectedly low object count: {len(bpy.data.objects)}"
 
 cam = scene.camera
-assert abs(float(cam.location.z) - (-0.8)) < 0.05, "Camera is not centred on the 16:9 scene window."
+assert abs(float(cam.location.z) - 0.0) < 0.05, "Camera is not centred on the 16:9 scene window."
 
 # The portrait canvas contains a centred 16:9 picture window. Ensure a real,
 # representative object from every scene projects inside that window and in
