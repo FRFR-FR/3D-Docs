@@ -10,11 +10,28 @@ assert scene.frame_start == 1 and scene.frame_end == 4320, (
 assert len(bpy.data.objects) >= 150, "Scene geometry is unexpectedly incomplete."
 assert abs(float(scene.camera.location.z) - 0.0) < 0.05, "Camera framing fix is missing."
 
-scene.render.engine = "BLENDER_EEVEE_NEXT"
-if hasattr(scene.eevee, "taa_render_samples"):
-    scene.eevee.taa_render_samples = 16
-if hasattr(scene.eevee, "use_raytracing"):
-    scene.eevee.use_raytracing = False
+# Blender 5.3.0 in this environment exposes legacy Eevee, not EEVEE Next.
+# Select only an engine that this exact Blender build reports as available.
+engine_ids = {
+    item.identifier
+    for item in scene.render.bl_rna.properties["engine"].enum_items
+}
+if scene.render.engine not in engine_ids:
+    raise RuntimeError(f"Saved render engine is unavailable: {scene.render.engine}")
+if scene.render.engine not in {"BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"}:
+    if "BLENDER_EEVEE" in engine_ids:
+        scene.render.engine = "BLENDER_EEVEE"
+    elif "BLENDER_EEVEE_NEXT" in engine_ids:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    else:
+        raise RuntimeError(f"No Eevee engine in this Blender build: {sorted(engine_ids)}")
+
+eevee_settings = getattr(scene, "eevee", None)
+if eevee_settings is not None:
+    if hasattr(eevee_settings, "taa_render_samples"):
+        eevee_settings.taa_render_samples = 16
+    if hasattr(eevee_settings, "use_raytracing"):
+        eevee_settings.use_raytracing = False
 if hasattr(scene.render, "use_persistent_data"):
     scene.render.use_persistent_data = True
 
