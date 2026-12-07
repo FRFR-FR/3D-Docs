@@ -110,7 +110,7 @@ jobs:
           test -s output/theranos_experiment/execution_report.json
           test "$(find output/theranos_experiment/qa -maxdepth 1 -name 'visible_*.png' -size +2k | wc -l)" -ge 3
 
-      - name: Render bounded 720p scene chunks and assemble one H.264 MP4
+      - name: Render bounded PNG frame chunks and encode one H.264 MP4 with FFmpeg
         timeout-minutes: 300
         env:
           OMP_NUM_THREADS: "2"
@@ -118,20 +118,27 @@ jobs:
         run: |
           set -euo pipefail
           OUT="output/theranos_experiment"
-          : > "$OUT/concat.txt"
+          FRAMES="$OUT/frames"
+          mkdir -p "$FRAMES"
           for scene_index in $(seq 0 17); do
             start=$((scene_index * 240 + 1))
             end=$((start + 239))
-            printf -v chunk "%s/part_%02d" "$OUT" "$((scene_index + 1))"
             echo "RENDER_CHUNK_START scene=$((scene_index + 1)) frames=$start-$end"
-            RENDER_START_FRAME="$start" RENDER_END_FRAME="$end" RENDER_OUTPUT_STUB="$chunk" \
+            RENDER_START_FRAME="$start" RENDER_END_FRAME="$end" \
               xvfb-run -a -s "-screen 0 1280x720x24" .tools/blender/blender --threads 2 --background "$OUT/theranos_3min.blend" --python experiments/theranos_render.py \
               2>&1 | tee -a "$OUT/render.log"
-            test -s "$chunk.mp4"
-            printf "file '%s'\n" "$(realpath "$chunk.mp4")" >> "$OUT/concat.txt"
-            echo "RENDER_CHUNK_DONE scene=$((scene_index + 1)) bytes=$(stat -c %s "$chunk.mp4")"
+            test -s "$FRAMES/frame_$(printf '%04d' "$start").png"
+            test -s "$FRAMES/frame_$(printf '%04d' "$end").png"
+            count="$(find "$FRAMES" -maxdepth 1 -name 'frame_*.png' -type f | wc -l)"
+            expected=$end
+            test "$count" -eq "$expected"
+            echo "RENDER_CHUNK_DONE scene=$((scene_index + 1)) frames=$count"
           done
-          ffmpeg -hide_banner -y -f concat -safe 0 -i "$OUT/concat.txt" -c copy -movflags +faststart "$OUT/Theranos_The_Rise_and_Fall_Part1.mp4"
+          test "$(find "$FRAMES" -maxdepth 1 -name 'frame_*.png' -type f | wc -l)" -eq 4320
+          ffmpeg -hide_banner -y -framerate 24 -start_number 1 -i "$FRAMES/frame_%04d.png" \
+            -vf "scale=720:1280:flags=lanczos,format=yuv420p" \
+            -c:v libx264 -preset veryfast -crf 18 -movflags +faststart \
+            "$OUT/Theranos_The_Rise_and_Fall_Part1.mp4"
           test -s "$OUT/Theranos_The_Rise_and_Fall_Part1.mp4"
 
       - name: Verify MP4 codec, dimensions, frame rate and duration
