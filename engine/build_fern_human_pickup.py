@@ -225,7 +225,8 @@ def add_parented_target(name, parent, world_location, collection):
 def add_pole_target(name, parent, world_location, collection):
     return add_parented_target(name, parent, world_location, collection)
 
-def add_ik_grip(armature, bone_name, target, pole, keyframes, role="TWO-HAND PICKUP"):
+def add_ik_grip(armature, bone_name, target, pole, keyframes,
+                role="TWO-HAND PICKUP", use_tail=True):
     bone = armature.pose.bones[bone_name]
     constraint = bone.constraints.new("IK")
     constraint.name = role + " | " + bone_name
@@ -233,8 +234,9 @@ def add_ik_grip(armature, bone_name, target, pole, keyframes, role="TWO-HAND PIC
     constraint.pole_target = None
     constraint.chain_count = 3
     constraint.iterations = 128
-    # use_tail pins the distal end of a foot/hand bone (the toe/palm), not its joint.
-    constraint.use_tail = True
+    # Foot pins target the toe-end (tail); the imported hand mesh is centred
+    # on the Hand bone head, so hand grips target the head instead.
+    constraint.use_tail = bool(use_tail)
     constraint.use_stretch = False
     constraint.use_location = True
     constraint.use_rotation = False
@@ -590,8 +592,14 @@ def animate_main_human(armature, controller, prop, crate_geometry, crate_center,
         armature, lateral, target_left_world, target_right_world, scene
     )
     keyframes = ((48, 0.0), (64, 0.0), (contact_frame, 1.0), (END, 1.0))
-    left_ik = add_ik_grip(armature, "Hand_L", target_left, None, keyframes)
-    right_ik = add_ik_grip(armature, "Hand_R", target_right, None, keyframes)
+    left_ik = add_ik_grip(
+        armature, "Hand_L", target_left, None, keyframes,
+        role="TWO-HAND PICKUP", use_tail=False
+    )
+    right_ik = add_ik_grip(
+        armature, "Hand_R", target_right, None, keyframes,
+        role="TWO-HAND PICKUP", use_tail=False
+    )
     # Use a separate action containing only IK influence curves, layered over imported Idle/Walk.
     animation = armature.animation_data
     if animation.action is not None:
@@ -730,8 +738,10 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
             bpy.context.view_layer.update()
             left_target = target_left.matrix_world.translation.copy()
             right_target = target_right.matrix_world.translation.copy()
-            left_tip = bone_point(armature, "Hand_L", "tail")
-            right_tip = bone_point(armature, "Hand_R", "tail")
+            # For this asset, the skinned hand geometry is weighted around the
+            # Hand bone head; the bone tail extends outside the visible mesh.
+            left_tip = bone_point(armature, "Hand_L", "head")
+            right_tip = bone_point(armature, "Hand_R", "head")
             left_tip_gap = float((left_tip - left_target).length)
             right_tip_gap = float((right_tip - right_target).length)
             left_mesh_gap, left_nearest, left_weight, left_vertex_count = nearest_weighted_vertex(
@@ -805,8 +815,8 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
                 )
             hand_errors.append({
                 "frame": frame,
-                "left_palm_tip_to_grip_m": round(left_tip_gap, 5),
-                "right_palm_tip_to_grip_m": round(right_tip_gap, 5),
+                "left_palm_anchor_to_grip_m": round(left_tip_gap, 5),
+                "right_palm_anchor_to_grip_m": round(right_tip_gap, 5),
                 "left_hand_mesh_to_grip_m": round(left_mesh_gap, 4),
                 "right_hand_mesh_to_grip_m": round(right_mesh_gap, 4),
                 "left_nearest_vertex_weight": round(left_weight, 3),
