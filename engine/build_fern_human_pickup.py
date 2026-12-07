@@ -611,8 +611,18 @@ def animate_main_human(armature, controller, prop, crate_geometry, crate_center,
     # Hands close around opposing side faces. The local left/right direction comes from the rig.
     front_from_person = -Vector(forward)
     grip_offset = front_from_person * (half_depth - 0.035)
-    target_left_world = crate_center + Vector(lateral) * (half_width + 0.015) + grip_offset
-    target_right_world = crate_center - Vector(lateral) * (half_width + 0.015) + grip_offset
+    # The measured skinned palm surfaces sit 0.07m above the crate-centre grip
+    # point when the hand-bone tails are aligned. Move both grip anchors down
+    # to the actual upper side-wall contact band without moving the crate.
+    grip_height_offset = Vector((0.0, 0.0, -0.07))
+    target_left_world = (
+        crate_center + Vector(lateral) * (half_width + 0.015)
+        + grip_offset + grip_height_offset
+    )
+    target_right_world = (
+        crate_center - Vector(lateral) * (half_width + 0.015)
+        + grip_offset + grip_height_offset
+    )
 
     target_left = add_parented_target("GRIP TARGET | left palm", prop, target_left_world, props)
     target_right = add_parented_target("GRIP TARGET | right palm", prop, target_right_world, props)
