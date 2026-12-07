@@ -230,7 +230,9 @@ def add_ik_grip(armature, hand_name, target, pole, keyframes):
     constraint = hand.constraints.new("IK")
     constraint.name = "TWO-HAND PICKUP | " + hand_name
     constraint.target = target
-    constraint.pole_target = pole
+    # First prove end-effector reach with the legacy solver unassisted.
+    # A pole target can impose an invalid bend plane on this imported skeleton.
+    constraint.pole_target = None
     constraint.chain_count = 3
     constraint.iterations = 128
     # The gripper point is the distal palm end of the hand bone, not the wrist joint.
@@ -531,9 +533,15 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
                     f"IK influences=({float(left_constraint.influence):.3f},"
                     f"{float(right_constraint.influence):.3f}); "
                     f"valid=({left_constraint.is_valid},{right_constraint.is_valid}); "
+                    f"muted=({left_constraint.mute},{right_constraint.mute}); "
+                    f"types=({left_constraint.type},{right_constraint.type}); "
                     f"errors=({float(left_constraint.error_location):.4f},"
                     f"{float(right_constraint.error_location):.4f}); "
+                    f"use_location=({left_constraint.use_location},{right_constraint.use_location}); "
                     f"use_tail=({left_constraint.use_tail},{right_constraint.use_tail}); "
+                    f"parents=({armature.data.bones['Hand_L'].parent.name},"
+                    f"{armature.data.bones['LowerArm_L'].parent.name},"
+                    f"{armature.data.bones['UpperArm_L'].parent.name}); "
                     f"chain_lengths=({float(armature.pose.bones['UpperArm_L'].length + armature.pose.bones['LowerArm_L'].length + armature.pose.bones['Hand_L'].length):.4f},"
                     f"{float(armature.pose.bones['UpperArm_R'].length + armature.pose.bones['LowerArm_R'].length + armature.pose.bones['Hand_R'].length):.4f})"
                 )
