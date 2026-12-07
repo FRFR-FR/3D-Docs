@@ -73,9 +73,9 @@ def new_mat(name, color, roughness=0.15, metallic=0.0,
         bsdf.inputs["Alpha"].default_value = alpha
         if alpha < 1.0:
             if hasattr(m, 'surface_render_method'):
-            m.surface_render_method = 'BLENDED'
-        elif hasattr(m, 'blend_method'):
-            m.blend_method = 'BLEND'
+                m.surface_render_method = 'BLENDED'
+            elif hasattr(m, 'blend_method'):
+                m.blend_method = 'BLEND'
     if emission:
         bsdf.inputs["Emission Color"].default_value = (*emission, 1.0)
         bsdf.inputs["Emission Strength"].default_value = emission_str
