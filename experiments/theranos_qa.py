@@ -35,6 +35,9 @@ frames = [1, 241, 481, 1201, 1921, 2881, 4320]
 rendered = []
 for frame in frames:
     scene.frame_set(frame)
+    # Use a distinct deterministic filename; otherwise write_still overwrites
+    # the previous sample because Blender does not append frame numbers here.
+    scene.render.filepath = os.path.join(qa_dir, f"scene_{frame:04d}.png")
     bpy.ops.render.render(write_still=True)
     rendered.append(frame)
 
