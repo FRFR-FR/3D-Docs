@@ -110,12 +110,29 @@ jobs:
           test -s output/theranos_experiment/execution_report.json
           test "$(find output/theranos_experiment/qa -maxdepth 1 -name 'visible_*.png' -size +2k | wc -l)" -ge 3
 
-      - name: Render the full 3-minute animation to H.264 MP4
+      - name: Render bounded 720p scene chunks and assemble one H.264 MP4
         timeout-minutes: 300
+        env:
+          OMP_NUM_THREADS: "2"
+          RENDER_THREADS: "2"
         run: |
           set -euo pipefail
-          xvfb-run -a -s "-screen 0 1920x1080x24" .tools/blender/blender --threads 4 --background output/theranos_experiment/theranos_3min.blend --python experiments/theranos_render.py 2>&1 | tee output/theranos_experiment/render.log
-          test -s output/theranos_experiment/Theranos_The_Rise_and_Fall_Part1.mp4
+          OUT="output/theranos_experiment"
+          : > "$OUT/concat.txt"
+          for scene_index in $(seq 0 17); do
+            start=$((scene_index * 240 + 1))
+            end=$((start + 239))
+            printf -v chunk "%s/part_%02d" "$OUT" "$((scene_index + 1))"
+            echo "RENDER_CHUNK_START scene=$((scene_index + 1)) frames=$start-$end"
+            RENDER_START_FRAME="$start" RENDER_END_FRAME="$end" RENDER_OUTPUT_STUB="$chunk" \
+              xvfb-run -a -s "-screen 0 1280x720x24" .tools/blender/blender --threads 2 --background "$OUT/theranos_3min.blend" --python experiments/theranos_render.py \
+              2>&1 | tee -a "$OUT/render.log"
+            test -s "$chunk.mp4"
+            printf "file '%s'\n" "$(realpath "$chunk.mp4")" >> "$OUT/concat.txt"
+            echo "RENDER_CHUNK_DONE scene=$((scene_index + 1)) bytes=$(stat -c %s "$chunk.mp4")"
+          done
+          ffmpeg -hide_banner -y -f concat -safe 0 -i "$OUT/concat.txt" -c copy -movflags +faststart "$OUT/Theranos_The_Rise_and_Fall_Part1.mp4"
+          test -s "$OUT/Theranos_The_Rise_and_Fall_Part1.mp4"
 
       - name: Verify MP4 codec, dimensions, frame rate and duration
         run: |
@@ -130,7 +147,7 @@ jobs:
           assert streams, "No video stream found"
           s = streams[0]
           assert s.get("codec_name") == "h264", s
-          assert (s.get("width"), s.get("height")) == (1080, 1920), s
+          assert (s.get("width"), s.get("height")) == (720, 1280), s
           assert s.get("r_frame_rate") == "24/1", s
           duration = float(data["format"]["duration"])
           assert 179.5 <= duration <= 180.5, duration
