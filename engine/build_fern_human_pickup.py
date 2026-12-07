@@ -565,6 +565,8 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
                     f"solver={armature.pose.ik_solver}; "
                     f"pose_position={armature.data.pose_position}; "
                     f"armature_scale={tuple(round(float(v), 4) for v in armature.matrix_world.to_scale())}; "
+                    f"left_shoulder_target_dist={float((bone_point(armature, 'UpperArm_L', 'head') - left_target).length):.4f}; "
+                    f"right_shoulder_target_dist={float((bone_point(armature, 'UpperArm_R', 'head') - right_target).length):.4f}; "
                     f"nla_mute={[track.mute for track in armature.animation_data.nla_tracks]}"
                 )
             if signed_left < 0.06 or signed_right > -0.06:
@@ -680,7 +682,9 @@ def build():
     # The imported person faces toward the camera from the far side of the desk.
     desired_forward = (0.0, -1.0, 0.0)
     main_yaw = face_character(main_objects, main_armature, desired_forward)
-    final_human_y = float(desk_high.y + 0.27)
+    # Stand close to the back edge of the desk so the imported 0.53m arm chain
+    # can reach the crate without stretching or pulling the feet off the floor.
+    final_human_y = float(desk_high.y + 0.10)
     stage_group_height(main_objects, 1.80, (0.25, final_human_y, 0.0), main_yaw)
     main_controller = wrap_import_roots(main_objects, characters, "HUMAN | Man in Hoodie | floor-standing pickup")
     tune_human_materials(main_meshes)
