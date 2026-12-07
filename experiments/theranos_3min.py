@@ -116,7 +116,7 @@ def setup_camera():
     cam_data.type = 'ORTHO'
     cam_data.ortho_scale = ORTHO_SCALE
     cam_data.clip_start = 0.01
-    cam_data.clip_end   = 50.0  # isolate the current scene along the camera's -Y axis
+    cam_data.clip_end   = 50.0  # isolate the active scene along the camera's -Y axis
     cam = bpy.data.objects.new("MasterCam", cam_data)
     link(cam)
     cam.location = (0, 0, 0)
@@ -876,7 +876,15 @@ def setup_render():
         except Exception:
             scn.render.engine = 'CYCLES'
     if scn.render.engine == 'CYCLES':
-        scn.cycles.samples = 64
+        scn.cycles.samples = 32
+    elif scn.render.engine == 'BLENDER_EEVEE_NEXT':
+        # Conservative temporal sampling for CPU-only headless rendering.
+        if hasattr(scn.eevee, "taa_render_samples"):
+            scn.eevee.taa_render_samples = 16
+        if hasattr(scn.eevee, "use_raytracing"):
+            scn.eevee.use_raytracing = False
+    if hasattr(scn.render, "use_persistent_data"):
+        scn.render.use_persistent_data = True
 
 def setup_compositor(cam):
     """Ortho camera approach: borders are 3D planes parented to camera,
@@ -903,7 +911,7 @@ def animate_camera(cam):
         f1 = scene_frame_end(i)
 
         # Camera start position for scene
-        cam.location = (0, sy + 10.0, 5.0)  # keep current-scene geometry safely in front of the near clip
+        cam.location = (0, sy + 10.0, -0.8)  # centre props and mannequins in the 16:9 picture window
         cam.rotation_euler = (math.radians(-90), 0, 0)
         cam.data.ortho_scale = ORTHO_SCALE
         cam.keyframe_insert("location", frame=f0)
@@ -927,20 +935,8 @@ def main():
     cam = setup_camera()
     make_borders(cam)
 
-    # Rebuild each scene one at a time as camera moves through (hard cuts).
-    # NOTE: clear_for_scene() removes ALL non-camera objects each pass,
-    # so only one scene's content exists at a time — but we still keyframe
-    # camera per scene. In Blender, objects deleted after keyframing the
-    # camera will leave camera keys intact.
-    #
-    # Because we're clearing between scenes, this loop must live-key the
-    # camera, then rebuild. The final scene's objects remain in the file
-    # for the last frame; earlier scenes will be empty if user scrubs back.
-    #
-    # For a render-everything workflow, use "Render > Render Animation" —
-    # it evaluates the full timeline. Alternatively, save one .blend per
-    # scene using the scene builders individually (recommended by the PDF
-    # for scene independence).
+    # Build all 18 environments at separated Y positions. The animated camera
+    # travels through them; all scene geometry remains in the saved project.
     animate_camera(cam)
 
     import os
