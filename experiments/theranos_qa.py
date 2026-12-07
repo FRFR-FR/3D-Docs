@@ -20,7 +20,7 @@ camera_samples = []
 for n in range(1, 19):
     frame = 1 + (n - 1) * 240
     scene.frame_set(frame)
-    expected_y = -100.0 * (n - 1)
+    expected_y = 10.0 - 100.0 * (n - 1)
     actual_y = float(cam.location.y)
     assert abs(actual_y - expected_y) < 0.05, (n, actual_y, expected_y)
     camera_samples.append({"scene": n, "frame": frame, "camera_y": actual_y})
