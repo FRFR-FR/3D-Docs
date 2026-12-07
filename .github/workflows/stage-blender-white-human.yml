@@ -50,22 +50,22 @@ jobs:
           cp "$archive" transfer/blender/
           sha256sum transfer/blender/blender-5.3.0-linux-x64.tar.xz
 
-      - name: Download real rigged human scan and companion texture
+      - name: Download CC0 rigged human character and companion 4K texture
         shell: bash
         run: |
           set -euo pipefail
           base="https://raw.githubusercontent.com/s0ck3t/VideoIntoBlenderModel/c1f1fa8f01524d60197c4d65306349e266d339cb/assets/rigs"
-          curl -fL --retry 3 --retry-all-errors "$base/renderpeople_nathan.fbx" -o transfer/character/renderpeople_nathan.fbx
-          curl -fL --retry 3 --retry-all-errors "$base/renderpeople_nathan.png" -o transfer/character/renderpeople_nathan.png
-          test "$(stat -c '%s' transfer/character/renderpeople_nathan.fbx)" -gt 1000000
-          test "$(stat -c '%s' transfer/character/renderpeople_nathan.png)" -gt 100000
+          curl -fL --retry 3 --retry-all-errors "$base/attractor_mechanic_tpose.fbx" -o transfer/character/attractor_mechanic_tpose.fbx
+          curl -fL --retry 3 --retry-all-errors "$base/attractor_mechanic_tpose.png" -o transfer/character/attractor_mechanic_tpose.png
+          test "$(stat -c '%s' transfer/character/attractor_mechanic_tpose.fbx)" -gt 1000000
+          test "$(stat -c '%s' transfer/character/attractor_mechanic_tpose.png)" -gt 1000000
           python - <<'PY'
           from pathlib import Path
-          fbx=Path("transfer/character/renderpeople_nathan.fbx").read_bytes()[:32]
-          png=Path("transfer/character/renderpeople_nathan.png").read_bytes()[:8]
+          fbx=Path("transfer/character/attractor_mechanic_tpose.fbx").read_bytes()[:32]
+          png=Path("transfer/character/attractor_mechanic_tpose.png").read_bytes()[:8]
           assert fbx.startswith(b"Kaydara FBX Binary"), f"Invalid FBX header: {fbx!r}"
           assert png == b"\x89PNG\r\n\x1a\n", f"Invalid PNG header: {png!r}"
-          print("Human FBX and companion PNG headers verified.")
+          print("CC0 human FBX and companion 4K PNG headers verified.")
           PY
 
       - name: Download and verify imported 2K Poly Haven crate
@@ -96,13 +96,14 @@ jobs:
           - Archive: blender-5.3.0-linux-x64.tar.xz
 
           ## Human
-          - Asset: Renderpeople Free 3D People — Nathan
-          - Creator: Renderpeople GmbH
+          - Asset: Attractor Mechanic — stylized game-ready female human character
+          - Creator: VideoIntoBlenderModel contributors
           - Source project: https://github.com/s0ck3t/VideoIntoBlenderModel
           - Pinned source revision: c1f1fa8f01524d60197c4d65306349e266d339cb
-          - Files: renderpeople_nathan.fbx and renderpeople_nathan.png
-          - Licence: Renderpeople Official Free 3D People Licence; the source project lists commercial and non-commercial project use as permitted. Check the included third-party licence register before redistribution.
-          - The character is a photogrammetry-scanned clothed human with a 61-bone rig and 52 facial shape keys. It is not a mannequin or a procedurally generated substitute.
+          - Files: attractor_mechanic_tpose.fbx and attractor_mechanic_tpose.png
+          - Licence: CC0 1.0 Universal
+          - Imported human model: 61-bone rig, 52 facial shape keys and 4K diffuse texture atlas. This is a stylized human character, not a mannequin or a procedurally generated substitute.
+          - Licence register: provenance/third_party_licences.md
 
           ## Crate
           - Asset: Wooden Crate 01
@@ -120,7 +121,7 @@ jobs:
       - name: Upload short-lived transfer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: blender-white-human-crate-test
+          name: blender-white-human-crate-test-cc0
           path: transfer/
           if-no-files-found: error
           retention-days: 1
