@@ -119,11 +119,13 @@ def bone_point(armature, bone_name, which="head"):
     return armature.matrix_world @ Vector(point)
 
 def anatomical_axes(armature):
-    left = bone_point(armature, "Hand_L", "head")
-    right = bone_point(armature, "Hand_R", "head")
+    # Use shoulder-joint positions, not the hands: hands swing during Walk and
+    # must not be used as a proxy for the torso's facing direction.
+    left_shoulder = bone_point(armature, "UpperArm_L", "head")
+    right_shoulder = bone_point(armature, "UpperArm_R", "head")
     head = bone_point(armature, "Head", "head")
     hips = bone_point(armature, "Hips", "head")
-    lateral = (left - right).normalized()
+    lateral = (left_shoulder - right_shoulder).normalized()
     up = (head - hips).normalized()
     lateral.z = 0.0
     up.x, up.y = 0.0, 0.0
