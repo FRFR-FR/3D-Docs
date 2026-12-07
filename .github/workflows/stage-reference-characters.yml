@@ -1,0 +1,99 @@
+name: Stage higher-fidelity character replacements for local Blender render
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stage-reference-characters.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Download animated robot and exosuit replacements
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p transfer/robots transfer/exosuit transfer/rocketbox transfer/provenance
+          curl -fL --retry 4 --retry-all-errors --connect-timeout 30             "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb"             -o transfer/robots/RobotExpressive.glb
+          curl -fL --retry 4 --retry-all-errors             "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/README.md"             -o transfer/robots/README.md
+          curl -fL --retry 4 --retry-all-errors             "https://raw.githubusercontent.com/lakindusathsara44-bit/NovaFrontier/main/exo-suit-soldier.glb"             -o transfer/exosuit/Exo-Suit-Soldier.glb
+          curl -fL --retry 4 --retry-all-errors             "https://raw.githubusercontent.com/lakindusathsara44-bit/NovaFrontier/main/Prototype/ASSET_CREDITS.md"             -o transfer/provenance/NovaFrontier_ASSET_CREDITS.md
+          for file in transfer/robots/RobotExpressive.glb transfer/exosuit/Exo-Suit-Soldier.glb; do
+            test -s "$file"
+            head -c 4 "$file" | grep -q 'glTF'
+          done
+
+      - name: Download detailed Rocketbox male, female, military, police and medical avatars
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Avatars/Professions"
+          avatars=(Business_Male_01 Business_Male_02 Business_Female_01 Military_Male_01 Police_Male_01 Medical_Male_01)
+          for avatar in "${avatars[@]}"; do
+            base="$ROOT/$avatar"
+            folder="transfer/rocketbox/$avatar"
+            mkdir -p "$folder/Textures" "$folder/Export"
+            echo "Downloading full Rocketbox avatar: $avatar"
+            curl -fL --retry 4 --retry-all-errors "$base/Export/$avatar.fbx" -o "$folder/Export/$avatar.fbx"
+            curl -fL --retry 4 --retry-all-errors "$base/$avatar.png" -o "$folder/$avatar.png" || true
+            # Retrieve the complete map set available for each avatar.
+            curl -fsSL --retry 3 "https://api.github.com/repos/microsoft/Microsoft-Rocketbox/contents/Assets/Avatars/Professions/$avatar/Textures?ref=master" -o "$RUNNER_TEMP/$avatar-textures.json"
+            python - "$RUNNER_TEMP/$avatar-textures.json" "$base" "$folder/Textures" <<'PY'
+          import json,sys,subprocess,pathlib
+          data=json.load(open(sys.argv[1]))
+          base=pathlib.Path(sys.argv[3])
+          for f in data:
+              if f.get("type")=="file":
+                  url=f.get("download_url")
+                  name=f["name"]
+                  subprocess.run(["curl","-fL","--retry","4","--retry-all-errors",url,"-o",str(base/name)],check=True)
+          PY
+            test -s "$folder/Export/$avatar.fbx"
+          done
+
+      - name: Record licensing and verify the downloaded models
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 4 --retry-all-errors             "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/LICENSE.md"             -o transfer/provenance/Microsoft-Rocketbox-LICENSE.md
+          curl -fL --retry 4 --retry-all-errors             "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/README.md"             -o transfer/provenance/Microsoft-Rocketbox-README.md
+          cat > transfer/ASSET_SOURCES.md <<'EOF'
+          # Character replacement asset intake
+
+          ## RobotExpressive
+          Source: https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/RobotExpressive
+          Original creator: Quaternius / Tomás Laulhé. CC0 1.0 per the model's README.
+          File: robots/RobotExpressive.glb
+          The GLB includes a humanoid rig and multiple motion clips.
+
+          ## Exo-Suit Soldier
+          Source model: Exo-Suit Soldier by vinish.dev, https://vinish.dev/free-3d-models/sci-fi-soldiers
+          Licence: CC BY 4.0; attribution preserved in provenance/NovaFrontier_ASSET_CREDITS.md.
+          File: exosuit/Exo-Suit-Soldier.glb
+
+          ## Microsoft Rocketbox Avatars
+          Source: https://github.com/microsoft/Microsoft-Rocketbox
+          Repo licence: MIT; include the LICENSE.md and copyright notice with any distribution.
+          The library describes 115 rigged avatars. Selected full FBX models: Business_Male_01/02, Business_Female_01, Military_Male_01, Police_Male_01, Medical_Male_01. The matching source texture maps are included unchanged.
+
+          ## Processing
+          Original downloads stay in source subfolders. Any retargeting, facial blanking, shader changes, scene setup, or shot animation occurs locally in Blender.
+          EOF
+          find transfer -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > transfer/SHA256SUMS.txt
+          echo "Models and textures staged:"
+          find transfer -type f -printf '%P %s bytes\n' | sort
+          du -sh transfer
+
+      - name: Upload temporary character asset bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: theranos-reference-style-character-assets
+          path: transfer/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
