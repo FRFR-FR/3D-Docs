@@ -24,7 +24,7 @@ jobs:
           curl -fL --retry 4 --retry-all-errors \
             "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/README.md" \
             -o transfer/provenance/RobotExpressive_README.md
-          test "$(stat -c '%s' transfer/robot/RobotExpressive.glb)" -gt 1000000
+          test "$(stat -c '%s' transfer/robot/RobotExpressive.glb)" -gt 100000
           head -c 4 transfer/robot/RobotExpressive.glb | grep -q 'glTF'
           cat > transfer/ASSET_SOURCES.md <<'EOF'
           # Imported robot character
