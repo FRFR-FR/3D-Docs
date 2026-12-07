@@ -55,9 +55,9 @@ jobs:
             ~/.cache/pip
             assets/library/polyhaven
             assets/library/characters
-          key: blender-5.2.5-pre-rigged-human-pickup-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          key: blender-5.2.5-human-pickup-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
           restore-keys: |
-            blender-5.2.5-pre-rigged-human-pickup-${{ runner.os }}-
+            blender-5.2.5-human-pickup-${{ runner.os }}-
 
       - name: Install verified Blender 5.2.5 and FFmpeg
         shell: bash
