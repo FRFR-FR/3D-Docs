@@ -43,6 +43,8 @@ scene.render.fps_base = 1.0
 scene.render.threads_mode = "FIXED"
 scene.render.threads = 4
 scene.render.use_stamp = False
+# Blender 5.x requires VIDEO media type before the FFMPEG format is exposed.
+scene.render.image_settings.media_type = "VIDEO"
 scene.render.image_settings.file_format = "FFMPEG"
 scene.render.image_settings.color_mode = "RGB"
 
