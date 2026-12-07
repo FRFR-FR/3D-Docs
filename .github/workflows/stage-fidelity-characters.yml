@@ -1,0 +1,65 @@
+name: Stage high-fidelity mannequin and full-body motion test assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stage-fidelity-characters.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Download CC0 full-body animation and mannequin source from GitHub release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p transfer
+          URL="https://github.com/Kinemiq/free-game-animations/releases/download/v1.0/KinemIQ_Free_Animations_CC0_GLB.zip"
+          curl -fL --retry 4 --retry-all-errors --connect-timeout 30 "$URL" -o transfer/KinemIQ_Free_Animations_CC0_GLB.zip
+          echo "Package size:"
+          stat -c '%s' transfer/KinemIQ_Free_Animations_CC0_GLB.zip
+          unzip -l transfer/KinemIQ_Free_Animations_CC0_GLB.zip
+          unzip -q transfer/KinemIQ_Free_Animations_CC0_GLB.zip -d transfer/kinemiq
+          find transfer/kinemiq -type f -printf '%P %s bytes\n' | sort
+          python - <<'PY'
+          from pathlib import Path
+          glbs=list(Path("transfer/kinemiq").rglob("*.glb"))
+          assert glbs, "No GLB assets in KinemIQ package"
+          for p in glbs:
+              assert p.stat().st_size>10000, f"Small/invalid GLB: {p}"
+              assert p.read_bytes()[:4] == b"glTF", f"GLB signature invalid: {p}"
+          print("Verified GLB files:", len(glbs))
+          PY
+
+      - name: Preserve upstream credits and checksum manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-all-errors             "https://raw.githubusercontent.com/Kinemiq/free-game-animations/main/README.md"             -o transfer/README_UPSTREAM.md
+          cat > transfer/ASSET_SOURCES.md <<'EOF'
+          # Full-body mannequin motion test assets
+
+          Source project: https://github.com/Kinemiq/free-game-animations
+          Release: https://github.com/Kinemiq/free-game-animations/releases/tag/v1.0
+          Package: KinemIQ_Free_Animations_CC0_GLB.zip
+          Licence: CC0 1.0 Universal as stated in the upstream repository.
+          Source author credits: KinemIQ and Quaternius (see README_UPSTREAM.md).
+          Package description: 35 clips at 30 fps, 66-bone humanoid skeleton, mannequin character mesh.
+          The source package is used unchanged for the local Blender import/rig test. No simplification or decimation is applied.
+          EOF
+          find transfer -type f -print0 | sort -z | xargs -0 sha256sum > transfer/SHA256SUMS.txt
+          du -sh transfer
+
+      - name: Upload temporary source bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: fidelity-character-motion-cc0-test
+          path: transfer/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
