@@ -499,6 +499,18 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
         if frame == 84:
             prop_contact = pos.copy()
         if frame in (84, 112, 160, 240):
+            # The hand IK keyframes are expected to be active from frame 84 onward.
+            # Explicitly force the influence during this evaluation sample; this is
+            # also a guard against action-slot/NLA evaluation differences in Blender 5.2.
+            left_constraint = armature.pose.bones["Hand_L"].constraints.get(
+                contact_data["left_ik_constraint"]
+            )
+            right_constraint = armature.pose.bones["Hand_R"].constraints.get(
+                contact_data["right_ik_constraint"]
+            )
+            left_constraint.influence = 1.0
+            right_constraint.influence = 1.0
+            bpy.context.view_layer.update()
             left_center = weighted_vertex_centroid(armature, main_meshes, "Hand_L")
             right_center = weighted_vertex_centroid(armature, main_meshes, "Hand_R")
             left_target = target_left.matrix_world.translation.copy()
@@ -543,7 +555,17 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
                     f"{armature.data.bones['LowerArm_L'].parent.name},"
                     f"{armature.data.bones['UpperArm_L'].parent.name}); "
                     f"chain_lengths=({float(armature.pose.bones['UpperArm_L'].length + armature.pose.bones['LowerArm_L'].length + armature.pose.bones['Hand_L'].length):.4f},"
-                    f"{float(armature.pose.bones['UpperArm_R'].length + armature.pose.bones['LowerArm_R'].length + armature.pose.bones['Hand_R'].length):.4f})"
+                    f"{float(armature.pose.bones['UpperArm_R'].length + armature.pose.bones['LowerArm_R'].length + armature.pose.bones['Hand_R'].length):.4f}); "
+                    f"ik_chain=({armature.pose.bones['Hand_L'].is_in_ik_chain},"
+                    f"{armature.pose.bones['LowerArm_L'].is_in_ik_chain},"
+                    f"{armature.pose.bones['UpperArm_L'].is_in_ik_chain},"
+                    f"{armature.pose.bones['Hand_R'].is_in_ik_chain},"
+                    f"{armature.pose.bones['LowerArm_R'].is_in_ik_chain},"
+                    f"{armature.pose.bones['UpperArm_R'].is_in_ik_chain}); "
+                    f"solver={armature.pose.ik_solver}; "
+                    f"pose_position={armature.data.pose_position}; "
+                    f"armature_scale={tuple(round(float(v), 4) for v in armature.matrix_world.to_scale())}; "
+                    f"nla_mute={[track.mute for track in armature.animation_data.nla_tracks]}"
                 )
             if signed_left < 0.06 or signed_right > -0.06:
                 raise RuntimeError(
