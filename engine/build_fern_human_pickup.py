@@ -225,17 +225,15 @@ def add_parented_target(name, parent, world_location, collection):
 def add_pole_target(name, parent, world_location, collection):
     return add_parented_target(name, parent, world_location, collection)
 
-def add_ik_grip(armature, hand_name, target, pole, keyframes):
-    hand = armature.pose.bones[hand_name]
-    constraint = hand.constraints.new("IK")
-    constraint.name = "TWO-HAND PICKUP | " + hand_name
+def add_ik_grip(armature, bone_name, target, pole, keyframes, role="TWO-HAND PICKUP"):
+    bone = armature.pose.bones[bone_name]
+    constraint = bone.constraints.new("IK")
+    constraint.name = role + " | " + bone_name
     constraint.target = target
-    # First prove end-effector reach with the legacy solver unassisted.
-    # A pole target can impose an invalid bend plane on this imported skeleton.
     constraint.pole_target = None
     constraint.chain_count = 3
     constraint.iterations = 128
-    # The gripper point is the distal palm end of the hand bone, not the wrist joint.
+    # use_tail pins the distal end of a foot/hand bone (the toe/palm), not its joint.
     constraint.use_tail = True
     constraint.use_stretch = False
     constraint.use_location = True
@@ -245,10 +243,67 @@ def add_ik_grip(armature, hand_name, target, pole, keyframes):
     constraint.weight = 1.0
     for frame, influence in keyframes:
         constraint.influence = float(influence)
-        # Key the ID-owned constraint property itself. PoseBone.keyframe_insert
-        # does not resolve nested constraint paths in the same way as Object IDs.
         constraint.keyframe_insert(data_path="influence", frame=int(frame))
     return constraint
+
+def add_reachable_squat(armature, controller, collection, scene, drop_m=0.20):
+    """Lower the pelvis while pinning both feet to fixed world-space floor anchors."""
+    required = ("Hips", "UpperLeg_L", "LowerLeg_L", "Foot_L",
+                "UpperLeg_R", "LowerLeg_R", "Foot_R")
+    missing = [name for name in required if name not in armature.pose.bones]
+    if missing:
+        raise RuntimeError(f"Cannot create floor-pinned crouch; rig missing bones: {missing}")
+
+    scene.frame_set(64)
+    bpy.context.view_layer.update()
+    left_anchor_world = bone_point(armature, "Foot_L", "tail")
+    right_anchor_world = bone_point(armature, "Foot_R", "tail")
+    left_target = add_parented_target(
+        "FLOOR PIN | left foot", controller, left_anchor_world, collection
+    )
+    right_target = add_parented_target(
+        "FLOOR PIN | right foot", controller, right_anchor_world, collection
+    )
+    keyframes = ((64, 0.0), (72, 1.0), (84, 1.0), (112, 1.0), (160, 1.0), (240, 1.0))
+    left_ik = add_ik_grip(
+        armature, "Foot_L", left_target, None, keyframes, role="FLOOR PIN"
+    )
+    right_ik = add_ik_grip(
+        armature, "Foot_R", right_target, None, keyframes, role="FLOOR PIN"
+    )
+
+    sample_frames = (64, 72, 84, 112, 160, 240)
+    baseline = {}
+    for frame in sample_frames:
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        baseline[frame] = armature.pose.bones["Hips"].matrix.copy()
+
+    world_drop = Vector((0.0, 0.0, -float(drop_m)))
+    armature_drop = armature.matrix_world.inverted_safe().to_3x3() @ world_drop
+    key_frames = ((64, 0.0), (72, 0.45), (84, 1.0), (112, 1.0), (160, 1.0), (240, 1.0))
+    for frame, fraction in key_frames:
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        hips = armature.pose.bones["Hips"]
+        matrix = baseline[frame].copy()
+        matrix.translation += armature_drop * float(fraction)
+        hips.matrix = matrix
+        bpy.context.view_layer.update()
+        hips.rotation_mode = "QUATERNION"
+        hips.keyframe_insert(data_path="location", frame=frame)
+        hips.keyframe_insert(data_path="rotation_quaternion", frame=frame)
+        hips.keyframe_insert(data_path="scale", frame=frame)
+
+    scene.frame_set(84)
+    bpy.context.view_layer.update()
+    return {
+        "pelvis_drop_m": round(float(drop_m), 4),
+        "left_foot_anchor_world": [round(float(v), 5) for v in left_anchor_world],
+        "right_foot_anchor_world": [round(float(v), 5) for v in right_anchor_world],
+        "left_foot_ik_constraint": left_ik.name,
+        "right_foot_ik_constraint": right_ik.name,
+    }
 
 def weighted_vertex_centroid(armature, meshes, group_name):
     depsgraph = bpy.context.evaluated_depsgraph_get()
@@ -485,6 +540,9 @@ def animate_main_human(armature, controller, prop, crate_geometry, crate_center,
     target_left = add_parented_target("GRIP TARGET | left palm", prop, target_left_world, props)
     target_right = add_parented_target("GRIP TARGET | right palm", prop, target_right_world, props)
 
+    squat_metrics = add_reachable_squat(
+        armature, controller, characters, scene, drop_m=0.20
+    )
     torso_metrics = add_reachable_torso_lean(
         armature, lateral, target_left_world, target_right_world, scene
     )
@@ -520,6 +578,7 @@ def animate_main_human(armature, controller, prop, crate_geometry, crate_center,
         "target_right_world": [round(float(v), 5) for v in target_right_world],
         "left_ik_constraint": left_ik.name,
         "right_ik_constraint": right_ik.name,
+        **squat_metrics,
         **torso_metrics,
     }
 
@@ -877,6 +936,9 @@ def build():
     metrics["set_profile"] = "imported CC0 desk, chair, lamp, crate and factory HDRI"
     metrics["render_profile"] = "Cycles CPU 12 samples, denoise, 4 threads, no persistent cache, no motion blur"
     metrics["walk_controller"] = "single straight Y translation; character feet remain floor grounded"
+    metrics["pelvis_drop_m"] = main_scene["pelvis_drop_m"]
+    metrics["left_foot_anchor_world"] = main_scene["left_foot_anchor_world"]
+    metrics["right_foot_anchor_world"] = main_scene["right_foot_anchor_world"]
     metrics["torso_lean_angle_degrees"] = main_scene["torso_lean_angle_degrees"]
     metrics["shoulder_target_distances_before_m"] = main_scene["shoulder_target_distances_before_m"]
     metrics["shoulder_target_distances_after_m"] = main_scene["shoulder_target_distances_after_m"]
