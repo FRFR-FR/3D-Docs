@@ -938,3 +938,4 @@ def main():
 # ============================================================
 if __name__ == "__main__":
     main()
+# Isolated-branch execution trigger commit; original source is preserved beside this file.
