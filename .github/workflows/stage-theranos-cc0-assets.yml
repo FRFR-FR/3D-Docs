@@ -1,0 +1,130 @@
+name: Temporary Theranos documentary CC0 asset transfer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stage-theranos-cc0-assets.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  stage-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download CC0 Quaternius human characters and animation clips from GitHub
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="https://raw.githubusercontent.com/lorenhsu1128/MECH-CORDON/main/src/assets"
+          mkdir -p transfer/characters transfer/animations transfer/props transfer/provenance
+
+          people=(biz casual farmer hoodie hooded pilot man mansuit woman suitw worker crew soldier)
+          for name in "${people[@]}"; do
+            if [[ "$name" == "worker" || "$name" == "crew" || "$name" == "soldier" ]]; then
+              url="$ROOT/hangar/$name.glb"
+              dest="transfer/characters/$name.glb"
+            else
+              url="$ROOT/people/$name.glb"
+              dest="transfer/characters/$name.glb"
+            fi
+            echo "Downloading $name"
+            curl -fL --retry 3 --retry-all-errors --connect-timeout 30 "$url" -o "$dest"
+            test -s "$dest"
+            head -c 4 "$dest" | grep -q 'glTF'
+          done
+
+          animations=(ual ual_m2 ual_f m_orig)
+          for name in "${animations[@]}"; do
+            curl -fL --retry 3 --retry-all-errors --connect-timeout 30               "$ROOT/people/anims/$name.glb" -o "transfer/animations/$name.glb"
+            test -s "transfer/animations/$name.glb"
+            head -c 4 "transfer/animations/$name.glb" | grep -q 'glTF'
+          done
+
+          curl -fL --retry 3 --retry-all-errors "$ROOT/people/CREDITS.txt" -o transfer/provenance/people_CREDITS.txt
+
+      - name: Download CC0 Poly Haven furniture, laboratory and office props from GitHub
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="https://raw.githubusercontent.com/lorenhsu1128/MECH-CORDON/main/src/assets/hangar"
+          props=(
+            metal_office_desk
+            industrial_storage_cart
+            hanging_industrial_lamp
+            industrial_wall_lamp
+            mounted_fluorescent_lights
+            metal_tool_chest
+            tool_cart
+            medical_box
+            cardboard_box_01
+            plastic_crate_02
+            caged_hanging_light
+            worn_metal_rack
+            hand_truck
+            security_camera_01
+            old_military_crate
+            power_box_01
+            portable_generator
+            old_military_compressor
+          )
+          for name in "${props[@]}"; do
+            echo "Downloading $name"
+            curl -fL --retry 3 --retry-all-errors --connect-timeout 30               "$ROOT/$name.glb" -o "transfer/props/$name.glb"
+            test -s "transfer/props/$name.glb"
+            head -c 4 "transfer/props/$name.glb" | grep -q 'glTF'
+          done
+          curl -fL --retry 3 --retry-all-errors "$ROOT/CREDITS.txt" -o transfer/provenance/hangar_CREDITS.txt
+
+      - name: Record provenance and verify every staged file
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > transfer/ASSET_SOURCES.md <<'EOF'
+          # Theranos documentary - external asset intake
+
+          All models below are imported third-party assets. No human, prop, room dressing model or texture is generated procedurally.
+
+          ## Human character models and animation
+          Source repository: https://github.com/lorenhsu1128/MECH-CORDON
+          Source asset folder: src/assets/people and src/assets/hangar
+          Upstream credits: provenance/people_CREDITS.txt
+          Licence: CC0 1.0 Universal, as stated by the source repository's credits.
+          Quaternius originals are identified in the upstream credits. Male and female character roles are kept separate; the female base is reserved for the Elizabeth Holmes reconstruction because the story explicitly requires that role.
+
+          ## Office / laboratory props
+          Source repository: https://github.com/lorenhsu1128/MECH-CORDON
+          Source asset folder: src/assets/hangar
+          Upstream credits: provenance/hangar_CREDITS.txt
+          Licence: CC0 1.0 Universal, as stated by the source repository's credits. The credits identify Poly Haven as creator/source for the environment props.
+
+          ## Processing policy
+          - Source GLBs are retained unchanged in transfer/.
+          - Material overrides, scale/orientation correction and animation actions are applied only after import in the local Blender project.
+          - Each used asset is recorded with source file, SHA-256, attribution and licence in the local asset manifest.
+          EOF
+          find transfer -type f ! -path 'transfer/provenance/SHA256SUMS.txt' -print0 | sort -z | xargs -0 sha256sum > transfer/provenance/SHA256SUMS.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files=list(Path("transfer").rglob("*.glb"))
+          assert len(files) == 35, f"Expected 35 GLB files, got {len(files)}"
+          for path in files:
+              with path.open("rb") as f:
+                  header=f.read(4)
+              assert header == b"glTF", f"Invalid GLB: {path}"
+          print(f"GLB header verification passed: {len(files)} imported-asset candidates.")
+          PY
+          du -sh transfer
+          find transfer -type f -printf '%P %s bytes\n' | sort
+
+      - name: Upload one-day source asset bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: theranos-documentary-cc0-github-assets
+          path: transfer/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
