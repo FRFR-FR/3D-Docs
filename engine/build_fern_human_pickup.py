@@ -339,6 +339,49 @@ def weighted_vertex_centroid(armature, meshes, group_name):
         raise RuntimeError(f"Cannot evaluate skinned palm geometry for vertex group {group_name}")
     return total / total_weight
 
+def nearest_weighted_vertex(armature, meshes, group_name, target_world, minimum_weight=0.12):
+    """Return the closest evaluated skinned vertex carrying the requested hand-bone weight."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    target = Vector(target_world)
+    best_distance = float("inf")
+    best_point = None
+    best_weight = 0.0
+    counted = 0
+    found_group = False
+    for obj in meshes:
+        group = obj.vertex_groups.get(group_name)
+        if group is None:
+            continue
+        found_group = True
+        weights = {}
+        for vertex in obj.data.vertices:
+            for assignment in vertex.groups:
+                if assignment.group == group.index and float(assignment.weight) >= minimum_weight:
+                    weights[vertex.index] = float(assignment.weight)
+                    break
+        if not weights:
+            continue
+        evaluated = obj.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
+        try:
+            for index, weight in weights.items():
+                if index >= len(mesh.vertices):
+                    continue
+                point = evaluated.matrix_world @ mesh.vertices[index].co
+                distance = float((point - target).length)
+                counted += 1
+                if distance < best_distance:
+                    best_distance = distance
+                    best_point = point.copy()
+                    best_weight = weight
+        finally:
+            evaluated.to_mesh_clear()
+    if not found_group or counted == 0 or best_point is None:
+        raise RuntimeError(
+            f"No evaluated skinned vertices found for hand group {group_name}"
+        )
+    return best_distance, best_point, best_weight, counted
+
 def evaluated_mesh_min_z(meshes):
     depsgraph = bpy.context.evaluated_depsgraph_get()
     minimum = float("inf")
@@ -685,15 +728,24 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
             left_constraint.influence = 1.0
             right_constraint.influence = 1.0
             bpy.context.view_layer.update()
-            left_center = weighted_vertex_centroid(armature, main_meshes, "Hand_L")
-            right_center = weighted_vertex_centroid(armature, main_meshes, "Hand_R")
             left_target = target_left.matrix_world.translation.copy()
             right_target = target_right.matrix_world.translation.copy()
-            left_gap = float((left_center - left_target).length)
-            right_gap = float((right_center - right_target).length)
-            signed_left = float((left_center - pos).dot(Vector(lateral)))
-            signed_right = float((right_center - pos).dot(Vector(lateral)))
-            if left_gap > 0.19 or right_gap > 0.19:
+            left_tip = bone_point(armature, "Hand_L", "tail")
+            right_tip = bone_point(armature, "Hand_R", "tail")
+            left_tip_gap = float((left_tip - left_target).length)
+            right_tip_gap = float((right_tip - right_target).length)
+            left_mesh_gap, left_nearest, left_weight, left_vertex_count = nearest_weighted_vertex(
+                armature, main_meshes, "Hand_L", left_target
+            )
+            right_mesh_gap, right_nearest, right_weight, right_vertex_count = nearest_weighted_vertex(
+                armature, main_meshes, "Hand_R", right_target
+            )
+            signed_left = float((left_tip - pos).dot(Vector(lateral)))
+            signed_right = float((right_tip - pos).dot(Vector(lateral)))
+            if (
+                left_tip_gap > 0.015 or right_tip_gap > 0.015
+                or left_mesh_gap > 0.10 or right_mesh_gap > 0.10
+            ):
                 left_constraint = armature.pose.bones["Hand_L"].constraints.get(
                     contact_data["left_ik_constraint"]
                 )
@@ -706,12 +758,15 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
                 right_bone_tail = bone_point(armature, "Hand_R", "tail")
                 raise RuntimeError(
                     f"Palm geometry misses crate at frame {frame}: "
-                    f"left={left_gap:.3f}m right={right_gap:.3f}m; "
+                    f"hand_tip_gaps=({left_tip_gap:.4f},{right_tip_gap:.4f}); "
+                    f"nearest_hand_mesh_gaps=({left_mesh_gap:.4f},{right_mesh_gap:.4f}); "
+                    f"nearest_mesh_points=({tuple(round(float(x), 4) for x in left_nearest)},"
+                    f"{tuple(round(float(x), 4) for x in right_nearest)}); "
+                    f"nearest_vertex_weights=({left_weight:.3f},{right_weight:.3f}); "
+                    f"weighted_vertex_counts=({left_vertex_count},{right_vertex_count}); "
                     f"prop={tuple(round(float(x), 4) for x in pos)}; "
                     f"left_target={tuple(round(float(x), 4) for x in left_target)}; "
                     f"right_target={tuple(round(float(x), 4) for x in right_target)}; "
-                    f"left_centroid={tuple(round(float(x), 4) for x in left_center)}; "
-                    f"right_centroid={tuple(round(float(x), 4) for x in right_center)}; "
                     f"left_bone=({tuple(round(float(x), 4) for x in left_bone_head)},"
                     f"{tuple(round(float(x), 4) for x in left_bone_tail)}); "
                     f"right_bone=({tuple(round(float(x), 4) for x in right_bone_head)},"
@@ -750,8 +805,14 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
                 )
             hand_errors.append({
                 "frame": frame,
-                "left_palm_to_grip_m": round(left_gap, 4),
-                "right_palm_to_grip_m": round(right_gap, 4),
+                "left_palm_tip_to_grip_m": round(left_tip_gap, 5),
+                "right_palm_tip_to_grip_m": round(right_tip_gap, 5),
+                "left_hand_mesh_to_grip_m": round(left_mesh_gap, 4),
+                "right_hand_mesh_to_grip_m": round(right_mesh_gap, 4),
+                "left_nearest_vertex_weight": round(left_weight, 3),
+                "right_nearest_vertex_weight": round(right_weight, 3),
+                "left_weighted_vertex_count": left_vertex_count,
+                "right_weighted_vertex_count": right_vertex_count,
                 "left_palm_signed_side_m": round(signed_left, 4),
                 "right_palm_signed_side_m": round(signed_right, 4),
             })
