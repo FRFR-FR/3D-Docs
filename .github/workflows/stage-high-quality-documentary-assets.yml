@@ -69,6 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           ROOT="https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Animations"
+          mkdir -p transfer/animations
           static=(m_gestic_talk_neutral_01 m_gestic_talk_neutral_02 m_gestic_talk_neutral_03 m_gestic_listen_neutral_01 m_gestic_listen_neutral_02 m_gestic_presentation_left_01 m_gestic_presentation_right_01 m_idle_breathe_01 m_idle_neutral_01 m_idle_neutral_02 m_sit_chair_gestic_thoughtful m_sit_chair_gestic_shrug_01 m_sit_chair_idle_neutral_01 m_sit_table_breathe_01 m_sit_table_gestic_thoughtful m_work_table m_documents_take m_documents_check m_cell_phone_talk_01 m_wave_01 m_moderate_01)
           for name in "${static[@]}"; do
             curl -fL --retry 4 --retry-all-errors "$ROOT/all_animations_max_motextr_static/$name.max.fbx" -o "transfer/animations/$name.fbx"
