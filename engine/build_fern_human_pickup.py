@@ -337,6 +337,121 @@ def key_controller_walk(controller, start_y, end_y, walk_end):
     controller.keyframe_insert(data_path="location", frame=int(walk_end))
     set_linear_keys(controller, {"location"})
 
+def rotate_pose_bone_about_world_axis(armature, bone_name, axis_world, angle_radians):
+    """Rotate one pose bone and its descendants around its head in armature space."""
+    bpy.context.view_layer.update()
+    pose_bone = armature.pose.bones[bone_name]
+    axis_armature = armature.matrix_world.inverted_safe().to_3x3() @ Vector(axis_world)
+    if axis_armature.length < 1e-8:
+        raise RuntimeError(f"{bone_name}: torso lean axis collapsed after armature conversion")
+    axis_armature.normalize()
+    pivot = Matrix.Translation(pose_bone.head.copy())
+    rotation = Matrix.Rotation(float(angle_radians), 4, axis_armature)
+    pose_bone.matrix = pivot @ rotation @ pivot.inverted() @ pose_bone.matrix.copy()
+    bpy.context.view_layer.update()
+
+def add_reachable_torso_lean(armature, lateral, target_left, target_right, scene):
+    """Key a measured forward lean that brings both shoulders inside natural arm reach."""
+    bone_names = ("Spine", "Chest")
+    for name in bone_names:
+        if name not in armature.pose.bones:
+            raise RuntimeError(f"Human rig is missing required torso bone {name}")
+
+    sample_frames = (64, 72, 84, 112, 160, 240)
+    baseline = {}
+    for frame in sample_frames:
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        baseline[frame] = {
+            name: armature.pose.bones[name].matrix.copy()
+            for name in bone_names
+        }
+
+    chain_local = (
+        float(armature.pose.bones["UpperArm_L"].length)
+        + float(armature.pose.bones["LowerArm_L"].length)
+        + float(armature.pose.bones["Hand_L"].length)
+    )
+    scale = armature.matrix_world.to_scale()
+    physical_reach = chain_local * (
+        abs(float(scale.x)) + abs(float(scale.y)) + abs(float(scale.z))
+    ) / 3.0
+    if physical_reach <= 0.10:
+        raise RuntimeError(f"Invalid imported arm-chain reach: {physical_reach:.4f}m")
+
+    def restore_baseline(frame):
+        for name in bone_names:
+            armature.pose.bones[name].matrix = baseline[frame][name].copy()
+        bpy.context.view_layer.update()
+
+    def shoulder_distances():
+        left = bone_point(armature, "UpperArm_L", "head")
+        right = bone_point(armature, "UpperArm_R", "head")
+        return (
+            float((left - Vector(target_left)).length),
+            float((right - Vector(target_right)).length),
+        )
+
+    scene.frame_set(84)
+    bpy.context.view_layer.update()
+    restore_baseline(84)
+    before = shoulder_distances()
+    chosen = None
+    best = None
+
+    # Search in 2-degree increments; distribute the pitch over the two torso bones.
+    for angle_degrees in range(8, 37, 2):
+        for sign in (1.0, -1.0):
+            restore_baseline(84)
+            half_angle = math.radians(angle_degrees * 0.5 * sign)
+            for name in bone_names:
+                rotate_pose_bone_about_world_axis(armature, name, lateral, half_angle)
+            distances = shoulder_distances()
+            score = max(distances)
+            if best is None or score < best[0]:
+                best = (score, angle_degrees, sign, distances)
+            if score <= physical_reach * 0.94:
+                chosen = (angle_degrees, sign, distances)
+                break
+        if chosen is not None:
+            break
+
+    if chosen is None:
+        best_score, best_angle, best_sign, best_distances = best
+        restore_baseline(84)
+        raise RuntimeError(
+            "Torso lean could not put both hands within natural arm reach: "
+            f"reach={physical_reach:.4f}m, before={before}, "
+            f"best_angle={best_angle * best_sign:.1f}deg, "
+            f"best_distances={best_distances}, best_max={best_score:.4f}m"
+        )
+
+    angle_degrees, sign, after = chosen
+    key_frames = ((64, 0.0), (72, 0.45), (84, 1.0), (112, 1.0), (160, 1.0), (240, 1.0))
+    for frame, fraction in key_frames:
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        restore_baseline(frame)
+        if fraction:
+            half_angle = math.radians(angle_degrees * 0.5 * sign * fraction)
+            for name in bone_names:
+                rotate_pose_bone_about_world_axis(armature, name, lateral, half_angle)
+        for name in bone_names:
+            pose_bone = armature.pose.bones[name]
+            pose_bone.rotation_mode = "QUATERNION"
+            pose_bone.keyframe_insert(data_path="location", frame=frame)
+            pose_bone.keyframe_insert(data_path="rotation_quaternion", frame=frame)
+            pose_bone.keyframe_insert(data_path="scale", frame=frame)
+
+    scene.frame_set(84)
+    bpy.context.view_layer.update()
+    return {
+        "torso_lean_angle_degrees": round(float(angle_degrees * sign), 2),
+        "shoulder_target_distances_before_m": [round(v, 4) for v in before],
+        "shoulder_target_distances_after_m": [round(v, 4) for v in after],
+        "scaled_arm_chain_reach_m": round(float(physical_reach), 4),
+    }
+
 def animate_main_human(armature, controller, prop, crate_geometry, crate_center, crate_dimensions, lateral, forward, characters, props, scene):
     set_nla(armature, walk_frames=48)
     walk_end = 48
@@ -367,20 +482,19 @@ def animate_main_human(armature, controller, prop, crate_geometry, crate_center,
     target_left_world = crate_center + Vector(lateral) * (half_width + 0.015) + grip_offset
     target_right_world = crate_center - Vector(lateral) * (half_width + 0.015) + grip_offset
 
-    left_pole_position = bone_point(armature, "LowerArm_L", "head") + Vector(lateral) * 0.28 - Vector(forward) * 0.20
-    right_pole_position = bone_point(armature, "LowerArm_R", "head") - Vector(lateral) * 0.28 - Vector(forward) * 0.20
-    left_pole = add_pole_target("IK POLE | left elbow", controller, left_pole_position, characters)
-    right_pole = add_pole_target("IK POLE | right elbow", controller, right_pole_position, characters)
     target_left = add_parented_target("GRIP TARGET | left palm", prop, target_left_world, props)
     target_right = add_parented_target("GRIP TARGET | right palm", prop, target_right_world, props)
 
+    torso_metrics = add_reachable_torso_lean(
+        armature, lateral, target_left_world, target_right_world, scene
+    )
     keyframes = ((48, 0.0), (64, 0.0), (contact_frame, 1.0), (END, 1.0))
-    left_ik = add_ik_grip(armature, "Hand_L", target_left, left_pole, keyframes)
-    right_ik = add_ik_grip(armature, "Hand_R", target_right, right_pole, keyframes)
+    left_ik = add_ik_grip(armature, "Hand_L", target_left, None, keyframes)
+    right_ik = add_ik_grip(armature, "Hand_R", target_right, None, keyframes)
     # Use a separate action containing only IK influence curves, layered over imported Idle/Walk.
     animation = armature.animation_data
     if animation.action is not None:
-        animation.action.name = "HUMAN | two palm IK influence"
+        animation.action.name = "HUMAN | torso lean and two-palm IK"
     bpy.context.view_layer.update()
 
     initial_z = float(prop.location.z)
@@ -406,6 +520,7 @@ def animate_main_human(armature, controller, prop, crate_geometry, crate_center,
         "target_right_world": [round(float(v), 5) for v in target_right_world],
         "left_ik_constraint": left_ik.name,
         "right_ik_constraint": right_ik.name,
+        **torso_metrics,
     }
 
 def add_idle_background_human(record, collection, location, desired_forward, scene, label):
@@ -762,6 +877,10 @@ def build():
     metrics["set_profile"] = "imported CC0 desk, chair, lamp, crate and factory HDRI"
     metrics["render_profile"] = "Cycles CPU 12 samples, denoise, 4 threads, no persistent cache, no motion blur"
     metrics["walk_controller"] = "single straight Y translation; character feet remain floor grounded"
+    metrics["torso_lean_angle_degrees"] = main_scene["torso_lean_angle_degrees"]
+    metrics["shoulder_target_distances_before_m"] = main_scene["shoulder_target_distances_before_m"]
+    metrics["shoulder_target_distances_after_m"] = main_scene["shoulder_target_distances_after_m"]
+    metrics["scaled_arm_chain_reach_m"] = main_scene["scaled_arm_chain_reach_m"]
     (OUT / "mechanics_validation.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     (OUT / "human_asset_credits.txt").write_text("\n".join(metrics["asset_credits"]) + "\n", encoding="utf-8")
 
