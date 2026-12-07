@@ -1,0 +1,75 @@
+name: Temporary Blender 5.3 runtime split transfer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stage-blender-runtime-parts.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download and verify official Blender Linux archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p transfer/parts
+          url="https://mirror.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
+          archive="$RUNNER_TEMP/blender-5.3.0-linux-x64.tar.xz"
+          curl -fL --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 "$url" -o "$archive"
+          test "$(stat -c '%s' "$archive")" -ge 400000000
+          xz -t "$archive"
+          tar -tf "$archive" | grep -E '/blender$' >/dev/null
+          sha256sum "$archive" | tee transfer/BLENDER_SHA256.txt
+          split -b 110M -d -a 2 "$archive" transfer/parts/blender.part.
+          ls -lh transfer/parts
+
+      - name: Upload Blender part 00
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-linux-part-00
+          path: transfer/parts/blender.part.00
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+      - name: Upload Blender part 01
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-linux-part-01
+          path: transfer/parts/blender.part.01
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+      - name: Upload Blender part 02
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-linux-part-02
+          path: transfer/parts/blender.part.02
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+      - name: Upload Blender part 03
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-linux-part-03
+          path: transfer/parts/blender.part.03
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+      - name: Upload Blender checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-linux-sha256
+          path: transfer/BLENDER_SHA256.txt
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
