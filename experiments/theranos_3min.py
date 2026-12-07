@@ -378,6 +378,33 @@ def build_floor(location, size=(40, 40), color=(0.96, 0.97, 1.0)):
     o.data.materials.append(m)
     return o
 
+def iter_animation_fcurves(anim_data):
+    """Yield F-curves from both legacy actions and Blender 4.4+ layered actions."""
+    if not anim_data or not anim_data.action:
+        return
+    action = anim_data.action
+    # Legacy action API (Blender 4.3 and earlier).
+    if hasattr(action, "fcurves"):
+        yield from action.fcurves
+        return
+
+    # Layered action API (Blender 4.4+): F-curves live in the active slot's channel bag.
+    slot = getattr(anim_data, "action_slot", None)
+    if slot is None:
+        return
+    for layer in getattr(action, "layers", []):
+        for strip in layer.strips:
+            channelbag_fn = getattr(strip, "channelbag", None)
+            if not callable(channelbag_fn):
+                continue
+            try:
+                channelbag = channelbag_fn(slot)
+            except TypeError:
+                channelbag = channelbag_fn(slot, ensure=False)
+            if channelbag is not None:
+                yield from channelbag.fcurves
+
+
 def build_caption(scene_num, text, color_bar=(0.05, 0.05, 0.05)):
     """Black pill caption inside window (bottom-center)."""
     sy = scene_y(scene_num)
@@ -416,7 +443,7 @@ def build_caption(scene_num, text, color_bar=(0.05, 0.05, 0.05)):
         ob.keyframe_insert(data_path="hide_render", frame=f1+1)
         # Constant interpolation
         if ob.animation_data and ob.animation_data.action:
-            for fc in ob.animation_data.action.fcurves:
+            for fc in iter_animation_fcurves(ob.animation_data):
                 for kp in fc.keyframe_points:
                     kp.interpolation = 'CONSTANT'
 
@@ -435,22 +462,17 @@ def set_cam(cam, frame, loc, rot_deg=(math.radians(-90), 0, 0), ortho=None,
 
 def set_ortho_interp(cam, interp='BEZIER'):
     if cam.data.animation_data and cam.data.animation_data.action:
-        for fc in cam.data.animation_data.action.fcurves:
+        for fc in iter_animation_fcurves(cam.data.animation_data):
             for kp in fc.keyframe_points:
                 kp.interpolation = interp
 
 def finalize_cam_interp(cam):
-    """Set constant interpolation for location keys (hard cuts)
-       and bezier for ortho_scale (smooth push-ins)."""
-    if not (cam.animation_data and cam.animation_data.action):
-        return
-    for fc in cam.animation_data.action.fcurves:
-        if "ortho_scale" in fc.data_path:
-            for kp in fc.keyframe_points:
-                kp.interpolation = 'BEZIER'
-        else:
+    """Use hard cuts for camera transforms and smooth push-ins for lens scale."""
+    if cam.animation_data and cam.animation_data.action:
+        for fc in iter_animation_fcurves(cam.animation_data):
             for kp in fc.keyframe_points:
                 kp.interpolation = 'CONSTANT'
+    set_ortho_interp(cam, 'BEZIER')
 
 # ============================================================
 # SCENE BUILDERS (18 total)
@@ -892,15 +914,8 @@ def animate_camera(cam):
         cam.data.ortho_scale = ORTHO_SCALE * 0.92
         cam.data.keyframe_insert("ortho_scale", frame=f1)
 
-    # Set location keys to CONSTANT (hard cuts)
-    if cam.animation_data and cam.animation_data.action:
-        for fc in cam.animation_data.action.fcurves:
-            if "location" in fc.data_path or "rotation_euler" in fc.data_path:
-                for kp in fc.keyframe_points:
-                    kp.interpolation = 'CONSTANT'
-            elif "ortho_scale" in fc.data_path:
-                for kp in fc.keyframe_points:
-                    kp.interpolation = 'BEZIER'
+    # Set transform keys to CONSTANT and lens keys to BEZIER.
+    finalize_cam_interp(cam)
 
 # ============================================================
 # MAIN
