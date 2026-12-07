@@ -1,0 +1,59 @@
+name: Temporary Poly Haven office and lab props asset transfer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stage-polyhaven-documentary-props.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout the local asset sync helper
+        uses: actions/checkout@v4
+
+      - name: Identify and download CC0 furniture, electronics and lab assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check "requests>=2.32,<3"
+          python - <<'PY'
+          import requests
+          ids=requests.get("https://api.polyhaven.com/assets?t=models",timeout=90).json()
+          candidates=[
+            "ArmChair_01","Modern_Arm_Chair_01","wooden_table_03","Wooden_Table_03",
+            "classic_laptop","ClassicLaptop","vintage_microscope","VintageMicroscope",
+            "metal_office_desk","steel_frame_shelves_03","Projector_Screen",
+            "school_chair_01","School_Chair_01","Microscope_01","medical_box"
+          ]
+          selected=[x for x in candidates if x in ids]
+          print("Available selected IDs:",selected)
+          required=["ArmChair_01","metal_office_desk"]
+          missing=[x for x in required if x not in selected]
+          if missing: raise SystemExit("Missing required Poly Haven models: "+str(missing))
+          open("polyhaven_ids.txt","w").write(",".join(selected))
+          PY
+          mkdir -p transfer/provenance
+          export POLYHAVEN_RESOLUTION=2k
+          export POLYHAVEN_MODEL_IDS="$(cat polyhaven_ids.txt)"
+          export POLYHAVEN_INCLUDE_HDRI=false
+          python engine/polyhaven_sync.py
+          cp assets/asset_registry.json transfer/ASSET_REGISTRY.json
+          cp -a assets/library/polyhaven/. transfer/
+          find transfer -type f -print0 | sort -z | xargs -0 sha256sum > transfer/SHA256SUMS.txt
+          du -sh transfer
+          find transfer -type f -printf '%P %s bytes\n' | sort
+
+      - name: Upload one-day CC0 prop library
+        uses: actions/upload-artifact@v4
+        with:
+          name: theranos-polyhaven-office-lab-furniture
+          path: transfer/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
