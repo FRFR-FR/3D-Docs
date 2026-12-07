@@ -1,0 +1,87 @@
+name: Temporary Rocketbox character and motion asset transfer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stage-rocketbox-asset-parts.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Download rigged Rocketbox character models and textures
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Avatars"
+          mkdir -p transfer/characters
+          fetch_avatar() {
+            local folder="$1" name="$2" prefix="$3"
+            local out="transfer/characters/$name"
+            mkdir -p "$out"
+            curl -fL --retry 4 --retry-all-errors "$ROOT/$folder/Export/$name.fbx" -o "$out/$name.fbx"
+            test "$(stat -c '%s' "$out/$name.fbx")" -gt 250000
+            local maps=("${prefix}_body_color" "${prefix}_body_normal" "${prefix}_body_specular" "${prefix}_head_color" "${prefix}_head_normal" "${prefix}_head_specular" "${prefix}_opacity_color")
+            for map in "${maps[@]}"; do
+              curl -fL --retry 4 --retry-all-errors "$ROOT/$folder/Textures/$map.tga" -o "$out/$map.tga"
+              test -s "$out/$map.tga"
+            done
+          }
+          fetch_avatar "Adults/Male_Adult_01" "Male_Adult_01" "m002"
+          fetch_avatar "Professions/Business_Male_01" "Business_Male_01" "m005"
+          fetch_avatar "Professions/Business_Male_02" "Business_Male_02" "m006"
+          fetch_avatar "Professions/Medical_Male_01" "Medical_Male_01" "m152"
+          fetch_avatar "Professions/Business_Female_01" "Business_Female_01" "f014"
+          cat > transfer/CHARACTER_SOURCES.md <<'EOF'
+          # Imported Rocketbox characters
+          Source repository: https://github.com/microsoft/Microsoft-Rocketbox
+          License: MIT, copyright 2020 Microsoft. See https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md
+          The source library documents 115 high-definition fully rigged avatars. The non-facial FBX exports and original textures are included unchanged. Style/material overrides and face-covering treatment occur only in the local Blender scene.
+          EOF
+          curl -fL --retry 4 --retry-all-errors "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/LICENSE.md" -o transfer/ROCKETBOX_LICENSE.md
+          find transfer -type f -print0 | sort -z | xargs -0 sha256sum > transfer/CHARACTER_SHA256SUMS.txt
+          du -sh transfer
+
+      - name: Upload independent character package
+        uses: actions/upload-artifact@v4
+        with:
+          name: rocketbox-five-characters-with-textures
+          path: transfer/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+      - name: Reset and download native Rocketbox motion clips
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Animations"
+          mkdir -p transfer/animations
+          static=(m_gestic_talk_neutral_01 m_gestic_talk_neutral_02 m_gestic_talk_neutral_03 m_gestic_listen_neutral_01 m_gestic_listen_neutral_02 m_gestic_presentation_left_01 m_gestic_presentation_right_01 m_idle_breathe_01 m_idle_neutral_01 m_idle_neutral_02 m_sit_chair_gestic_thoughtful m_sit_chair_gestic_shrug_01 m_sit_chair_idle_neutral_01 m_sit_table_breathe_01 m_sit_table_gestic_thoughtful m_work_table m_documents_take m_documents_check m_cell_phone_talk_01 m_wave_01 m_moderate_01 f_gestic_talk_neutral_01 f_gestic_talk_neutral_02 f_gestic_listen_neutral_01 f_gestic_presentation_left_01 f_idle_breathe_01 f_idle_neutral_01 f_sit_chair_gestic_thoughtful f_sit_chair_idle_neutral_01 f_sit_table_breathe_01 f_work_table f_documents_take f_wave_01)
+          for name in "${static[@]}"; do
+            curl -fL --retry 4 --retry-all-errors "$ROOT/all_animations_max_motextr_static/$name.max.fbx" -o "transfer/animations/$name.fbx"
+            test -s "transfer/animations/$name.fbx"
+          done
+          xy=(m_walk_neutral m_walk_neutral_01 m_run_neutral m_run_fast_01 m_walk_start m_walk_stop f_walk_neutral f_run_neutral f_walk_start f_walk_stop)
+          for name in "${xy[@]}"; do
+            curl -fL --retry 4 --retry-all-errors "$ROOT/all_animations_max_motextr_xy/$name.max.fbx" -o "transfer/animations/$name.fbx"
+            test -s "transfer/animations/$name.fbx"
+          done
+          curl -fL --retry 4 --retry-all-errors "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/README.md" -o transfer/ROCKETBOX_README.md
+          find transfer -type f -print0 | sort -z | xargs -0 sha256sum > transfer/ANIMATION_SHA256SUMS.txt
+          echo "Motion FBX count: $(find transfer/animations -name '*.fbx' | wc -l)"
+          du -sh transfer
+
+      - name: Upload independent animation package
+        uses: actions/upload-artifact@v4
+        with:
+          name: rocketbox-fullbody-motion-clips
+          path: transfer/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
