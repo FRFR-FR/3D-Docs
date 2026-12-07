@@ -1,0 +1,127 @@
+name: Stage Blender and imported white-human pickup assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stage-blender-white-human.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out 3D-Docs
+        uses: actions/checkout@v4
+
+      - name: Install archive tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl xz-utils
+
+      - name: Download and verify official Blender 5.3.0 Linux x64
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p transfer/blender transfer/character transfer/props transfer/provenance
+          archive="$RUNNER_TEMP/blender-5.3.0-linux-x64.tar.xz"
+          urls=(
+            "https://mirror.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
+            "https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
+          )
+          downloaded=false
+          for url in "${urls[@]}"; do
+            echo "Downloading Blender from $url"
+            rm -f "$archive"
+            if curl -fL --retry 3 --retry-all-errors --retry-delay 3 --connect-timeout 30 --max-time 1800 "$url" -o "$archive"; then
+              bytes="$(stat -c '%s' "$archive")"
+              if [ "$bytes" -ge 300000000 ] && xz -t "$archive"; then
+                if tar -tf "$archive" | grep -E '/blender$' >/dev/null; then
+                  downloaded=true
+                  break
+                fi
+              fi
+            fi
+          done
+          [ "$downloaded" = true ] || { echo "Blender archive failed validation"; exit 1; }
+          cp "$archive" transfer/blender/
+          sha256sum transfer/blender/blender-5.3.0-linux-x64.tar.xz
+
+      - name: Download real rigged human scan and companion texture
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://raw.githubusercontent.com/s0ck3t/VideoIntoBlenderModel/c1f1fa8f01524d60197c4d65306349e266d339cb/assets/rigs"
+          curl -fL --retry 3 --retry-all-errors "$base/renderpeople_nathan.fbx" -o transfer/character/renderpeople_nathan.fbx
+          curl -fL --retry 3 --retry-all-errors "$base/renderpeople_nathan.png" -o transfer/character/renderpeople_nathan.png
+          test "$(stat -c '%s' transfer/character/renderpeople_nathan.fbx)" -gt 1000000
+          test "$(stat -c '%s' transfer/character/renderpeople_nathan.png)" -gt 100000
+          python - <<'PY'
+          from pathlib import Path
+          fbx=Path("transfer/character/renderpeople_nathan.fbx").read_bytes()[:32]
+          png=Path("transfer/character/renderpeople_nathan.png").read_bytes()[:8]
+          assert fbx.startswith(b"Kaydara FBX Binary"), f"Invalid FBX header: {fbx!r}"
+          assert png == b"\x89PNG\r\n\x1a\n", f"Invalid PNG header: {png!r}"
+          print("Human FBX and companion PNG headers verified.")
+          PY
+
+      - name: Download and verify imported 2K Poly Haven crate
+        env:
+          POLYHAVEN_RESOLUTION: 2k
+          POLYHAVEN_MODEL_IDS: wooden_crate_01
+          POLYHAVEN_INCLUDE_HDRI: "false"
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check "requests>=2.32,<3"
+          python engine/polyhaven_sync.py
+          crate="$(find assets/library/polyhaven/wooden_crate_01 -maxdepth 2 -type f -name '*.blend' -print -quit)"
+          test -n "$crate"
+          test -s "$crate"
+          cp -a assets/library/polyhaven/wooden_crate_01/. transfer/props/
+          cp assets/asset_registry.json transfer/provenance/polyhaven_asset_registry.json
+
+      - name: Package provenance and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > transfer/ASSET_SOURCES.md <<'EOF'
+          # Imported Blender test assets
+
+          ## Blender
+          - Blender 5.3.0 Linux x64 official release
+          - Source: https://www.blender.org/download/
+          - Archive: blender-5.3.0-linux-x64.tar.xz
+
+          ## Human
+          - Asset: Renderpeople Free 3D People — Nathan
+          - Creator: Renderpeople GmbH
+          - Source project: https://github.com/s0ck3t/VideoIntoBlenderModel
+          - Pinned source revision: c1f1fa8f01524d60197c4d65306349e266d339cb
+          - Files: renderpeople_nathan.fbx and renderpeople_nathan.png
+          - Licence: Renderpeople Official Free 3D People Licence; the source project lists commercial and non-commercial project use as permitted. Check the included third-party licence register before redistribution.
+          - The character is a photogrammetry-scanned clothed human with a 61-bone rig and 52 facial shape keys. It is not a mannequin or a procedurally generated substitute.
+
+          ## Crate
+          - Asset: Wooden Crate 01
+          - Creator: James Ray Cock
+          - Source: https://polyhaven.com/a/wooden_crate_01
+          - Licence: CC0 1.0
+          - Downloaded at 2K via the Poly Haven asset API; native Blender project and its required texture dependencies are included.
+          EOF
+          curl -fL --retry 3 --retry-all-errors             "https://raw.githubusercontent.com/s0ck3t/VideoIntoBlenderModel/c1f1fa8f01524d60197c4d65306349e266d339cb/assets/LICENCES.md"             -o transfer/provenance/third_party_licences.md
+          find transfer -type f ! -path 'transfer/provenance/SHA256SUMS.txt' -print0 | sort -z | xargs -0 sha256sum > transfer/provenance/SHA256SUMS.txt
+          echo "Asset package contents:"
+          find transfer -type f -printf '%p %s bytes\n' | sort
+          du -sh transfer
+
+      - name: Upload short-lived transfer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-white-human-crate-test
+          path: transfer/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
