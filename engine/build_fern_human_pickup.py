@@ -197,12 +197,26 @@ def add_parented_target(name, parent, world_location, collection):
     collection.objects.link(target)
     target.empty_display_type = "SPHERE"
     target.empty_display_size = 0.045
-    target.location = Vector(world_location)
-    world = target.matrix_world.copy()
+    desired_world = Vector(world_location)
+    # Convert world coordinates into the parent's local space explicitly.
+    # Setting matrix_world immediately after parenting is not reliable for
+    # these newly created Blender 5.2 empties with a non-identity parent matrix.
+    parent_inverse = parent.matrix_world.inverted_safe()
+    local_homogeneous = parent_inverse @ Vector((
+        float(desired_world.x), float(desired_world.y), float(desired_world.z), 1.0
+    ))
     target.parent = parent
     target.matrix_parent_inverse = Matrix.Identity(4)
-    target.matrix_world = world
+    target.location = local_homogeneous.to_3d()
     bpy.context.view_layer.update()
+    actual_world = target.matrix_world.translation.copy()
+    error = float((actual_world - desired_world).length)
+    if error > 0.005:
+        raise RuntimeError(
+            f"{name}: parented target transform mismatch {error:.4f}m; "
+            f"expected={tuple(round(float(x), 4) for x in desired_world)}, "
+            f"actual={tuple(round(float(x), 4) for x in actual_world)}"
+        )
     return target
 
 def add_pole_target(name, parent, world_location, collection):
