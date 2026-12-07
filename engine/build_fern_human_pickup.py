@@ -221,10 +221,9 @@ def add_ik_grip(armature, hand_name, target, pole, keyframes):
     constraint.use_rotation = False
     for frame, influence in keyframes:
         constraint.influence = float(influence)
-        hand.keyframe_insert(
-            data_path=f'constraints["{constraint.name}"].influence',
-            frame=int(frame),
-        )
+        # Key the ID-owned constraint property itself. PoseBone.keyframe_insert
+        # does not resolve nested constraint paths in the same way as Object IDs.
+        constraint.keyframe_insert(data_path="influence", frame=int(frame))
     return constraint
 
 def weighted_vertex_centroid(armature, meshes, group_name):
