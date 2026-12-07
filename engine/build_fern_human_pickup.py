@@ -8,6 +8,7 @@ from pathlib import Path
 
 import bpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output" / "fern_human_pickup_repaired"
@@ -341,12 +342,41 @@ def weighted_vertex_centroid(armature, meshes, group_name):
         raise RuntimeError(f"Cannot evaluate skinned palm geometry for vertex group {group_name}")
     return total / total_weight
 
-def nearest_weighted_vertex(armature, meshes, group_name, target_world, minimum_weight=0.12):
-    """Return the closest evaluated skinned vertex carrying the requested hand-bone weight."""
+def build_world_surface_bvh(objects):
+    """Build a world-space BVH for the current evaluated crate geometry."""
     depsgraph = bpy.context.evaluated_depsgraph_get()
-    target = Vector(target_world)
+    world_vertices = []
+    world_polygons = []
+    for obj in objects:
+        if obj.type != "MESH":
+            continue
+        evaluated = obj.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
+        try:
+            offset = len(world_vertices)
+            world_vertices.extend(
+                evaluated.matrix_world @ vertex.co
+                for vertex in mesh.vertices
+            )
+            world_polygons.extend(
+                tuple(offset + index for index in polygon.vertices)
+                for polygon in mesh.polygons
+                if len(polygon.vertices) >= 3
+            )
+        finally:
+            evaluated.to_mesh_clear()
+    if not world_vertices or not world_polygons:
+        raise RuntimeError("Cannot build a surface BVH for the imported crate")
+    return BVHTree.FromPolygons(
+        world_vertices, world_polygons, all_triangles=False, epsilon=0.0
+    )
+
+def nearest_weighted_vertex_to_surface(meshes, group_name, surface_bvh, minimum_weight=0.12):
+    """Return nearest weighted hand vertex to the actual crate surface."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
     best_distance = float("inf")
-    best_point = None
+    best_vertex = None
+    best_surface = None
     best_weight = 0.0
     counted = 0
     found_group = False
@@ -370,19 +400,21 @@ def nearest_weighted_vertex(armature, meshes, group_name, target_world, minimum_
                 if index >= len(mesh.vertices):
                     continue
                 point = evaluated.matrix_world @ mesh.vertices[index].co
-                distance = float((point - target).length)
+                hit = surface_bvh.find_nearest(point)
+                if hit is None or hit[0] is None:
+                    continue
                 counted += 1
+                distance = float(hit[3])
                 if distance < best_distance:
                     best_distance = distance
-                    best_point = point.copy()
+                    best_vertex = point.copy()
+                    best_surface = hit[0].copy()
                     best_weight = weight
         finally:
             evaluated.to_mesh_clear()
-    if not found_group or counted == 0 or best_point is None:
-        raise RuntimeError(
-            f"No evaluated skinned vertices found for hand group {group_name}"
-        )
-    return best_distance, best_point, best_weight, counted
+    if not found_group or counted == 0 or best_vertex is None:
+        raise RuntimeError(f"No hand-weighted vertices found for group {group_name}")
+    return best_distance, best_vertex, best_surface, best_weight, counted
 
 def evaluated_mesh_min_z(meshes):
     depsgraph = bpy.context.evaluated_depsgraph_get()
@@ -594,11 +626,11 @@ def animate_main_human(armature, controller, prop, crate_geometry, crate_center,
     keyframes = ((48, 0.0), (64, 0.0), (contact_frame, 1.0), (END, 1.0))
     left_ik = add_ik_grip(
         armature, "Hand_L", target_left, None, keyframes,
-        role="TWO-HAND PICKUP", use_tail=False
+        role="TWO-HAND PICKUP", use_tail=True
     )
     right_ik = add_ik_grip(
         armature, "Hand_R", target_right, None, keyframes,
-        role="TWO-HAND PICKUP", use_tail=False
+        role="TWO-HAND PICKUP", use_tail=True
     )
     # Use a separate action containing only IK influence curves, layered over imported Idle/Walk.
     animation = armature.animation_data
@@ -738,23 +770,24 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
             bpy.context.view_layer.update()
             left_target = target_left.matrix_world.translation.copy()
             right_target = target_right.matrix_world.translation.copy()
-            # For this asset, the skinned hand geometry is weighted around the
-            # Hand bone head; the bone tail extends outside the visible mesh.
-            left_tip = bone_point(armature, "Hand_L", "head")
-            right_tip = bone_point(armature, "Hand_R", "head")
+            # The IK tail target is only a rig locator. Confirm the rendered, skinned
+            # Hand_L/Hand_R vertices are actually touching the evaluated crate surface.
+            left_tip = bone_point(armature, "Hand_L", "tail")
+            right_tip = bone_point(armature, "Hand_R", "tail")
             left_tip_gap = float((left_tip - left_target).length)
             right_tip_gap = float((right_tip - right_target).length)
-            left_mesh_gap, left_nearest, left_weight, left_vertex_count = nearest_weighted_vertex(
-                armature, main_meshes, "Hand_L", left_target
+            crate_surface = build_world_surface_bvh(crate)
+            left_mesh_gap, left_nearest, left_surface, left_weight, left_vertex_count = nearest_weighted_vertex_to_surface(
+                main_meshes, "Hand_L", crate_surface
             )
-            right_mesh_gap, right_nearest, right_weight, right_vertex_count = nearest_weighted_vertex(
-                armature, main_meshes, "Hand_R", right_target
+            right_mesh_gap, right_nearest, right_surface, right_weight, right_vertex_count = nearest_weighted_vertex_to_surface(
+                main_meshes, "Hand_R", crate_surface
             )
             signed_left = float((left_tip - pos).dot(Vector(lateral)))
             signed_right = float((right_tip - pos).dot(Vector(lateral)))
             if (
                 left_tip_gap > 0.015 or right_tip_gap > 0.015
-                or left_mesh_gap > 0.10 or right_mesh_gap > 0.10
+                or left_mesh_gap > 0.05 or right_mesh_gap > 0.05
             ):
                 left_constraint = armature.pose.bones["Hand_L"].constraints.get(
                     contact_data["left_ik_constraint"]
@@ -768,10 +801,12 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
                 right_bone_tail = bone_point(armature, "Hand_R", "tail")
                 raise RuntimeError(
                     f"Palm geometry misses crate at frame {frame}: "
-                    f"hand_tip_gaps=({left_tip_gap:.4f},{right_tip_gap:.4f}); "
-                    f"nearest_hand_mesh_gaps=({left_mesh_gap:.4f},{right_mesh_gap:.4f}); "
-                    f"nearest_mesh_points=({tuple(round(float(x), 4) for x in left_nearest)},"
+                    f"hand_tail_to_grip=({left_tip_gap:.4f},{right_tip_gap:.4f}); "
+                    f"nearest_hand_to_crate_surface=({left_mesh_gap:.4f},{right_mesh_gap:.4f}); "
+                    f"nearest_hand_vertices=({tuple(round(float(x), 4) for x in left_nearest)},"
                     f"{tuple(round(float(x), 4) for x in right_nearest)}); "
+                    f"nearest_crate_surface=({tuple(round(float(x), 4) for x in left_surface)},"
+                    f"{tuple(round(float(x), 4) for x in right_surface)}); "
                     f"nearest_vertex_weights=({left_weight:.3f},{right_weight:.3f}); "
                     f"weighted_vertex_counts=({left_vertex_count},{right_vertex_count}); "
                     f"prop={tuple(round(float(x), 4) for x in pos)}; "
@@ -815,10 +850,10 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
                 )
             hand_errors.append({
                 "frame": frame,
-                "left_palm_anchor_to_grip_m": round(left_tip_gap, 5),
-                "right_palm_anchor_to_grip_m": round(right_tip_gap, 5),
-                "left_hand_mesh_to_grip_m": round(left_mesh_gap, 4),
-                "right_hand_mesh_to_grip_m": round(right_mesh_gap, 4),
+                "left_hand_tail_to_grip_m": round(left_tip_gap, 5),
+                "right_hand_tail_to_grip_m": round(right_tip_gap, 5),
+                "left_hand_to_crate_surface_m": round(left_mesh_gap, 4),
+                "right_hand_to_crate_surface_m": round(right_mesh_gap, 4),
                 "left_nearest_vertex_weight": round(left_weight, 3),
                 "right_nearest_vertex_weight": round(right_weight, 3),
                 "left_weighted_vertex_count": left_vertex_count,
