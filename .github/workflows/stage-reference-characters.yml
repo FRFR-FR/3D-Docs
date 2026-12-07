@@ -41,17 +41,16 @@ jobs:
             echo "Downloading full Rocketbox avatar: $avatar"
             curl -fL --retry 4 --retry-all-errors "$base/Export/$avatar.fbx" -o "$folder/Export/$avatar.fbx"
             curl -fL --retry 4 --retry-all-errors "$base/$avatar.png" -o "$folder/$avatar.png" || true
-            # Retrieve the complete map set available for each avatar.
+            # Keep full-resolution 4K base-color maps; the source FBX geometry remains unchanged.
             curl -fsSL --retry 3 "https://api.github.com/repos/microsoft/Microsoft-Rocketbox/contents/Assets/Avatars/Professions/$avatar/Textures?ref=master" -o "$RUNNER_TEMP/$avatar-textures.json"
-            python - "$RUNNER_TEMP/$avatar-textures.json" "$base" "$folder/Textures" <<'PY'
+            python - "$RUNNER_TEMP/$avatar-textures.json" "$folder/Textures" <<'PY'
           import json,sys,subprocess,pathlib
           data=json.load(open(sys.argv[1]))
-          base=pathlib.Path(sys.argv[3])
-          for f in data:
-              if f.get("type")=="file":
-                  url=f.get("download_url")
-                  name=f["name"]
-                  subprocess.run(["curl","-fL","--retry","4","--retry-all-errors",url,"-o",str(base/name)],check=True)
+          base=pathlib.Path(sys.argv[2])
+          selected=[f for f in data if f.get("type")=="file" and (f["name"].endswith("_body_color.tga") or f["name"].endswith("_head_color.tga"))]
+          assert len(selected)>=2, f"Missing required full-colour maps: {len(selected)}"
+          for f in selected:
+              subprocess.run(["curl","-fL","--retry","4","--retry-all-errors",f["download_url"],"-o",str(base/f["name"])],check=True)
           PY
             test -s "$folder/Export/$avatar.fbx"
           done
