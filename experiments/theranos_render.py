@@ -44,7 +44,7 @@ scene.render.resolution_percentage = 100
 scene.render.fps = 24
 scene.render.fps_base = 1.0
 scene.render.threads_mode = "FIXED"
-scene.render.threads = 4
+scene.render.threads = 2
 scene.render.use_stamp = False
 # Blender 5.x requires VIDEO media type before the FFMPEG format is exposed.
 scene.render.image_settings.media_type = "VIDEO"
