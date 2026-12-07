@@ -584,6 +584,36 @@ def add_reachable_torso_lean(armature, lateral, target_left, target_right, scene
         "scaled_arm_chain_reach_m": round(float(physical_reach), 4),
     }
 
+def key_grip_compensation_for_lift(prop, target_left, target_right, scene, world_compensation=0.108):
+    """Animate the wrist-anchor offset as the crate rises, compensating the measured hand-mesh offset."""
+    delta_world = Vector((0.0, 0.0, float(world_compensation)))
+    delta_local = prop.matrix_world.inverted_safe().to_3x3() @ delta_world
+    if delta_local.length < 1e-6:
+        raise RuntimeError("Grip compensation collapsed when converted to crate-local coordinates")
+
+    initial_left = target_left.location.copy()
+    initial_right = target_right.location.copy()
+    frames = ((48, 0.0), (64, 0.0), (84, 0.0), (112, 1.0), (160, 1.0), (240, 1.0))
+    for frame, fraction in frames:
+        target_left.location = initial_left + delta_local * fraction
+        target_right.location = initial_right + delta_local * fraction
+        target_left.keyframe_insert(data_path="location", frame=frame)
+        target_right.keyframe_insert(data_path="location", frame=frame)
+
+    for obj in (target_left, target_right):
+        for curve in object_action_fcurves(obj):
+            if curve.data_path == "location":
+                for point in curve.keyframe_points:
+                    point.interpolation = "BEZIER"
+                    point.handle_left_type = "AUTO_CLAMPED"
+                    point.handle_right_type = "AUTO_CLAMPED"
+
+    return {
+        "grip_compensation_world_m": round(float(world_compensation), 4),
+        "grip_compensation_local": [round(float(v), 6) for v in delta_local],
+        "grip_compensation_frames": [48, 64, 84, 112, 160, 240],
+    }
+
 def animate_main_human(armature, controller, prop, crate_geometry, crate_center, crate_dimensions, lateral, forward, characters, props, scene):
     set_nla(armature, walk_frames=48)
     walk_end = 48
@@ -626,6 +656,9 @@ def animate_main_human(armature, controller, prop, crate_geometry, crate_center,
 
     target_left = add_parented_target("GRIP TARGET | left palm", prop, target_left_world, props)
     target_right = add_parented_target("GRIP TARGET | right palm", prop, target_right_world, props)
+    grip_compensation = key_grip_compensation_for_lift(
+        prop, target_left, target_right, scene, world_compensation=0.108
+    )
 
     squat_metrics = add_reachable_squat(
         armature, controller, characters, scene, drop_m=0.25
@@ -673,6 +706,7 @@ def animate_main_human(armature, controller, prop, crate_geometry, crate_center,
         "right_ik_constraint": right_ik.name,
         **squat_metrics,
         **torso_metrics,
+        **grip_compensation,
     }
 
 def add_idle_background_human(record, collection, location, desired_forward, scene, label):
@@ -755,7 +789,7 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
     prop_contact = None
     hand_errors = []
     side_signs = []
-    for frame in (1, 64, 83, 84, 112, 160, 240):
+    for frame in (1, 64, 83, 84, 98, 112, 160, 240):
         scene.frame_set(frame)
         bpy.context.view_layer.update()
         pos = prop.matrix_world.translation.copy()
@@ -893,6 +927,9 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
         "crate_support_samples": support_samples,
         "crate_precontact_drift_m": round(precontact_drift, 5),
         "crate_lift_m": round(lift_height, 4),
+        "grip_compensation_world_m": contact_data["grip_compensation_world_m"],
+        "grip_compensation_local": contact_data["grip_compensation_local"],
+        "grip_compensation_frames": contact_data["grip_compensation_frames"],
         "two_palm_geometry_samples": hand_errors,
         "crate_contact_and_hold_frames": [84, 112, 160, 240],
     }
