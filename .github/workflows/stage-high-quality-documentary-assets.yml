@@ -64,15 +64,6 @@ jobs:
           fetch_avatar "Professions/Medical_Male_01" "Medical_Male_01" "m152"
           fetch_avatar "Professions/Business_Female_01" "Business_Female_01" "f014"
 
-          # Military model is imported with its complete gear/helmet texture set.
-          MROOT="$ROOT/Professions/Military_Male_01"
-          mkdir -p transfer/characters/Military_Male_01
-          curl -fL --retry 4 --retry-all-errors "$MROOT/Export/Military_Male_01.fbx" -o transfer/characters/Military_Male_01/Military_Male_01.fbx
-          for map in sm002_body_color_acu sm002_body_normal sm002_body_specular sm002_equipment_color_acu sm002_equipment_normal sm002_equipment_specular sm002_head_color sm002_head_normal sm002_head_specular sm002_helmet_color_acu sm002_helmet_normal sm002_helmet_specular sm002_combat_knife_color sm002_combat_knife_normal sm002_combat_knife_specular; do
-            curl -fL --retry 4 --retry-all-errors "$MROOT/Textures/$map.tga" -o "transfer/characters/Military_Male_01/$map.tga"
-            test -s "transfer/characters/Military_Male_01/$map.tga"
-          done
-
       - name: Download compatible full-body Rocketbox animation clips
         shell: bash
         run: |
