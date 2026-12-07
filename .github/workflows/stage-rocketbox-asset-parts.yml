@@ -34,7 +34,7 @@ jobs:
           }
           fetch_avatar "Adults/Male_Adult_01" "Male_Adult_01" "m002"
           fetch_avatar "Professions/Business_Male_01" "Business_Male_01" "m005"
-          fetch_avatar "Professions/Business_Male_02" "Business_Male_02" "m006"
+          fetch_avatar "Professions/Business_Male_02" "Business_Male_02" "m008"
           fetch_avatar "Professions/Medical_Male_01" "Medical_Male_01" "m152"
           fetch_avatar "Professions/Business_Female_01" "Business_Female_01" "f014"
           cat > transfer/CHARACTER_SOURCES.md <<'EOF'
