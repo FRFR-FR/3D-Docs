@@ -98,6 +98,9 @@ def import_human(record, collection):
         collection.objects.link(obj)
     armature = next((obj for obj in imported if obj.type == "ARMATURE"), None)
     meshes = [obj for obj in imported if obj.type == "MESH"]
+    if armature is not None:
+        armature.data.pose_position = "POSE"
+        armature.pose.ik_solver = "LEGACY"
     if armature is None or not meshes:
         raise RuntimeError(f"{path.name}: missing armature or skinned mesh")
     required = (
@@ -229,10 +232,15 @@ def add_ik_grip(armature, hand_name, target, pole, keyframes):
     constraint.target = target
     constraint.pole_target = pole
     constraint.chain_count = 3
-    constraint.iterations = 96
+    constraint.iterations = 128
+    # The gripper point is the distal palm end of the hand bone, not the wrist joint.
+    constraint.use_tail = True
     constraint.use_stretch = False
     constraint.use_location = True
     constraint.use_rotation = False
+    constraint.owner_space = "WORLD"
+    constraint.target_space = "WORLD"
+    constraint.weight = 1.0
     for frame, influence in keyframes:
         constraint.influence = float(influence)
         # Key the ID-owned constraint property itself. PoseBone.keyframe_insert
@@ -521,7 +529,13 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
                     f"right_bone=({tuple(round(float(x), 4) for x in right_bone_head)},"
                     f"{tuple(round(float(x), 4) for x in right_bone_tail)}); "
                     f"IK influences=({float(left_constraint.influence):.3f},"
-                    f"{float(right_constraint.influence):.3f})"
+                    f"{float(right_constraint.influence):.3f}); "
+                    f"valid=({left_constraint.is_valid},{right_constraint.is_valid}); "
+                    f"errors=({float(left_constraint.error_location):.4f},"
+                    f"{float(right_constraint.error_location):.4f}); "
+                    f"use_tail=({left_constraint.use_tail},{right_constraint.use_tail}); "
+                    f"chain_lengths=({float(armature.pose.bones['UpperArm_L'].length + armature.pose.bones['LowerArm_L'].length + armature.pose.bones['Hand_L'].length):.4f},"
+                    f"{float(armature.pose.bones['UpperArm_R'].length + armature.pose.bones['LowerArm_R'].length + armature.pose.bones['Hand_R'].length):.4f})"
                 )
             if signed_left < 0.06 or signed_right > -0.06:
                 raise RuntimeError(
