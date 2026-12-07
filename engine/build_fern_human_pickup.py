@@ -484,9 +484,30 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
             signed_left = float((left_center - pos).dot(Vector(lateral)))
             signed_right = float((right_center - pos).dot(Vector(lateral)))
             if left_gap > 0.19 or right_gap > 0.19:
+                left_constraint = armature.pose.bones["Hand_L"].constraints.get(
+                    contact_data["left_ik_constraint"]
+                )
+                right_constraint = armature.pose.bones["Hand_R"].constraints.get(
+                    contact_data["right_ik_constraint"]
+                )
+                left_bone_head = bone_point(armature, "Hand_L", "head")
+                left_bone_tail = bone_point(armature, "Hand_L", "tail")
+                right_bone_head = bone_point(armature, "Hand_R", "head")
+                right_bone_tail = bone_point(armature, "Hand_R", "tail")
                 raise RuntimeError(
                     f"Palm geometry misses crate at frame {frame}: "
-                    f"left={left_gap:.3f}m right={right_gap:.3f}m"
+                    f"left={left_gap:.3f}m right={right_gap:.3f}m; "
+                    f"prop={tuple(round(float(x), 4) for x in pos)}; "
+                    f"left_target={tuple(round(float(x), 4) for x in left_target)}; "
+                    f"right_target={tuple(round(float(x), 4) for x in right_target)}; "
+                    f"left_centroid={tuple(round(float(x), 4) for x in left_center)}; "
+                    f"right_centroid={tuple(round(float(x), 4) for x in right_center)}; "
+                    f"left_bone=({tuple(round(float(x), 4) for x in left_bone_head)},"
+                    f"{tuple(round(float(x), 4) for x in left_bone_tail)}); "
+                    f"right_bone=({tuple(round(float(x), 4) for x in right_bone_head)},"
+                    f"{tuple(round(float(x), 4) for x in right_bone_tail)}); "
+                    f"IK influences=({float(left_constraint.influence):.3f},"
+                    f"{float(right_constraint.influence):.3f})"
                 )
             if signed_left < 0.06 or signed_right > -0.06:
                 raise RuntimeError(
