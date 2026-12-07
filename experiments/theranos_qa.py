@@ -30,12 +30,12 @@ hero_objects = {
     9: "S9_h_head",
     10: "S10_holo",
     11: "S11_sign",
-    12: "S12_kiosk",
+    12: "S12_pt0_head",
     13: "S13_t0_head",
     14: "S14_h_head",
     15: "S15_h_head",
     16: "S16_p0_head",
-    17: "S17_conv",
+    17: "S17_lbl1",
     18: "S18_headline",
 }
 window_ratio = 6.075 / 19.2
