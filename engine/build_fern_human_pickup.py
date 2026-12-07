@@ -399,8 +399,8 @@ def add_reachable_torso_lean(armature, lateral, target_left, target_right, scene
     chosen = None
     best = None
 
-    # Search in 2-degree increments; distribute the pitch over the two torso bones.
-    for angle_degrees in range(8, 37, 2):
+    # Search a modest forward bend in 2-degree increments; distribute pitch over spine and chest.
+    for angle_degrees in range(6, 41, 2):
         for sign in (1.0, -1.0):
             restore_baseline(84)
             half_angle = math.radians(angle_degrees * 0.5 * sign)
@@ -799,7 +799,7 @@ def build():
     main_yaw = face_character(main_objects, main_armature, desired_forward)
     # Stand close to the back edge of the desk so the imported 0.53m arm chain
     # can reach the crate without stretching or pulling the feet off the floor.
-    final_human_y = float(desk_high.y + 0.10)
+    final_human_y = float(desk_high.y - 0.05)
     stage_group_height(main_objects, 1.80, (0.25, final_human_y, 0.0), main_yaw)
     main_controller = wrap_import_roots(main_objects, characters, "HUMAN | Man in Hoodie | floor-standing pickup")
     tune_human_materials(main_meshes)
