@@ -1,0 +1,121 @@
+name: Experimental Theranos 3-minute Blender build
+
+on:
+  push:
+    branches:
+      - run/theranos-3min-20261207
+    paths:
+      - 'experiments/theranos_3min.py'
+      - 'experiments/theranos_qa.py'
+      - '.github/workflows/theranos-3min-experiment.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: theranos-experiment-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - name: Check out isolated test branch
+        uses: actions/checkout@v4
+
+      - name: Restore Blender cache
+        uses: actions/cache@v4
+        with:
+          path: .tools/blender
+          key: blender-5.3.0-human-pickup-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            blender-5.3.0-human-pickup-${{ runner.os }}-
+
+      - name: Install Blender 5.3.0 and render libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xz-utils libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+          mkdir -p .tools/blender
+          BLENDER_BIN=".tools/blender/blender"
+          EXPECTED_VERSION="5.3.0"
+          if [ -x "$BLENDER_BIN" ]; then
+            cached_version="$("$BLENDER_BIN" --version 2>/dev/null | head -n 1 || true)"
+            if [[ "$cached_version" != *"$EXPECTED_VERSION"* ]]; then
+              rm -rf .tools/blender
+              mkdir -p .tools/blender
+            fi
+          fi
+          if [ ! -x "$BLENDER_BIN" ]; then
+            archive="/tmp/blender-5.3.0-linux-x64.tar.xz"
+            urls=(
+              "https://mirror.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
+              "https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz"
+            )
+            installed="false"
+            for url in "${urls[@]}"; do
+              rm -f "$archive"
+              if ! curl -fL --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 30 --max-time 1500 "$url" -o "$archive"; then
+                continue
+              fi
+              bytes="$(stat -c '%s' "$archive")"
+              if [ "$bytes" -lt 300000000 ] || ! xz -t "$archive"; then
+                continue
+              fi
+              rm -rf /tmp/blender-unpack
+              mkdir -p /tmp/blender-unpack
+              tar -xJf "$archive" -C /tmp/blender-unpack
+              blender_bin="$(find /tmp/blender-unpack -type f -name blender -perm /111 -print -quit || true)"
+              [ -n "$blender_bin" ] || continue
+              cp -a "$(dirname "$blender_bin")/." .tools/blender/
+              actual_version="$("$BLENDER_BIN" --version 2>/dev/null | head -n 1 || true)"
+              if [[ "$actual_version" == *"$EXPECTED_VERSION"* ]]; then
+                installed="true"
+                break
+              fi
+              rm -rf .tools/blender
+              mkdir -p .tools/blender
+            done
+            [ "$installed" = "true" ] || { echo "Could not install Blender $EXPECTED_VERSION"; exit 1; }
+          fi
+          "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5,3,0); print(bpy.app.version_string)"
+
+      - name: Compile scripts
+        run: |
+          set -euo pipefail
+          python -m py_compile experiments/theranos_3min.py experiments/theranos_qa.py
+
+      - name: Build editable 18-scene Blender project
+        run: |
+          set -euo pipefail
+          mkdir -p output/theranos_experiment/renders
+          .tools/blender/blender --threads 2 --background --python experiments/theranos_3min.py 2>&1 | tee output/theranos_experiment/build.log
+          test -s output/theranos_experiment/theranos_3min.blend
+
+      - name: Reopen, validate and render representative scene frames
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          .tools/blender/blender --threads 2 --background output/theranos_experiment/theranos_3min.blend --python experiments/theranos_qa.py 2>&1 | tee output/theranos_experiment/qa.log
+          test -s output/theranos_experiment/execution_report.json
+          test "$(find output/theranos_experiment/qa -maxdepth 1 -name 'scene_*.png' -size +10k | wc -l)" -ge 7
+
+      - name: Upload editable project and QA renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: Theranos-3min-experimental-Blender-project
+          path: |
+            output/theranos_experiment/theranos_3min.blend
+            output/theranos_experiment/build.log
+            output/theranos_experiment/qa.log
+            output/theranos_experiment/execution_report.json
+            output/theranos_experiment/qa/*.png
+          if-no-files-found: error
+          retention-days: 14
