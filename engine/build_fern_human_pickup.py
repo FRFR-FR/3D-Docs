@@ -542,7 +542,7 @@ def add_reachable_torso_lean(armature, lateral, target_left, target_right, scene
             score = max(distances)
             if best is None or score < best[0]:
                 best = (score, angle_degrees, sign, distances)
-            if score <= physical_reach * 0.94:
+            if score <= physical_reach * 0.96:
                 chosen = (angle_degrees, sign, distances)
                 break
         if chosen is not None:
@@ -628,7 +628,7 @@ def animate_main_human(armature, controller, prop, crate_geometry, crate_center,
     target_right = add_parented_target("GRIP TARGET | right palm", prop, target_right_world, props)
 
     squat_metrics = add_reachable_squat(
-        armature, controller, characters, scene, drop_m=0.20
+        armature, controller, characters, scene, drop_m=0.25
     )
     torso_metrics = add_reachable_torso_lean(
         armature, lateral, target_left_world, target_right_world, scene
