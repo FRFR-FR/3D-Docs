@@ -881,7 +881,7 @@ def animate_camera(cam):
         f1 = scene_frame_end(i)
 
         # Camera start position for scene
-        cam.location = (0, sy, 5.0)
+        cam.location = (0, sy + 10.0, 5.0)  # keep current-scene geometry safely in front of the near clip
         cam.rotation_euler = (math.radians(-90), 0, 0)
         cam.data.ortho_scale = ORTHO_SCALE
         cam.keyframe_insert("location", frame=f0)
