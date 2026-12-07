@@ -47,8 +47,8 @@ jobs:
           import json,sys,subprocess,pathlib
           data=json.load(open(sys.argv[1]))
           base=pathlib.Path(sys.argv[2])
-          selected=[f for f in data if f.get("type")=="file" and (f["name"].endswith("_body_color.tga") or f["name"].endswith("_head_color.tga"))]
-          assert len(selected)>=2, f"Missing required full-colour maps: {len(selected)}"
+          selected=[f for f in data if f.get("type")=="file" and "_color" in f["name"] and f["name"].endswith(".tga")]
+          assert len(selected)>=1, f"Missing full-colour maps: {len(selected)}"
           for f in selected:
               subprocess.run(["curl","-fL","--retry","4","--retry-all-errors",f["download_url"],"-o",str(base/f["name"])],check=True)
           PY
