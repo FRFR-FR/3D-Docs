@@ -278,8 +278,33 @@ def evaluated_mesh_min_z(meshes):
         raise RuntimeError("Could not evaluate skinned human mesh bounds")
     return minimum, maximum
 
+def object_action_fcurves(obj):
+    """Yield F-Curves across Blender 4.x legacy and Blender 5.x layered Actions."""
+    animation = getattr(obj, "animation_data", None)
+    action = animation.action if animation else None
+    if action is None:
+        return
+    legacy_curves = getattr(action, "fcurves", None)
+    if legacy_curves is not None:
+        yield from legacy_curves
+        return
+    slot = getattr(animation, "action_slot", None)
+    if slot is None:
+        return
+    for layer in action.layers:
+        for strip in layer.strips:
+            if getattr(strip, "type", "") != "KEYFRAME":
+                continue
+            channelbag = strip.channelbag(slot)
+            if channelbag is not None:
+                yield from channelbag.fcurves
+
 def set_linear_keys(obj, data_paths):
-    base.linearize_object_curve(obj, set(data_paths))
+    wanted = set(data_paths)
+    for curve in object_action_fcurves(obj):
+        if curve.data_path in wanted:
+            for point in curve.keyframe_points:
+                point.interpolation = "LINEAR"
 
 def key_controller_walk(controller, start_y, end_y, walk_end):
     controller.location = (0.0, float(start_y), 0.0)
@@ -340,13 +365,12 @@ def animate_main_human(armature, controller, prop, crate_geometry, crate_center,
     prop.location.z = initial_z + 0.28
     prop.keyframe_insert(data_path="location", frame=pickup_end)
     prop.keyframe_insert(data_path="location", frame=END)
-    if prop.animation_data and prop.animation_data.action:
-        for curve in prop.animation_data.action.fcurves:
-            if curve.data_path == "location":
-                for point in curve.keyframe_points:
-                    point.interpolation = "BEZIER"
-                    point.handle_left_type = "AUTO_CLAMPED"
-                    point.handle_right_type = "AUTO_CLAMPED"
+    for curve in object_action_fcurves(prop):
+        if curve.data_path == "location":
+            for point in curve.keyframe_points:
+                point.interpolation = "BEZIER"
+                point.handle_left_type = "AUTO_CLAMPED"
+                point.handle_right_type = "AUTO_CLAMPED"
     scene.frame_set(END)
     bpy.context.view_layer.update()
     return {
