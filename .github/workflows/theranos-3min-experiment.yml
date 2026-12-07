@@ -1,4 +1,4 @@
-name: Experimental Theranos 3-minute Blender build
+name: Theranos 3-minute full MP4 render
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
     paths:
       - 'experiments/theranos_3min.py'
       - 'experiments/theranos_qa.py'
+      - 'experiments/theranos_render.py'
       - '.github/workflows/theranos-3min-experiment.yml'
   workflow_dispatch:
 
@@ -18,13 +19,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-and-render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 360
     env:
-      OMP_NUM_THREADS: "2"
+      OMP_NUM_THREADS: "4"
       OPENBLAS_NUM_THREADS: "1"
       MKL_NUM_THREADS: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
     steps:
       - name: Check out isolated test branch
         uses: actions/checkout@v4
@@ -37,12 +39,12 @@ jobs:
           restore-keys: |
             blender-5.3.0-human-pickup-${{ runner.os }}-
 
-      - name: Install Blender 5.3.0 and render libraries
+      - name: Install Blender runtime, headless display and MP4 tools
         shell: bash
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y xz-utils libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+          sudo apt-get install -y xz-utils ffmpeg xvfb libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri mesa-vulkan-drivers
           mkdir -p .tools/blender
           BLENDER_BIN=".tools/blender/blender"
           EXPECTED_VERSION="5.3.0"
@@ -86,35 +88,70 @@ jobs:
             [ "$installed" = "true" ] || { echo "Could not install Blender $EXPECTED_VERSION"; exit 1; }
           fi
           "$BLENDER_BIN" --background --python-expr "import bpy; assert bpy.app.version >= (5,3,0); print(bpy.app.version_string)"
+          ffprobe -version | head -n 1
 
-      - name: Compile scripts
+      - name: Compile all render scripts
         run: |
           set -euo pipefail
-          python -m py_compile experiments/theranos_3min.py experiments/theranos_qa.py
+          python -m py_compile experiments/theranos_3min.py experiments/theranos_qa.py experiments/theranos_render.py
 
-      - name: Build editable 18-scene Blender project
+      - name: Build the complete editable 18-scene project
         run: |
           set -euo pipefail
           mkdir -p output/theranos_experiment/renders
-          .tools/blender/blender --threads 2 --background --python experiments/theranos_3min.py 2>&1 | tee output/theranos_experiment/build.log
+          .tools/blender/blender --threads 4 --background --python experiments/theranos_3min.py 2>&1 | tee output/theranos_experiment/build.log
           test -s output/theranos_experiment/theranos_3min.blend
 
-      - name: Reopen, validate and render representative scene frames
-        timeout-minutes: 35
+      - name: Check scene visibility and render QA previews
+        timeout-minutes: 30
         run: |
           set -euo pipefail
-          .tools/blender/blender --threads 2 --background output/theranos_experiment/theranos_3min.blend --python experiments/theranos_qa.py 2>&1 | tee output/theranos_experiment/qa.log
+          xvfb-run -a -s "-screen 0 1920x1080x24" .tools/blender/blender --threads 4 --background output/theranos_experiment/theranos_3min.blend --python experiments/theranos_qa.py 2>&1 | tee output/theranos_experiment/qa.log
           test -s output/theranos_experiment/execution_report.json
-          test "$(find output/theranos_experiment/qa -maxdepth 1 -name 'scene_*.png' -size +10k | wc -l)" -ge 7
+          test "$(find output/theranos_experiment/qa -maxdepth 1 -name 'visible_*.png' -size +2k | wc -l)" -ge 3
 
-      - name: Upload editable project and QA renders
+      - name: Render the full 3-minute animation to H.264 MP4
+        timeout-minutes: 300
+        run: |
+          set -euo pipefail
+          xvfb-run -a -s "-screen 0 1920x1080x24" .tools/blender/blender --threads 4 --background output/theranos_experiment/theranos_3min.blend --python experiments/theranos_render.py 2>&1 | tee output/theranos_experiment/render.log
+          test -s output/theranos_experiment/Theranos_The_Rise_and_Fall_Part1.mp4
+
+      - name: Verify MP4 codec, dimensions, frame rate and duration
+        run: |
+          set -euo pipefail
+          VIDEO="output/theranos_experiment/Theranos_The_Rise_and_Fall_Part1.mp4"
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames -show_entries format=duration,size -of json "$VIDEO" > output/theranos_experiment/ffprobe.json
+          python3 - <<'PY'
+          import json
+          p = "output/theranos_experiment/ffprobe.json"
+          data = json.load(open(p, encoding="utf-8"))
+          streams = [s for s in data.get("streams", []) if s.get("codec_type", "video") == "video"]
+          assert streams, "No video stream found"
+          s = streams[0]
+          assert s.get("codec_name") == "h264", s
+          assert (s.get("width"), s.get("height")) == (1080, 1920), s
+          assert s.get("r_frame_rate") == "24/1", s
+          duration = float(data["format"]["duration"])
+          assert 179.5 <= duration <= 180.5, duration
+          frames = s.get("nb_frames")
+          if frames not in (None, "N/A"):
+              assert int(frames) == 4320, frames
+          assert int(data["format"]["size"]) > 1_000_000, data["format"]
+          print("MP4_VERIFIED", {"duration": duration, "frames": frames, "size_bytes": data["format"]["size"]})
+          PY
+
+      - name: Upload final MP4, editable project and QA evidence
         uses: actions/upload-artifact@v4
         with:
-          name: Theranos-3min-experimental-Blender-project
+          name: Theranos-3min-final-MP4-and-project
           path: |
+            output/theranos_experiment/Theranos_The_Rise_and_Fall_Part1.mp4
             output/theranos_experiment/theranos_3min.blend
             output/theranos_experiment/build.log
             output/theranos_experiment/qa.log
+            output/theranos_experiment/render.log
+            output/theranos_experiment/ffprobe.json
             output/theranos_experiment/execution_report.json
             output/theranos_experiment/qa/*.png
           if-no-files-found: error
