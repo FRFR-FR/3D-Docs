@@ -436,11 +436,26 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
             f"final feet clearance={final_floor:.4f}m"
         )
 
-    crate_low, crate_high = base.bounds(crate)
+    # The previous scene frame is the last sample in the floor-check loop (frame 240),
+    # where the crate is intentionally 0.28m above the desk. Measure support only
+    # before contact, while the crate should still be resting on the tabletop.
+    support_samples = []
     desk_low, desk_high = base.bounds(desk)
-    support_gap = abs(float(crate_low.z - desk_high.z))
-    if support_gap > 0.02:
-        raise RuntimeError(f"Crate is not resting on the desktop: support gap={support_gap:.4f}m")
+    for support_frame in (1, 64, 83):
+        scene.frame_set(support_frame)
+        bpy.context.view_layer.update()
+        crate_low, crate_high = base.bounds(crate)
+        support_gap_at_frame = abs(float(crate_low.z - desk_high.z))
+        support_samples.append({
+            "frame": support_frame,
+            "gap_m": round(support_gap_at_frame, 5),
+        })
+        if support_gap_at_frame > 0.02:
+            raise RuntimeError(
+                f"Crate is not resting on the desktop before contact at frame "
+                f"{support_frame}: support gap={support_gap_at_frame:.4f}m"
+            )
+    support_gap = max(sample["gap_m"] for sample in support_samples)
     if not 0.55 <= float(desk_high.z) <= 1.10:
         raise RuntimeError(f"Desk top height is implausible: {desk_high.z:.3f}m")
 
@@ -504,6 +519,7 @@ def validate_scene(scene, armature, main_meshes, controller, prop, crate, desk, 
         "human_final_foot_clearance_m": round(final_floor, 4),
         "desk_top_z_m": round(float(desk_high.z), 4),
         "crate_support_gap_m": round(support_gap, 4),
+        "crate_support_samples": support_samples,
         "crate_precontact_drift_m": round(precontact_drift, 5),
         "crate_lift_m": round(lift_height, 4),
         "two_palm_geometry_samples": hand_errors,
