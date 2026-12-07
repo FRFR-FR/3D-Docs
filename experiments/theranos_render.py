@@ -1,0 +1,65 @@
+"""Render the complete 18-scene timeline to one H.264 MP4 file."""
+import bpy
+import os
+
+scene = bpy.context.scene
+assert scene.camera is not None, "Cannot render without MasterCam."
+assert scene.frame_start == 1 and scene.frame_end == 4320, (
+    f"Expected 4,320 frames, received {scene.frame_start}-{scene.frame_end}"
+)
+assert len(bpy.data.objects) >= 150, "Scene geometry is unexpectedly incomplete."
+assert abs(float(scene.camera.location.z) - (-0.8)) < 0.05, "Camera framing fix is missing."
+
+scene.render.engine = "BLENDER_EEVEE_NEXT"
+if hasattr(scene.eevee, "taa_render_samples"):
+    scene.eevee.taa_render_samples = 16
+if hasattr(scene.eevee, "use_raytracing"):
+    scene.eevee.use_raytracing = False
+if hasattr(scene.render, "use_persistent_data"):
+    scene.render.use_persistent_data = True
+
+scene.render.resolution_x = 1080
+scene.render.resolution_y = 1920
+scene.render.resolution_percentage = 100
+scene.render.fps = 24
+scene.render.fps_base = 1.0
+scene.render.threads_mode = "FIXED"
+scene.render.threads = 4
+scene.render.use_stamp = False
+scene.render.image_settings.file_format = "FFMPEG"
+scene.render.image_settings.color_mode = "RGB"
+
+ff = scene.render.ffmpeg
+ff.format = "MPEG4"
+ff.codec = "H264"
+ff.constant_rate_factor = "HIGH"
+ff.ffmpeg_preset = "GOOD"
+ff.video_bitrate = 12000
+ff.maxrate = 16000
+ff.buffersize = 24000
+ff.gopsize = 48
+ff.audio_codec = "NONE"
+
+out_dir = os.path.abspath("output/theranos_experiment")
+os.makedirs(out_dir, exist_ok=True)
+output_stub = os.path.join(out_dir, "Theranos_The_Rise_and_Fall_Part1")
+expected_mp4 = output_stub + ".mp4"
+if os.path.exists(expected_mp4):
+    os.remove(expected_mp4)
+scene.render.filepath = output_stub
+scene.render.use_file_extension = True
+scene.frame_start = 1
+scene.frame_end = 4320
+scene.frame_set(1)
+bpy.context.view_layer.update()
+
+print("FULL_MP4_RENDER_START")
+print("Output:", expected_mp4)
+print("Frames:", scene.frame_end, "FPS:", scene.render.fps)
+print("Resolution:", scene.render.resolution_x, "x", scene.render.resolution_y)
+print("Codec: H.264 / MPEG-4, high-quality rate control, silent track")
+bpy.ops.render.render(animation=True)
+print("FULL_MP4_RENDER_FINISHED")
+assert os.path.isfile(expected_mp4), f"Blender did not create the expected MP4: {expected_mp4}"
+assert os.path.getsize(expected_mp4) > 1_000_000, "MP4 output is unexpectedly small."
+print("MP4_BYTES:", os.path.getsize(expected_mp4))
