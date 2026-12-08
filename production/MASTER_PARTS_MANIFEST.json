@@ -1,0 +1,22 @@
+{
+  "source_file": "Theranos_First_Five_Minutes_Animated_Project.blend",
+  "total_bytes": 41428261,
+  "sha256": "fdfd7c0755e3d418c7512ada29f04ac07fc9d4bdc034290d187537a5c95c4a0c",
+  "parts": [
+    {
+      "file": "Theranos_First_Five_Minutes_Animated_Project.blend.part00",
+      "bytes": 15728640,
+      "sha256": "3bb7dbce9e903cd734c019f304cb03393b6308676015bf4a0a0319ec0425ff8d"
+    },
+    {
+      "file": "Theranos_First_Five_Minutes_Animated_Project.blend.part01",
+      "bytes": 15728640,
+      "sha256": "c4a321153523c8360800940182736254d21553c380d61af422fccd8da7351a69"
+    },
+    {
+      "file": "Theranos_First_Five_Minutes_Animated_Project.blend.part02",
+      "bytes": 9970981,
+      "sha256": "ca49802d6e8d82363d7440bd69eef130749ce07fb76d424c3a3342c1775fc20b"
+    }
+  ]
+}
