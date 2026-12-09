@@ -88,7 +88,7 @@ def write_index(records: list[dict], failures: list[dict]) -> None:
         "polyhaven_resolution_target": os.getenv("POLYHAVEN_RESOLUTION", "2k"),
         "requested_model_limit": MAX_MODELS,
         "downloaded_model_count": sum(1 for r in records if r.get("type") != "hdri" and r.get("id") != "fern_mannequin_man"),
-        "downloaded_character_count": sum(1 for r in records if r.get("id") == "fern_mannequin_man"),
+        "downloaded_character_count": sum(1 for r in records if r.get("id") in {"fern_mannequin_man", "bake3d_fox", "bake3d_old_man", "bake3d_trex"}),
         "downloaded_hdri_count": sum(1 for r in records if r.get("type") == "hdri"),
         "failed_downloads": failures,
         "assets": records,
@@ -203,16 +203,16 @@ def main() -> int:
 
     all_records = list(records_by_id.values())
     # Retain the existing verified mannequin in the asset package and index.
-    character = next((item for item in merged if item.get("id") == "fern_mannequin_man"), None)
-    if character:
-        all_records.append(character)
+    character_ids = {"fern_mannequin_man", "bake3d_fox", "bake3d_old_man", "bake3d_trex"}
+    characters = [item for item in merged if item.get("id") in character_ids]
+    all_records.extend(characters)
 
     write_index(all_records, failures)
     package_library(all_records)
     print(
         f"[asset-library] complete: {len(records_by_id) - (1 if ph.HDRI_ID in records_by_id else 0)} models, "
         f"{1 if ph.HDRI_ID in records_by_id else 0} HDRI, "
-        f"{1 if character else 0} rigged mannequin, {len(failures)} item failures"
+        f"{len(characters)} rigged characters/animals, {len(failures)} item failures"
     )
     return 0
 
