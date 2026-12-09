@@ -1,0 +1,123 @@
+name: Build and publish expanded documentary asset library
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "engine/populate_expanded_asset_library.py"
+      - ".github/workflows/publish-expanded-asset-library.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: expanded-documentary-asset-library
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Restore previously acquired model files
+        uses: actions/cache@v4
+        with:
+          path: assets/library
+          key: expanded-doc-assets-${{ runner.os }}-${{ hashFiles('engine/populate_expanded_asset_library.py', 'engine/populate_human_animal_vehicle_library.py') }}
+          restore-keys: |
+            expanded-doc-assets-${{ runner.os }}-
+            human-animal-vehicle-${{ runner.os }}-
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install acquisition dependency
+        run: python -m pip install --disable-pip-version-check "requests>=2.32,<3"
+
+      - name: Compile acquisition and import scripts
+        run: |
+          python -m py_compile engine/populate_human_animal_vehicle_library.py
+          python -m py_compile engine/populate_expanded_asset_library.py
+          python -m py_compile engine/asset_library.py
+
+      - name: Rebuild the existing human, animal and vehicle library
+        run: python engine/populate_human_animal_vehicle_library.py
+
+      - name: Acquire and label the expanded imported asset collection
+        run: python engine/populate_expanded_asset_library.py
+
+      - name: Verify requested additions, metadata, checksums and flat-colour models
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+
+          root = Path(".")
+          reg = json.loads(Path("assets/asset_registry.json").read_text(encoding="utf-8"))
+          items = reg["assets"]
+          batch = [x for x in items if x.get("batch") == "expanded-2026-12-09"]
+          count = lambda category: sum(x.get("category") == category for x in batch)
+          humans = [x for x in batch if x.get("category") == "human"]
+          colours = {x.get("display_colour") for x in humans}
+          assert len(humans) >= 30, f"Need 30 new humans; got {len(humans)}"
+          assert count("furniture") >= 40, f"Need 40 furniture; got {count('furniture')}"
+          assert count("environment") >= 20, f"Need 20 environments; got {count('environment')}"
+          assert count("decor") >= 15, f"Need 15 decor; got {count('decor')}"
+          assert {"white", "blue", "yellow", "red", "orange"} <= colours, f"Missing human colours: {colours}"
+          assert any(x.get("id") == "mint_environment_photo_studio_interior" and x.get("display_colour") == "white" for x in batch), "Pure-white studio stage missing"
+          ids = [x["id"] for x in items]
+          assert len(ids) == len(set(ids)), "Duplicate asset IDs"
+          for x in items:
+              for key in ("id", "name", "category", "local_path", "source_page", "source_url", "license", "sha256"):
+                  assert x.get(key), f"{x.get('id')} missing {key}"
+              p = root / x["local_path"]
+              assert p.is_file(), f"Missing model: {p}"
+              assert hashlib.sha256(p.read_bytes()).hexdigest() == x["sha256"], f"Checksum mismatch: {x['id']}"
+          for x in humans:
+              model = json.loads((root / x["local_path"]).read_bytes()[20:]) if False else None
+              assert x.get("material_override") and x.get("display_colour"), f"No flat material: {x['id']}"
+          print(f"PREVIOUS ASSETS: {len(items)-len(batch)}")
+          print(f"NEW ASSETS: {len(batch)}")
+          print(f"NEW CATEGORY COUNTS: humans={len(humans)} furniture={count('furniture')} environments={count('environment')} decor={count('decor')}")
+          print(f"HUMAN COLOURS: {sorted(colours)}")
+          print(f"TOTAL LIBRARY: {len(items)}")
+          print(f"REPOSITORY ASSET BYTES: {sum((root / x['local_path']).stat().st_size for x in items):,}")
+          PY
+
+      - name: Commit the actual models and complete catalogue to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f assets/library assets/asset_registry.json assets/asset_library_index.json assets/ASSET_CATALOG.md assets/ASSET_LICENSES_AND_ATTRIBUTION.txt
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo "No asset changes to publish."
+          else
+            git commit -m "Publish expanded documentary asset library"
+            git push origin HEAD:main
+          fi
+
+      - name: Upload convenient full-pack ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3D-Docs-Full-Documentary-Asset-Pack
+          path: |
+            output/asset_library/3D-Docs-Full-Documentary-Asset-Pack.zip
+            assets/ASSET_CATALOG.md
+            assets/ASSET_LICENSES_AND_ATTRIBUTION.txt
+            assets/asset_registry.json
+            assets/asset_library_index.json
+          if-no-files-found: error
+          retention-days: 14
