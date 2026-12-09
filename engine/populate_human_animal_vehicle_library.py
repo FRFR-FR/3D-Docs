@@ -179,13 +179,18 @@ def code_collection_models(slug: str) -> list[tuple[str, str]]:
     return sorted(found.items())
 
 
+def parsed_model_host(url: str) -> bool:
+    parsed = urlparse(url)
+    return parsed.scheme == "https" and parsed.netloc == "models.codelove.in"
+
+
 def code_model_download(model_page: str) -> tuple[str, str]:
     html = fetch_text(model_page)
     parser = parse_page(html)
     for href, label in parser.links:
         absolute = urljoin(model_page, href)
         path = urlparse(absolute).path.lower()
-        if path.endswith(".glb") and "/library/" in path:
+        if path.endswith(".glb") and parsed_model_host(absolute):
             return absolute, html
     raise ValueError(f"No direct GLB download link found on {model_page}")
 
@@ -255,11 +260,32 @@ def code_records(collection_slug: str, category: str, license_name: str,
         lower = slug.casefold()
         if any(term in lower for term in block_terms):
             continue
-        if category == "vehicle" and any(term in lower for term in (
-            "debris", "wheel", "tire", "cone", "bolt", "bumper", "door",
-            "drivetrain", "axle", "plate", "spoiler", "window"
-        )):
-            continue
+        if category == "vehicle":
+            # Restrict vehicle packs to complete vehicle models. Skip track,
+            # road, pit, barrier, flag, buoy, wheel, tyre and loose-part meshes.
+            if any(term in lower for term in (
+                "debris", "wheel", "tire", "tyre", "cone", "bolt", "bumper",
+                "drivetrain", "axle", "plate", "spoiler", "window", "barrier",
+                "billboard", "fence", "flag", "grand_stand", "grass", "light_",
+                "overhead", "pits_", "radar", "rail", "road_", "track",
+                "spline", "buoy", "cargo_container", "cargo_pile", "gate", "ramp"
+            )):
+                continue
+            if collection_slug == "racing-kit" and "race_car" not in lower:
+                continue
+            if collection_slug == "train-kit" and not any(term in lower for term in (
+                "train_carriage", "train_diesel", "train_electric", "train_locomotive", "train_tram"
+            )):
+                continue
+            if collection_slug == "watercraft-kit" and not any(term in lower for term in (
+                "boat_", "ship_"
+            )):
+                continue
+            if collection_slug == "car-kit" and not any(term in lower for term in (
+                "ambulance", "delivery", "firetruck", "garbage_truck", "hatchback",
+                "kart_", "race", "sedan", "suv", "taxi", "tractor", "truck", "van", "police"
+            )):
+                continue
         canonical_slug = slug.removeprefix("q-animated-characters-")
         if allow_slugs is not None and canonical_slug not in allow_slugs:
             continue
@@ -473,7 +499,7 @@ def main() -> None:
     records.extend(code_records(
         "rigged-professions", "human", "MIT License", "humans/codelove_professions",
         "CodeLove collection; retain creator and MIT notices embedded in each GLB",
-        block_terms=("soldier", "police", "weapon", "gun"),
+        block_terms=("soldier", "military", "police", "weapon", "gun", "security", "exosuit"),
     ))
 
     age_and_everyday = {
@@ -509,7 +535,6 @@ def main() -> None:
         "schoolgirl-in-uniform",
         "young-boy-character",
         "young-girl-character",
-        "cartoon-baby-character",
     ]))
 
     # Animals only. Rigged collection is first; supplemental groups broaden species.
