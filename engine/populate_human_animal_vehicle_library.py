@@ -246,11 +246,22 @@ def code_records(collection_slug: str, category: str, license_name: str,
                  folder: str, creator: str, allow_slugs: set[str] | None = None,
                  block_terms: tuple[str, ...] = ()) -> list[dict]:
     output: list[dict] = []
-    for slug, page in code_collection_models(collection_slug):
+    try:
+        models = code_collection_models(collection_slug)
+    except Exception as exc:
+        print(f"[collection-skip] {collection_slug}: {str(exc)[:300]}")
+        return output
+    for slug, page in models:
         lower = slug.casefold()
         if any(term in lower for term in block_terms):
             continue
-        if allow_slugs is not None and slug not in allow_slugs:
+        if category == "vehicle" and any(term in lower for term in (
+            "debris", "wheel", "tire", "cone", "bolt", "bumper", "door",
+            "drivetrain", "axle", "plate", "spoiler", "window"
+        )):
+            continue
+        canonical_slug = slug.removeprefix("q-animated-characters-")
+        if allow_slugs is not None and canonical_slug not in allow_slugs:
             continue
         # Models must remain inside the requested human/animal/vehicle scope.
         if any(term in lower for term in ("mannequin", "robot", "mech", "skeleton-warrior")):
@@ -498,8 +509,8 @@ def main() -> None:
     for slug, lic in [
         ("animated-animals", "CC0 1.0 Universal"),
         ("animated-fish", "CC0 1.0 Universal"),
-        ("farm-animals", "CC0 1.0 Universal"),
-        ("low-poly-animals", "CC0 1.0 Universal"),
+        ("q-farm-animals", "CC0 1.0 Universal"),
+        ("q-low-poly-animals", "CC0 1.0 Universal"),
     ]:
         records.extend(code_records(
             slug, "animal", lic, f"animals/{slug}",
