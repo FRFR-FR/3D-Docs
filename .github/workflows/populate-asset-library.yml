@@ -1,29 +1,18 @@
-name: Populate licensed 3D documentary asset library
+name: Populate human, animal and vehicle asset library
 
 on:
   push:
     branches: [main]
     paths:
+      - "engine/populate_human_animal_vehicle_library.py"
       - ".github/workflows/populate-asset-library.yml"
   workflow_dispatch:
-    inputs:
-      model_limit:
-        description: Maximum number of Poly Haven models to fetch (1–32)
-        required: false
-        default: "32"
-        type: string
-      resolution:
-        description: Preferred model resolution
-        required: false
-        default: "2k"
-        type: choice
-        options: ["1k", "2k", "4k"]
 
 permissions:
   contents: read
 
 concurrency:
-  group: 3d-docs-asset-library
+  group: human-animal-vehicle-library
   cancel-in-progress: false
 
 jobs:
@@ -38,56 +27,38 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Restore verified asset cache
+      - name: Restore only approved character, animal and vehicle assets
         uses: actions/cache@v4
         with:
           path: |
-            assets/library/polyhaven
-            assets/library/characters
-          key: 3d-doc-assets-${{ runner.os }}-${{ hashFiles('engine/populate_asset_library.py', 'engine/rigged_character_sync.py', 'engine/character_sync.py', 'engine/polyhaven_sync.py') }}
+            assets/library/humans
+            assets/library/animals
+            assets/library/vehicles
+          key: human-animal-vehicle-${{ runner.os }}-${{ hashFiles('engine/populate_human_animal_vehicle_library.py') }}
           restore-keys: |
-            3d-doc-assets-${{ runner.os }}-
+            human-animal-vehicle-${{ runner.os }}-
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements.txt
 
-      - name: Install asset downloader dependency
-        run: python -m pip install --upgrade "requests>=2.32,<3"
+      - name: Install download dependency
+        run: python -m pip install --disable-pip-version-check "requests>=2.32,<3"
 
-      - name: Check downloader syntax
-        run: |
-          set -euo pipefail
-          python -m py_compile \
-            engine/polyhaven_sync.py \
-            engine/character_sync.py \
-            engine/rigged_character_sync.py \
-            engine/populate_asset_library.py
-          python -m json.tool assets/asset_registry.json > /dev/null
-          echo "Asset pipeline syntax: PASS"
+      - name: Compile the asset downloader
+        run: python -m py_compile engine/populate_human_animal_vehicle_library.py
 
-      - name: Download and sanitize the faceless documentary mannequin
-        run: python engine/character_sync.py
+      - name: Acquire full human, animal and vehicle GLB assets
+        run: python engine/populate_human_animal_vehicle_library.py
 
-      - name: Download verified rigged human and animal assets
-        run: python engine/rigged_character_sync.py
-
-      - name: Populate curated 2K environment and prop collection
-        env:
-          POLYHAVEN_RESOLUTION: ${{ github.event.inputs.resolution || '2k' }}
-          ASSET_LIBRARY_MAX_MODELS: ${{ github.event.inputs.model_limit || '32' }}
-          ASSET_LIBRARY_POLYGON_BUDGET: "120000"
-        run: python engine/populate_asset_library.py
-
-      - name: Verify registry, file hashes, licences, rigs and clip metadata
+      - name: Verify categories, age and gender coverage, licences and SHA-256
         shell: bash
         run: |
           set -euo pipefail
           python - <<'PY'
-          import hashlib, json
+          import hashlib
+          import json
           from pathlib import Path
 
           root = Path(".")
@@ -95,39 +66,72 @@ jobs:
           index = json.loads(Path("assets/asset_library_index.json").read_text(encoding="utf-8"))
           assets = registry.get("assets", [])
           ids = [item.get("id") for item in assets]
-          assert len(ids) == len(set(ids)), "Duplicate asset IDs in registry"
-          assert len(assets) >= 12, f"Expected a substantial starter library, got {len(assets)} records"
+          assert len(ids) == len(set(ids)), "Duplicate asset IDs"
+          assert registry.get("asset_policy", {}).get("permitted_categories") == ["human", "animal", "vehicle"]
+          assert registry.get("asset_policy", {}).get("mannequins") is False
+          assert registry.get("asset_policy", {}).get("environment_and_prop_models") is False
+
+          forbidden = [
+              item for item in assets
+              if item.get("category") not in {"human", "animal", "vehicle"}
+              or "mannequin" in item.get("id", "").casefold()
+              or "mannequin" in item.get("name", "").casefold()
+          ]
+          assert not forbidden, f"Forbidden category or mannequin entry: {forbidden[:3]}"
 
           for item in assets:
-              for field in ("id", "local_path", "source_url", "creator", "license", "attribution", "sha256"):
-                  assert item.get(field), f"{item.get('id')} missing required metadata: {field}"
+              for key in ("id", "name", "category", "local_path", "source_page", "source_url",
+                          "creator", "license", "attribution", "sha256", "file_size_bytes"):
+                  assert item.get(key) not in (None, ""), f"{item.get('id')} missing {key}"
               path = (root / item["local_path"]).resolve()
-              assert path.is_file() and path.stat().st_size > 0, f"Missing/empty file: {item['id']}"
-              digest = hashlib.sha256()
-              with path.open("rb") as stream:
-                  for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                      digest.update(chunk)
-              assert digest.hexdigest() == item["sha256"], f"SHA-256 mismatch: {item['id']}"
+              assert path.is_file() and path.stat().st_size > 0, f"Missing file {item['id']}"
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert digest == item["sha256"], f"SHA-256 mismatch: {item['id']}"
 
-          characters = [item for item in assets if item.get("rigged")]
-          assert characters, "No verified rigged characters or animals were registered"
-          for item in characters:
-              assert item.get("animation_clip_count", 0) > 0, f"No animation clips: {item['id']}"
-              assert item.get("animation_clip_names"), f"Missing clip names: {item['id']}"
+          humans = [item for item in assets if item["category"] == "human"]
+          rigged_humans = [item for item in humans if item.get("rigged")]
+          male = [item for item in humans if item.get("gender") == "male"]
+          female = [item for item in humans if item.get("gender") == "female"]
+          older = [item for item in humans if item.get("age_group") == "old"]
+          children = [item for item in humans if item.get("age_group") == "child"]
+          infants = [item for item in humans if item.get("age_group") == "infant"]
+          animals = [item for item in assets if item["category"] == "animal"]
+          vehicles = [item for item in assets if item["category"] == "vehicle"]
 
-          bundle = Path("output/asset_library/3D-Docs-Fern-Inspired-Asset-Library.zip")
-          assert bundle.is_file() and bundle.stat().st_size > 100_000, "Asset bundle missing or unexpectedly small"
-          print(f"REGISTRY VERIFIED: {len(assets)} assets; {len(characters)} rigged characters/animals")
-          print(f"INDEX VERIFIED: {index.get('downloaded_model_count', 0)} environment/prop models")
-          print(f"BUNDLE VERIFIED: {bundle.stat().st_size:,} bytes")
+          assert len(humans) >= 30, f"Need 30+ humans, got {len(humans)}"
+          assert len(rigged_humans) >= 30, f"Need 30+ rigged humans, got {len(rigged_humans)}"
+          assert len(male) >= 10, f"Need 10+ male humans, got {len(male)}"
+          assert len(female) >= 10, f"Need 10+ female humans, got {len(female)}"
+          assert len(older) >= 2, f"Need old/elderly human models, got {len(older)}"
+          assert len(children) >= 2, f"Need child models, got {len(children)}"
+          assert len(infants) >= 2, f"Need baby/infant models, got {len(infants)}"
+          assert len(animals) >= 5, f"Need 5+ animal models, got {len(animals)}"
+          assert len(vehicles) >= 10, f"Need 10+ vehicle models, got {len(vehicles)}"
+
+          for item in rigged_humans:
+              assert item.get("bone_count", 0) > 0, f"Rig not verified: {item['id']}"
+          for item in humans:
+              if not item.get("rigged"):
+                  assert item.get("age_group") in {"child", "infant"}, (
+                      f"Only child/infant static models are allowed: {item['id']}"
+                  )
+
+          bundle = Path("output/asset_library/3D-Docs-Humans-Animals-Vehicles.zip")
+          assert bundle.is_file() and bundle.stat().st_size > 100_000
+          print(f"TOTAL: {len(assets)} models")
+          print(f"HUMANS: {len(humans)}; rigged: {len(rigged_humans)}; male: {len(male)}; female: {len(female)}")
+          print(f"AGE: older: {len(older)}; children: {len(children)}; infants/babies: {len(infants)}")
+          print(f"ANIMALS: {len(animals)}; VEHICLES: {len(vehicles)}")
+          print(f"RIGGED TOTAL: {index.get('rigged_count', 0)}; EMBEDDED-ANIMATION TOTAL: {index.get('with_embedded_animation_count', 0)}")
+          print(f"BUNDLE: {bundle.stat().st_size:,} bytes")
           PY
 
-      - name: Upload the asset library and full provenance manifest
+      - name: Upload the approved asset library and provenance manifest
         uses: actions/upload-artifact@v4
         with:
-          name: 3D-Docs-Fern-Inspired-Asset-Library
+          name: 3D-Docs-Humans-Animals-Vehicles
           path: |
-            output/asset_library/3D-Docs-Fern-Inspired-Asset-Library.zip
+            output/asset_library/3D-Docs-Humans-Animals-Vehicles.zip
             output/asset_library/ASSET_LICENSES_AND_ATTRIBUTION.txt
             assets/asset_registry.json
             assets/asset_library_index.json
