@@ -64,7 +64,7 @@ def root_category(item: dict) -> str:
 
 
 def choose_candidates(models: dict) -> list[str]:
-    pinned = [asset_id for asset_id in PINNED_IDS if asset_id in models]
+    pinned = [asset_id for asset_id in PINNED_IDS if asset_id in models and root_category(models[asset_id]) in ALLOWED_ROOTS]
     ranked: list[tuple[int, str]] = []
     for asset_id, item in models.items():
         if asset_id in pinned:
@@ -87,7 +87,8 @@ def write_index(records: list[dict], failures: list[dict]) -> None:
         "powered_by": "Poly Haven",
         "polyhaven_resolution_target": os.getenv("POLYHAVEN_RESOLUTION", "2k"),
         "requested_model_limit": MAX_MODELS,
-        "downloaded_model_count": sum(1 for r in records if r.get("type") != "hdri"),
+        "downloaded_model_count": sum(1 for r in records if r.get("type") != "hdri" and r.get("id") != "fern_mannequin_man"),
+        "downloaded_character_count": sum(1 for r in records if r.get("id") == "fern_mannequin_man"),
         "downloaded_hdri_count": sum(1 for r in records if r.get("type") == "hdri"),
         "failed_downloads": failures,
         "assets": records,
