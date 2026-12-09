@@ -1,6 +1,6 @@
 """Download the CC BY 4.0 rigged mannequin and its embedded motion clips."""
 from __future__ import annotations
-import hashlib, json
+import hashlib, json, struct
 from pathlib import Path
 import requests
 
@@ -28,6 +28,70 @@ def valid_glb(path: Path) -> bool:
         header = f.read(12)
     return len(header) == 12 and header[:4] == b"glTF" and int.from_bytes(header[4:8], "little") == 2
 
+
+
+def retain_documentary_clips(path: Path) -> list[str]:
+    """Keep only the documented everyday clips required by this production."""
+    data = path.read_bytes()
+    if len(data) < 20 or data[:4] != b"glTF":
+        raise ValueError("Character asset is not a valid GLB")
+
+    cursor = 12
+    chunks: list[tuple[int, bytes]] = []
+    document = None
+    while cursor < len(data):
+        if cursor + 8 > len(data):
+            raise ValueError("Truncated GLB chunk header")
+        length, chunk_type = struct.unpack_from("<II", data, cursor)
+        cursor += 8
+        if length < 1 or cursor + length > len(data):
+            raise ValueError("Invalid GLB chunk length")
+        chunk = data[cursor:cursor + length]
+        cursor += length
+        if chunk_type == 0x4E4F534A:
+            document = json.loads(chunk.decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+        chunks.append((chunk_type, chunk))
+
+    if cursor != len(data) or not isinstance(document, dict):
+        raise ValueError("Character GLB has no valid JSON document")
+
+    animations = document.get("animations") or []
+    allowed_names = {"walk", "idle", "pickup"}
+    kept = []
+    for animation in animations:
+        name = str(animation.get("name", "")).casefold()
+        normalized = "".join(character for character in name if character.isalnum())
+        if normalized in allowed_names:
+            kept.append(animation)
+    if not kept:
+        raise ValueError("Character GLB contains none of the approved documentary action clips")
+
+    document["animations"] = kept
+    json_bytes = json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    json_bytes += b" " * ((-len(json_bytes)) % 4)
+
+    rebuilt_chunks: list[bytes] = []
+    json_written = False
+    for chunk_type, chunk in chunks:
+        if chunk_type == 0x4E4F534A:
+            if json_written:
+                raise ValueError("Character GLB contains multiple JSON chunks")
+            payload = json_bytes
+            json_written = True
+        else:
+            payload = chunk
+        rebuilt_chunks.append(struct.pack("<II", len(payload), chunk_type) + payload)
+
+    if not json_written:
+        raise ValueError("Character GLB JSON chunk not found")
+    body = b"".join(rebuilt_chunks)
+    output = struct.pack("<4sII", b"glTF", 2, 12 + len(body)) + body
+    temporary = path.with_suffix(path.suffix + ".filtered")
+    temporary.write_bytes(output)
+    temporary.replace(path)
+    return [str(item.get("name") or "Unnamed") for item in kept]
+
+
 def main() -> None:
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     registry = json.loads(REGISTRY.read_text(encoding="utf-8")) if REGISTRY.exists() else {"schema_version": 1, "assets": []}
@@ -50,6 +114,7 @@ def main() -> None:
     finally:
         partial.unlink(missing_ok=True)
 
+    clip_names = retain_documentary_clips(TARGET)
     record = {
         "id": ASSET_ID,
         "local_path": TARGET.relative_to(ROOT).as_posix(),
@@ -61,7 +126,12 @@ def main() -> None:
         "sha256": digest(TARGET),
         "file_size_bytes": TARGET.stat().st_size,
         "format": "glTF Binary (GLB)",
-        "description": "Faceless rigged mannequin, 65-bone Mixamo-compatible skeleton, 36 embedded animation clips including Walk, Pick Up and Idle."
+        "description": "Faceless rigged mannequin with a 65-bone Mixamo-compatible skeleton. The import pipeline retains only the everyday Walk, Idle and Pick Up animation clips.",
+        "rigged": True,
+        "category": "character",
+        "animation_clip_names": clip_names,
+        "animation_clip_count": len(clip_names),
+        "animation_policy": "Everyday documentary actions only"
     }
     obsolete_ids = {ASSET_ID, "fern_casual_human", "innerscene_abstract_white_man"}
     kept = [a for a in registry.get("assets", []) if a.get("id") not in obsolete_ids]
