@@ -21,7 +21,7 @@ Treat each scene as a miniature documentary reconstruction of a real place, acti
 
 The desired result is **stylized documentary realism**:
 - believable scale, proportions, architecture, furniture, and props;
-- recognisable human people with readable faces, clothing and natural silhouettes; avoid mannequins, blank display dummies and generic stand-ins;
+- recognisable human characters with readable human geometry and natural silhouettes; approved cast may use single-colour matte materials (white, blue, yellow, red or orange) for clear role coding, but must never be mannequins or display dummies;
 - controlled, restrained materials rather than shiny game-like plastic;
 - cinematic light motivated by the location and time of day;
 - clear compositions with strong foreground, middle-ground, and background separation;
@@ -34,7 +34,7 @@ A scene should never look like an empty room containing a generic stand-in. It s
 
 ### 3.1 Human characters
 
-Use imported, rigged characters as the base. Use full human characters with coherent faces, natural proportions and readable expressions. Establish anonymous roles through wardrobe, camera distance, staging or lighting rather than mannequins or blank display dummies.
+Use imported, rigged characters as the base. Use full human character geometry with natural proportions and coherent faces. For Fern-inspired explanatory scenes, apply a single matte colour across the imported human model to create a clean, colour-coded figure; this is a material treatment, not a mannequin substitute. Keep role continuity through character ID, pose, staging and action.
 
 Character readability comes from:
 - clothing and silhouette: office worker, technician, investigator, commuter, researcher, courier, executive, or other story-specific role;
