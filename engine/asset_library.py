@@ -32,7 +32,7 @@ def get_asset(asset_id: str) -> dict:
 def import_asset(asset_id: str):
     import bpy
     asset = get_asset(asset_id)
-    if asset.get("category") not in {"human", "animal", "vehicle"}:
+    if asset.get("category") not in {"human", "animal", "vehicle", "furniture", "environment", "decor"}:
         raise ValueError(f"Asset category is not permitted by current library policy: {asset.get('category')}")
     if "mannequin" in asset_id.casefold() or "mannequin" in str(asset.get("name", "")).casefold():
         raise ValueError("Mannequin assets are forbidden by the current documentary asset policy")
