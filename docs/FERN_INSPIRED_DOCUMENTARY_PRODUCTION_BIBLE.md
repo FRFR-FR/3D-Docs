@@ -21,20 +21,20 @@ Treat each scene as a miniature documentary reconstruction of a real place, acti
 
 The desired result is **stylized documentary realism**:
 - believable scale, proportions, architecture, furniture, and props;
-- recognisable human silhouettes, with simplified or featureless faces where appropriate;
+- recognisable human people with readable faces, clothing and natural silhouettes; avoid mannequins, blank display dummies and generic stand-ins;
 - controlled, restrained materials rather than shiny game-like plastic;
 - cinematic light motivated by the location and time of day;
 - clear compositions with strong foreground, middle-ground, and background separation;
 - continuous but purposeful camera or character movement;
 - a consistent visual language across every scene in the episode.
 
-A scene should never look like an empty room containing a mannequin. It should look like a specific room that a real person could use, with the correct furniture, clutter, signs of use, lighting sources, and objects needed by the story.
+A scene should never look like an empty room containing a generic stand-in. It should look like a specific room that a real person could use, with the correct furniture, clutter, signs of use, lighting sources, and objects needed by the story.
 
 ## 3. Character design and continuity
 
 ### 3.1 Human characters
 
-Use imported, rigged characters as the base. Prefer faceless or facially simplified people for anonymous reenactments. The absence of facial detail must not make the character feel like a rigid robot.
+Use imported, rigged characters as the base. Use full human characters with coherent faces, natural proportions and readable expressions. Establish anonymous roles through wardrobe, camera distance, staging or lighting rather than mannequins or blank display dummies.
 
 Character readability comes from:
 - clothing and silhouette: office worker, technician, investigator, commuter, researcher, courier, executive, or other story-specific role;
@@ -67,7 +67,7 @@ Use imported clips and retarget them to compatible rigs. Store the clip name, so
 The people and the environment should belong to one art direction. Do not mix a photoreal person with a toy-like room or a glossy game asset with matte architectural models unless the contrast is deliberate.
 
 Recommended material language:
-- skin or mannequin surfaces: matte, soft, with restrained roughness variation;
+- skin surfaces: matte, soft, with restrained roughness variation;
 - clothing: cloth-like roughness, seams and folds where supplied by the imported model, no excessive specular sheen;
 - furniture and architecture: physically plausible roughness, subtle edge wear, believable wood, metal, glass, concrete, and fabric;
 - glass: controlled reflections and transparency so the silhouette remains legible;
