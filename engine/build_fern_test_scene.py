@@ -1,3 +1,4 @@
+# Re-run requested: regenerate the verified human pickup MP4.
 """Build the 10-second human walk-and-pickup scene with physical placement gates."""
 from __future__ import annotations
 import hashlib
