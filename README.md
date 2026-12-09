@@ -56,17 +56,15 @@ This is an actively developed scaffold. GitHub-hosted Actions runners install Bl
 
 Run **Build 10s Documentary Human Pickup Test** from the Actions tab. The workflow
 downloads and verifies the fixed 2K Poly Haven set, then imports the licensed
-**Casual Walker** human asset by tevy.dev (CC0 1.0) and the Poly Haven wooden
+**Mannequin Man** by vinish.dev (CC BY 4.0) and the Poly Haven wooden
 crate (CC0). It builds a separate 10-second 1280×720, 24 fps scene. The intended
 performance is a straight 1.30m forward walk, reach, hand-to-crate contact,
 crate lift and hold.
 
-The character GLB retains the original skinned mesh, humanoid armature and
-embedded animation clips. Texture maps are removed from the converted GLB to
-avoid unsupported KTX2 texture decoding in Blender; material base-colour data,
-mesh geometry, skin bindings and animation channels are retained. The asset
-sync validates the GLB structure, 50+ bone humanoid rig, visible skinned mesh,
-vertex accessors and embedded Walk/Idle clips before Blender import.
+The character GLB retains its skinned mesh and humanoid armature. The sync
+validates the GLB structure, 65-bone Mixamo-compatible rig, visible skinned
+mesh, vertex accessors and animation data. It filters the source file to the
+everyday Walk, Idle and Pick Up clips used by this documentary workflow.
 
 The scene builder aligns the imported +Z forward axis with the +Y travel path,
 normalizes the evaluated character geometry to 1.75m, measures the actual
@@ -88,11 +86,39 @@ and uses FFprobe to verify H.264, 1280×720, yuv420p, 24 fps, 240 decoded frames
 validation report, benchmark image, MP4 and asset provenance are uploaded as a
 14-day artifact.
 
-The imported human is a third-party CC0 asset, not Fern's proprietary model.
-The Poly Haven office/factory assets and crate are CC0. Source URLs, creator,
-licence and SHA-256 records are retained in the asset registry and workflow
-artifact. Existing documentary and other animation outputs are not overwritten;
+The imported human is a third-party CC BY 4.0 asset, not Fern's proprietary
+model. The Poly Haven office/factory assets and crate are CC0. The required
+Mannequin Man credit is retained with the asset registry and provenance
+manifest. Source URLs, creator, licence and SHA-256 records are retained in
+the workflow artifact. Existing documentary and other animation outputs are not overwritten;
 this test writes to `output/fern_character_pickup_test/`.
+
+
+## Fern-inspired production bible and asset library
+
+The detailed visual-production specification is in
+`docs/FERN_INSPIRED_DOCUMENTARY_PRODUCTION_BIBLE.md`. It covers character
+design, imported environments, materials, lighting, shot sizes, lens choices,
+camera movement, pacing, original narration, licensed music, sound design,
+Blender assembly and quality gates.
+
+The asset acquisition plan is in `docs/ASSET_LIBRARY_PLAN.md`. Run
+**Populate licensed 3D documentary asset library** from the Actions tab to
+download and package:
+- up to 32 curated Poly Haven models at a 2K target, with a 120,000-polygon
+  screening budget and CC0 provenance;
+- the faceless Mannequin Man rig, retaining only the Walk, Idle and Pick Up
+  clips needed for documentary actions;
+- three CC BY 4.0 Bake3D sample rigs: Fox, Old Man and T. rex, with their
+  verified embedded everyday clips;
+- the registry, asset index, and per-asset attribution manifest.
+
+The workflow validates SHA-256 hashes, GLB v2 structure, skinning and animation
+metadata, then uploads a ZIP artifact named
+`3D-Docs-Fern-Inspired-Asset-Library` with 14-day retention. Large asset files
+stay outside Git. The library does not yet include a verified rigged vehicle
+with embedded wheel/steering/door animation; static models will not be labelled
+as fully animated vehicles.
 
 ## StykAnimate 2D animation test (separate from Blender)
 
