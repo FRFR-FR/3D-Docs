@@ -276,13 +276,14 @@ def code_records(collection_slug: str, category: str, license_name: str,
                 title = re.sub(r"<[^>]+>", " ", heading_match.group(1))
                 title = " ".join(title.split())
             age = ""
-            if "child" in lower:
+            if "child" in lower or "children" in collection_slug:
                 age = "child"
             elif any(word in lower for word in ("old", "elder")):
                 age = "old"
             elif any(word in lower for word in ("young", "adult")):
                 age = "young" if "young" in lower else "adult"
-            gender = "female" if "female" in lower else ("male" if "male" in lower else "")
+            gender = ("female" if ("female" in lower or "girl" in lower) else
+                      ("male" if ("male" in lower or "boy" in lower) else ""))
             asset_id = f"{folder}_{slug.replace('-', '_')}"
             target = LIBRARY / folder / f"{slug}.glb"
             output.append(model_record(
@@ -314,17 +315,29 @@ def mint_static_records(model_slugs: list[str]) -> list[dict]:
             html = fetch_text(page)
             # Mint publishes the original GLB in the model-viewer src attribute.
             match = re.search(
-                r'<model-viewer[^>]+src=["\\'](https://cdn\\.mint\\.gg/owned-artifacts/[^"\\']+)',
+                r"""<model-viewer[^>]+src=["'](https://cdn\.mint\.gg/owned-artifacts/[^"']+)""",
                 html,
                 flags=re.I,
             )
             if not match:
-                match = re.search(r'https://cdn\\.mint\\.gg/owned-artifacts/[a-f0-9]+', html, flags=re.I)
+                match = re.search(
+                    r"https://cdn\.mint\.gg/owned-artifacts/[a-f0-9]+",
+                    html,
+                    flags=re.I,
+                )
             if not match:
                 raise ValueError("Mint page did not expose its original GLB URL")
             direct_url = match.group(1) if match.lastindex else match.group(0)
             title = slug.replace("-", " ").title()
             target = LIBRARY / "humans" / "mint" / f"{slug}.glb"
+            gender = (
+                "male" if any(x in slug for x in ("boy", "male"))
+                else ("female" if any(x in slug for x in ("girl", "female")) else "")
+            )
+            age_group = (
+                "infant" if any(x in slug for x in ("baby", "newborn"))
+                else ("child" if any(x in slug for x in ("toddler", "boy", "girl", "school")) else "")
+            )
             output.append(model_record(
                 asset_id=f"mint_{slug.replace('-', '_')}",
                 label=title,
@@ -334,9 +347,8 @@ def mint_static_records(model_slugs: list[str]) -> list[dict]:
                 category="human",
                 license_name="CC0 1.0 Universal",
                 creator="Mint Modeler",
-                age_group=("infant" if any(x in slug for x in ("baby", "newborn")) else "child"),
-                gender=("male" if any(x in slug for x in ("boy", "male")) else
-                        ("female" if any(x in slug for x in ("girl", "female")) else "")),
+                age_group=age_group,
+                gender=gender,
                 rig_expected=False,
             ))
             print(f"[asset-ok] mint_{slug}: {target.stat().st_size:,} bytes; static human model")
@@ -344,7 +356,6 @@ def mint_static_records(model_slugs: list[str]) -> list[dict]:
             print(f"[asset-skip] Mint {slug}: {str(exc)[:300]}")
         time.sleep(0.08)
     return output
-
 
 def merge_registry(records: list[dict]) -> None:
     # The registry is deliberately rebuilt from this run. No old furniture,
