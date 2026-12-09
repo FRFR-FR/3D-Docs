@@ -1,4 +1,5 @@
-assets/library/
+# Reusable model binaries are intentionally committed to the public repository.
+# Do not ignore assets/library/.
 references/videos/
 references/frames/
 output/
