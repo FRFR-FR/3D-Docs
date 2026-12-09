@@ -49,7 +49,7 @@ def retain_documentary_clips(path: Path) -> list[str]:
         chunk = data[cursor:cursor + length]
         cursor += length
         if chunk_type == 0x4E4F534A:
-            document = json.loads(chunk.decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+            document = json.loads(chunk.decode("utf-8").rstrip())
         chunks.append((chunk_type, chunk))
 
     if cursor != len(data) or not isinstance(document, dict):
