@@ -14,7 +14,7 @@ Do not treat “free download” as a licence. Check the licence for the exact a
 - Direct model used by the existing sync script: https://models.vinish.dev/animations/mannequin-man.glb
 - Creator: vinish.dev
 - Licence: CC BY 4.0
-- Existing pipeline description: 65-bone, Mixamo-compatible rig and 36 embedded clips, including Walk, Pick Up, and Idle.
+- Existing pipeline description: 65-bone, Mixamo-compatible rig. The importer retains only the everyday Walk, Idle, and Pick Up clips needed for documentary staging.
 - Import path: assets/library/characters/mannequin-man.glb
 - Attribution: Mannequin Man by vinish.dev, https://vinish.dev/free-3d-models/, CC BY 4.0.
 
@@ -37,7 +37,7 @@ Sources:
 
 ## 3. Automatic library population
 
-The new asset-library workflow selects a bounded set of high-download Poly Haven models from these safe, useful scene-building families:
+The new asset-library workflow selects up to 32 high-download Poly Haven models (2K target, 120,000-polygon model budget) from these scene-building families:
 - furniture;
 - nature;
 - lighting;
@@ -47,12 +47,20 @@ The new asset-library workflow selects a bounded set of high-download Poly Haven
 
 It skips assets outside the approved family list, applies a polygon budget, downloads the Blender project and dependencies at a 2K target where available, verifies the downloads, and registers source metadata and hashes.
 
-The workflow also syncs the existing faceless CC BY 4.0 mannequin. It creates:
+The workflow also syncs the existing faceless CC BY 4.0 mannequin and three additional CC BY 4.0 sample rigs from Bake3D:
+
+- **Fox:** 29 bones; walk, tail-wag, and look-around clips; 2K base-colour map.
+- **Old Man:** 27 bones; walk, run, idle, look-around, and intro clips; 2K base-colour map.
+- **T. rex:** 36 bones; walk, idle, look-around, and intro clips; 2K base-colour map.
+
+Bake3D's published asset page provides per-model attribution text and says the GLB includes all listed clips. These are supporting characters rather than exact Fern models; the faceless mannequin remains the closer match for anonymous reenactments. Source page: https://bake3d.ai/free-3d-models. The script inspects each GLB's skin, meshes, node graph, and animation list before registering it.
+
+The workflow creates:
 - assets/asset_registry.json;
 - assets/asset_library_index.json;
 - a compressed library bundle containing the downloaded models, dependencies, mannequin, and licence/provenance records.
 
-The library is intentionally not committed as large binary files to Git. The workflow uses an Actions cache for repeat runs and uploads a temporary asset-library artifact. Re-run the asset-library workflow to refresh the cache and bundle.
+The library is intentionally not committed as large binary files to Git. The workflow uses an Actions cache for repeat runs and uploads a 14-day asset-library artifact. Re-run the asset-library workflow to refresh the cache and bundle.
 
 ## 4. Rigged actors and animal candidates
 
@@ -93,7 +101,7 @@ For every vehicle candidate, record:
 - root motion and scale;
 - whether the asset is a complete vehicle or only a body shell.
 
-Quaternius Cars Pack is a possible static model source: https://quaternius.com/packs/cars.html. Its page lists eight car models and a CC0 licence. Treat it as a model source, not an animation library. The exact downloaded pack and licence file must be retained. The current library workflow does not yet claim to have downloaded or rigged these cars.
+Quaternius Cars Pack is a possible static model source: https://quaternius.com/packs/cars.html. Its page lists eight car models and a CC0 licence. Treat it as a model source, not an animation library. The exact downloaded pack and licence file must be retained. The current library workflow does not yet contain a verified rigged vehicle with embedded wheel/steering/door animation. No static vehicle pack is being presented as an animated vehicle; the vehicle category remains a clearly marked gap until an individual asset's licence, separated wheel geometry, pivots, and motion clips can be validated.
 
 ## 6. Asset folder layout
 
