@@ -1,0 +1,135 @@
+name: Populate licensed 3D documentary asset library
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/populate-asset-library.yml"
+  workflow_dispatch:
+    inputs:
+      model_limit:
+        description: Maximum number of Poly Haven models to fetch (1–32)
+        required: false
+        default: "32"
+        type: string
+      resolution:
+        description: Preferred model resolution
+        required: false
+        default: "2k"
+        type: choice
+        options: ["1k", "2k", "4k"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 3d-docs-asset-library
+  cancel-in-progress: false
+
+jobs:
+  download-verify-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Restore verified asset cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            assets/library/polyhaven
+            assets/library/characters
+          key: 3d-doc-assets-${{ runner.os }}-${{ hashFiles('engine/populate_asset_library.py', 'engine/rigged_character_sync.py', 'engine/character_sync.py', 'engine/polyhaven_sync.py') }}
+          restore-keys: |
+            3d-doc-assets-${{ runner.os }}-
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install asset downloader dependency
+        run: python -m pip install --upgrade "requests>=2.32,<3"
+
+      - name: Check downloader syntax
+        run: |
+          set -euo pipefail
+          python -m py_compile \
+            engine/polyhaven_sync.py \
+            engine/character_sync.py \
+            engine/rigged_character_sync.py \
+            engine/populate_asset_library.py
+          python -m json.tool assets/asset_registry.json > /dev/null
+          echo "Asset pipeline syntax: PASS"
+
+      - name: Download and sanitize the faceless documentary mannequin
+        run: python engine/character_sync.py
+
+      - name: Download verified rigged human and animal assets
+        run: python engine/rigged_character_sync.py
+
+      - name: Populate curated 2K environment and prop collection
+        env:
+          POLYHAVEN_RESOLUTION: ${{ github.event.inputs.resolution || '2k' }}
+          ASSET_LIBRARY_MAX_MODELS: ${{ github.event.inputs.model_limit || '32' }}
+          ASSET_LIBRARY_POLYGON_BUDGET: "120000"
+        run: python engine/populate_asset_library.py
+
+      - name: Verify registry, file hashes, licences, rigs and clip metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+
+          root = Path(".")
+          registry = json.loads(Path("assets/asset_registry.json").read_text(encoding="utf-8"))
+          index = json.loads(Path("assets/asset_library_index.json").read_text(encoding="utf-8"))
+          assets = registry.get("assets", [])
+          ids = [item.get("id") for item in assets]
+          assert len(ids) == len(set(ids)), "Duplicate asset IDs in registry"
+          assert len(assets) >= 12, f"Expected a substantial starter library, got {len(assets)} records"
+
+          for item in assets:
+              for field in ("id", "local_path", "source_url", "creator", "license", "attribution", "sha256"):
+                  assert item.get(field), f"{item.get('id')} missing required metadata: {field}"
+              path = (root / item["local_path"]).resolve()
+              assert path.is_file() and path.stat().st_size > 0, f"Missing/empty file: {item['id']}"
+              digest = hashlib.sha256()
+              with path.open("rb") as stream:
+                  for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                      digest.update(chunk)
+              assert digest.hexdigest() == item["sha256"], f"SHA-256 mismatch: {item['id']}"
+
+          characters = [item for item in assets if item.get("rigged")]
+          assert characters, "No verified rigged characters or animals were registered"
+          for item in characters:
+              assert item.get("animation_clip_count", 0) > 0, f"No animation clips: {item['id']}"
+              assert item.get("animation_clip_names"), f"Missing clip names: {item['id']}"
+
+          bundle = Path("output/asset_library/3D-Docs-Fern-Inspired-Asset-Library.zip")
+          assert bundle.is_file() and bundle.stat().st_size > 100_000, "Asset bundle missing or unexpectedly small"
+          print(f"REGISTRY VERIFIED: {len(assets)} assets; {len(characters)} rigged characters/animals")
+          print(f"INDEX VERIFIED: {index.get('downloaded_model_count', 0)} environment/prop models")
+          print(f"BUNDLE VERIFIED: {bundle.stat().st_size:,} bytes")
+          PY
+
+      - name: Upload the asset library and full provenance manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3D-Docs-Fern-Inspired-Asset-Library
+          path: |
+            output/asset_library/3D-Docs-Fern-Inspired-Asset-Library.zip
+            output/asset_library/ASSET_LICENSES_AND_ATTRIBUTION.txt
+            assets/asset_registry.json
+            assets/asset_library_index.json
+          if-no-files-found: error
+          retention-days: 14
