@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "engine/populate_expanded_asset_library.py"
+      - "engine/populate_external_asset_additions.py"
       - ".github/workflows/publish-expanded-asset-library.yml"
   workflow_dispatch:
 
@@ -33,7 +34,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: assets/library
-          key: expanded-doc-assets-${{ runner.os }}-${{ hashFiles('engine/populate_expanded_asset_library.py', 'engine/populate_human_animal_vehicle_library.py') }}
+          key: expanded-doc-assets-${{ runner.os }}-${{ hashFiles('engine/populate_expanded_asset_library.py', 'engine/populate_human_animal_vehicle_library.py', 'engine/populate_external_asset_additions.py') }}
           restore-keys: |
             expanded-doc-assets-${{ runner.os }}-
             human-animal-vehicle-${{ runner.os }}-
@@ -50,6 +51,7 @@ jobs:
         run: |
           python -m py_compile engine/populate_human_animal_vehicle_library.py
           python -m py_compile engine/populate_expanded_asset_library.py
+          python -m py_compile engine/populate_external_asset_additions.py
           python -m py_compile engine/asset_library.py
 
       - name: Rebuild the existing human, animal and vehicle library
@@ -57,6 +59,9 @@ jobs:
 
       - name: Acquire and label the expanded imported asset collection
         run: python engine/populate_expanded_asset_library.py
+
+      - name: Add rigged solid-colour humans, complete rooms and external high-detail environments
+        run: python engine/populate_external_asset_additions.py
 
       - name: Verify requested additions, metadata, checksums and flat-colour models
         run: |
@@ -94,6 +99,31 @@ jobs:
           for x in humans:
               model = json.loads((root / x["local_path"]).read_bytes()[20:]) if False else None
               assert x.get("material_override") and x.get("display_colour"), f"No flat material: {x['id']}"
+          external = [x for x in items if x.get("batch") == "external-quality-expansion-2026-12-10"]
+          walk_humans = [
+              x for x in items
+              if x.get("category") == "human"
+              and x.get("human_treatment_batch") == "external-quality-expansion-2026-12-10"
+              and x.get("bone_count", 0) >= 20
+              and any(str(c).split("|")[-1].casefold() == "walk" for c in x.get("animation_clip_names", []))
+              and x.get("material_override") and x.get("display_colour")
+          ]
+          rooms = [x for x in external if x.get("subcategory") == "complete-furnished-room"]
+          tevy = [x for x in external if x.get("subcategory") == "high-detail-environment"]
+          assert len(walk_humans) >= 20, f"Need 20+ flat-colour skinned Walk humans; got {len(walk_humans)}"
+          assert {"white", "blue", "yellow", "red", "orange"} <= {x.get("display_colour") for x in walk_humans}, "Missing a solid human colour"
+          assert len(rooms) >= 30, f"Need 30+ new complete furnished rooms; got {len(rooms)}"
+          assert len(tevy) >= 30, f"Need 30+ external high-detail environments; got {len(tevy)}"
+          for x in rooms:
+              assert x.get("triangle_count", 0) >= 10000, f"Room quality threshold failed: {x['id']}"
+              assert x.get("license") == "CC0 1.0 Universal", f"Unexpected room licence: {x['id']}"
+          for x in tevy:
+              assert x.get("triangle_count", 0) >= 7000, f"Environment quality threshold failed: {x['id']}"
+              assert x.get("license") == "CC0-1.0", f"Unexpected environment licence: {x['id']}"
+          print(f"EXTERNAL EXPANSION: {len(external)}")
+          print(f"QUALIFIED FLAT-COLOUR WALK HUMANS: {len(walk_humans)}")
+          print(f"NEW COMPLETE FURNISHED ROOMS: {len(rooms)}")
+          print(f"NEW HIGH-DETAIL TEVY ENVIRONMENTS: {len(tevy)}")
           print(f"ORIGINAL EXPANSION ASSETS: {len(original)}")
           print(f"NEW ADD-ON ASSETS: {len(batch)}")
           print(f"ADD-ON COUNTS: humans={len(humans)} furniture={count('furniture')} vehicles={count('vehicle')} rooms={subcount('complete-room-or-interior')} trees={subcount('trees-and-vegetation')} rocks={subcount('rocks-and-boulders')} greenery={subcount('greenery-and-foliage')}")
