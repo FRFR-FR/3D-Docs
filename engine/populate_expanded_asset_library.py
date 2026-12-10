@@ -126,7 +126,10 @@ def digest(path: Path) -> str:
     return h.hexdigest()
 
 def download(url: str, target: Path) -> None:
-    if not url.startswith("https://cdn.mint.gg/owned-artifacts/"):
+    if not (
+        url.startswith("https://cdn.mint.gg/owned-artifacts/")
+        or url.startswith("https://mint.gg/examples/library-imports/")
+    ):
         raise ValueError(f"Unapproved model URL: {url}")
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.is_file():
@@ -201,15 +204,21 @@ def mint_curated(slug: str, label: str, category: str, subcategory: str,
     response.raise_for_status()
     if "text/html" not in response.headers.get("content-type", "").lower():
         raise ValueError(f"Expected a Mint model page for {slug}")
-    match = re.search(
+    # Mint's current model pages embed the published GLB from
+    # /examples/library-imports/<slug>.glb rather than the older CDN route.
+    # Accept only the two known static model hosts and the GLB path.
+    patterns = [
+        r"""<model-viewer[^>]+src=["'](https://mint\.gg/examples/library-imports/[^"']+\.glb(?:\?[^"']*)?)""",
         r"""<model-viewer[^>]+src=["'](https://cdn\.mint\.gg/owned-artifacts/[^"']+)""",
-        response.text, flags=re.I
-    )
-    if not match:
-        match = re.search(
-            r"https://cdn\.mint\.gg/owned-artifacts/[a-f0-9]+",
-            response.text, flags=re.I
-        )
+        r"""href=["'](https://cdn\.mint\.gg/owned-artifacts/[^"']+)""",
+        r"https://mint\.gg/examples/library-imports/[A-Za-z0-9_./-]+\.glb",
+        r"https://cdn\.mint\.gg/owned-artifacts/[a-f0-9]+",
+    ]
+    match = None
+    for pattern in patterns:
+        match = re.search(pattern, response.text, flags=re.I)
+        if match:
+            break
     if not match:
         raise ValueError(f"Mint page did not expose a direct GLB for {slug}")
     direct_url = match.group(1) if match.lastindex else match.group(0)
