@@ -1,5 +1,5 @@
 3D-Docs Full Documentary Asset Library — Per-Asset Licence and Attribution Register
-Expansion batch: extra-additions-2026-12-10
+Expansion batch: external-quality-expansion-2026-12-10
 Mint catalogue source: https://github.com/mintdotgg/free-3d-models
 The Mint public catalogue README identifies the listed models as CC0 1.0 Universal.
 Original CodeLove models keep the exact MIT or CC0 licence text and attribution inherited from the previous asset registry.
@@ -1539,6 +1539,19 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[mint_environment_conference_room_interior] Conference Room Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/conference-room-interior.glb
+  Source page: https://mint.gg/free-3d-models/conference-room-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/ba5f6d5670b5516338a8d00cbf9028ed3e521109c9c5ed0850500b434e7670d6
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: fac09fcaa8a2a0c3f5712bcaf6a462dd54a23d7bf02135719307fa068bed3067
+  File size: 2094932 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_environment_convenience_store_interior] Convenience Store Interior
   Category: environment; subcategory: complete-room-or-interior
   Local file: assets/library/environments/rooms/convenience-store-interior.glb
@@ -1604,6 +1617,71 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[mint_environment_dining_room_interior] Dining Room Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/dining-room-interior.glb
+  Source page: https://mint.gg/free-3d-models/dining-room-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/5146049e848a5fb292dfed9ed1e5dbab3e7154ff77346becc89ab8aaa4dd6e4d
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 023f447e90d8f0f85ea6c6420107b5add3d24f9c3d2bfa01f4f6d4bcaf5a317c
+  File size: 1729608 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_doctor_consultation_room] Doctor Consultation Room
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/doctor-consultation-room.glb
+  Source page: https://mint.gg/free-3d-models/doctor-consultation-room
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/bf47119596e7eec82c8498e5d10567dc9c1919952f98392697acf384d66c8694
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: e8832743e99142151d01d1e077412cf9e05137fda8e29858baf74dcddc0a33ae
+  File size: 1729976 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_executive_office_interior] Executive Office Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/executive-office-interior.glb
+  Source page: https://mint.gg/free-3d-models/executive-office-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/ec12c192ed3c542d469a1a4ee41fab004e4a456e05260429e16f3c81ca194e52
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: d1f0228d2fe89103442f8479c89cf5dcd8c1da7484982a5005cada890eb96fdc
+  File size: 1510532 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_fast_food_restaurant_interior] Fast Food Restaurant Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/fast-food-restaurant-interior.glb
+  Source page: https://mint.gg/free-3d-models/fast-food-restaurant-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/3d2ff6b17a43bc1c3eefa8b437485238815e56d3a6157a60f11142a91593ce1e
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 551cd760c612a4821eefa73dbcf13547ea7f9bcecad65e224afa87292f69d7c0
+  File size: 1620996 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_football_locker_room] Football Locker Room
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/football-locker-room.glb
+  Source page: https://mint.gg/free-3d-models/football-locker-room
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/f788659c5379b6ec0d371c76911d9fc532eaeb78068f8c4c35d663d101af97a7
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: ca7ff01fdc971073f29656ae803a00989fe442c4409a5baa841bba97ea135ac4
+  File size: 1702432 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_environment_four_way_road_intersection] Four-Way Road Intersection
   Category: environment; subcategory: roads-streets-and-streetlights
   Local file: assets/library/environments/roads/four-way-road-intersection.glb
@@ -1614,6 +1692,32 @@ Retain the provenance and licence entries below with every redistribution.
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
   SHA-256: ab8548309c7cb4038d84153da216f7c3685d1afa446ede4998f710308f07d6c7
   File size: 2183236 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_furnished_living_room] Furnished Living Room
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/furnished-living-room.glb
+  Source page: https://mint.gg/free-3d-models/furnished-living-room
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/2ca400348ac6fab9c80c84c77a45842f505a80451c4020c6082bc403449bdad1
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: f2b36da42cfaf286d9e7a0b793d22537fe309a7e6c6a29fd8aafb93ee8fb0745
+  File size: 1663004 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_gaming_room_setup] Gaming Room Setup
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/gaming-room-setup.glb
+  Source page: https://mint.gg/free-3d-models/gaming-room-setup
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/6521c281da7c412ea68e5b433041a533930cc50c4bd7755d01caf0baedfda800
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: f4eb288893d695d7db2642beb1b827a18b4d9d1492aafe5a26ff1ce95efb1142
+  File size: 1324612 bytes
   Rigged: False; embedded clips: 0
   Material override: not applied
 
@@ -1695,6 +1799,97 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[mint_environment_home_office_room] Home Office Room
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/home-office-room.glb
+  Source page: https://mint.gg/free-3d-models/home-office-room
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/9f03d713b7d8d132aaa0766a52235b8ee9a5ac5aef9def5887459ef0a2c0573d
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 68a7654f5aaddf6508b6ef472c16167d2bd4c6dc73e315caed198e10f741d7cf
+  File size: 1665380 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_home_theater_room] Home Theater Room
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/home-theater-room.glb
+  Source page: https://mint.gg/free-3d-models/home-theater-room
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/7721303fad1c4e8698a02785d989df1eeb4db3f0353371fac5d67cf2c110c39d
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 71760f2fa0180f171662045bffac9d5ef986c4ffc1049882b28bbb87465733aa
+  File size: 1332748 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_hotel_lobby_interior] Hotel Lobby Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/hotel-lobby-interior.glb
+  Source page: https://mint.gg/free-3d-models/hotel-lobby-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/92dfd7f8a56ecd9d8d024b88ba4554fe34d184757886b1fc9b1c10d034a7b196
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 5eefda4b665fa44ac3d0280923f6030956b584fd1626e6ac987b9d851f5fee4f
+  File size: 2059364 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_hotel_room_interior] Hotel Room Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/hotel-room-interior.glb
+  Source page: https://mint.gg/free-3d-models/hotel-room-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/fe8f0942a2eef9d74d2398e7088d887972f34974129111421ad3d17c7dcab536
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 28fd7acf3932402f58d548f5a7ee77cf813c0f871ee38cdd2d49c57a1056be2b
+  File size: 1342816 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_indian_pooja_room_interior] Indian Pooja Room Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/indian-pooja-room-interior.glb
+  Source page: https://mint.gg/free-3d-models/indian-pooja-room-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/6c567b8728daa7513e302fcbd2c48686363c166868c1bec5f4d94d95d5ec4548
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 3ca1399e10c1350c6719d8bdc72e3a2f627c9b908b506fe1c265a12a2d788803
+  File size: 1891884 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_industrial_control_room] Industrial Control Room
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/industrial-control-room.glb
+  Source page: https://mint.gg/free-3d-models/industrial-control-room
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/bc224df62ee02d1ed9e6e27b64da2cfc08b7d2b213c5a4e2624a9ddeabf9e999
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 837d8a2bb1e8e755d0a181f47b2738bed7f29fc762ebd16b8becdd4aec561574
+  File size: 2058052 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_intensive_care_unit_room] Intensive Care Unit Room
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/intensive-care-unit-room.glb
+  Source page: https://mint.gg/free-3d-models/intensive-care-unit-room
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/f06cff57590d9aec721086d3414cc3eff4fbaf99b6cc65d71dc660c54c04a9aa
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 271adfc2732a4e820c0768092c23f16dae2b58b80126e7751536d644cfd90a19
+  File size: 1634024 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_environment_japanese_maple_tree] Japanese Maple Tree
   Category: environment; subcategory: trees-and-vegetation
   Local file: assets/library/environments/mint_trees/japanese-maple-tree.glb
@@ -1705,6 +1900,45 @@ Retain the provenance and licence entries below with every redistribution.
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
   SHA-256: fc869c25d0436fc1f9bc97ba6c649dde45ac5a7cd5c15080486cab6eaa813b5e
   File size: 2909848 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_japanese_tatami_room] Japanese Tatami Room
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/japanese-tatami-room.glb
+  Source page: https://mint.gg/free-3d-models/japanese-tatami-room
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/86f32d655e6857ab0049a343938d418c303b70de8b47710e15ef439c033c6b1d
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 6a204f00034d3b0fa43cf3195c0721223f66d02792236f8630d27eddfd32d09a
+  File size: 2046820 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_kebab_shop_interior] Kebab Shop Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/kebab-shop-interior.glb
+  Source page: https://mint.gg/free-3d-models/kebab-shop-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/610038a29aa60d0b5e39ec9f7a31e411514f5c98185b8b233219b3bed7af36c8
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: ef3d0140e107011f2a11402932a3675992489b0df08ffc54e9ae7d5a8fa4adca
+  File size: 1816648 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_laundry_room_interior] Laundry Room Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/laundry-room-interior.glb
+  Source page: https://mint.gg/free-3d-models/laundry-room-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/99161e8163644c3c61f666d5d0fae7d632ec6f34c910758b8122df88c79cf216
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 416b77db825979975756bf847d62d510b95a0cebad79f5e6ecb043891509db36
+  File size: 1734996 bytes
   Rigged: False; embedded clips: 0
   Material override: not applied
 
@@ -1747,6 +1981,71 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[mint_environment_medieval_throne_room] Medieval Throne Room
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/medieval-throne-room.glb
+  Source page: https://mint.gg/free-3d-models/medieval-throne-room
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/d7e93c1df9b66af86a5fcb1c0edc9a32e4e91fe42185b2a0bf5746a7cae40bb3
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: f208f75ade664197b2fdc11c63d933d3cee38df99700fccdf612e1803be99327
+  File size: 1654688 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_modern_classroom_interior] Modern Classroom Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/modern-classroom-interior.glb
+  Source page: https://mint.gg/free-3d-models/modern-classroom-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/2c9fadd778618547010b4120c4a5027deaf471361808e086936bf2ebd973195e
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: f9e57dc5d7bc20e86af194f26063d605db84377916903cd43e499bd9500c2361
+  File size: 2210892 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_modern_kitchen_interior] Modern Kitchen Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/modern-kitchen-interior.glb
+  Source page: https://mint.gg/free-3d-models/modern-kitchen-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/ef69d9bb170bb540c6add486e81a9391148385aaee7b33f8cc339bbefd8cc800
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: cf3abbbfa860ff7e431fc75f8cd3acd2f11f846ef5e3d90431c5f4eaca342e6d
+  File size: 1214432 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_modular_kitchen_interior] Modular Kitchen Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/modular-kitchen-interior.glb
+  Source page: https://mint.gg/free-3d-models/modular-kitchen-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/6b7c6feb80681fa99e1a7ab09de1ee5c03947c19be2defd44a17ba6de5366922
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 0c5f81b3cf9f30095338c64194c7268790eee13f2b00ae5f24c66fa01729aa73
+  File size: 1529328 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_moroccan_house_interior] Moroccan House Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/moroccan-house-interior.glb
+  Source page: https://mint.gg/free-3d-models/moroccan-house-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/15cde896ea609e1cea2454281859e94d004a8d822c725ee0dfb1dc218b6caee5
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 37b1bffb74c64d06112782558b69102385c83ccba6345bc89191facd1630a3b9
+  File size: 1643584 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_environment_mossy_boulder] Mossy Boulder
   Category: environment; subcategory: rocks-and-boulders
   Local file: assets/library/environments/mint_rocks/mossy-boulder.glb
@@ -1760,6 +2059,19 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[mint_environment_music_recording_studio] Music Recording Studio
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/music-recording-studio.glb
+  Source page: https://mint.gg/free-3d-models/music-recording-studio
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/73b18813c451a3e0cce93ae3df688f555de62504a5f798079c591ed820ca4398
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: d199af1050f858fe3fa04f46cbfc0e79b7d40e9a743f8a971fd0564749f05d7f
+  File size: 1394264 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_environment_oak_tree] Oak Tree
   Category: environment; subcategory: trees-and-vegetation
   Local file: assets/library/environments/mint_trees/oak-tree.glb
@@ -1770,6 +2082,32 @@ Retain the provenance and licence entries below with every redistribution.
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
   SHA-256: 0d225d2ddde30fa95b86b604a5c776879881bdf8a343aa989ca99c6effad4b3c
   File size: 3518144 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_office_reception_lobby] Office Reception Lobby
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/office-reception-lobby.glb
+  Source page: https://mint.gg/free-3d-models/office-reception-lobby
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/b57f54eaa83a40a2c08fe30acc5cc2b66eade6dcb8a8a13e8ceac9c7b9a66141
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 6e6bc63b27719cc2eccaecba6e4e8befb414688e47ba1ed55fb52af11d7f1d69
+  File size: 1173860 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_open_plan_office_interior] Open Plan Office Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/open-plan-office-interior.glb
+  Source page: https://mint.gg/free-3d-models/open-plan-office-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/7f74bae47c1a9b30bff91277e3c014c553c52c75c209c8ba379250e6aafa0b64
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: fe806afa6915f37ce9a28a9c32048ff78a1c318aa398d0a745a4dc93da5f4f28
+  File size: 2308540 bytes
   Rigged: False; embedded clips: 0
   Material override: not applied
 
@@ -1825,6 +2163,175 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[mint_environment_ramen_shop_interior] Ramen Shop Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/ramen-shop-interior.glb
+  Source page: https://mint.gg/free-3d-models/ramen-shop-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/4887e3f59b7f07f7ead0d1f9d9cce425d6ae1d66facad32d6f174da065519154
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: c5594f6f6d54e593f00cb15d441857e67aaa8d9e98e5b7cb5f7537d157c5680e
+  File size: 1740148 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_restaurant_interior] Restaurant Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/restaurant-interior.glb
+  Source page: https://mint.gg/free-3d-models/restaurant-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/74f00ba373f7cb2bd3c018b7b4576889e60d43d066f27a97694562eb0d91fce2
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 21ea03712f9cfe9e4b88e4de69f57a86b620b078a37fac3e8167e34c5daed42b
+  File size: 2513696 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_restaurant_kitchen_interior] Restaurant Kitchen Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/restaurant-kitchen-interior.glb
+  Source page: https://mint.gg/free-3d-models/restaurant-kitchen-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/4176320ce9cc63d682ac925b1f2fdcbe79e52d6a53863cd91800c66ac712e975
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 7cf9f07fc8b46225282cde07324377c24fec7188032ad4f9005b7e450e230d3c
+  File size: 1811384 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_retro_diner_interior] Retro Diner Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/retro-diner-interior.glb
+  Source page: https://mint.gg/free-3d-models/retro-diner-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/51bbede15efa200d252ab32f093f5ac07a81cf8ac802abd3cb128ffe9b696fbc
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 8936281dd5d37032dc72314ab2b134d5897a2c1896e009927e0c92c93be62967
+  File size: 1748744 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_school_cafeteria_interior] School Cafeteria Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/school-cafeteria-interior.glb
+  Source page: https://mint.gg/free-3d-models/school-cafeteria-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/392241ba582cedfb9262e9b085b19a8c3b231159d77123d7e35ae5f429f6459c
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 9e8e52bab439ccf1d0a98081ac7255889c630e745cefa39edbfc4cdabd749467
+  File size: 2007420 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_school_classroom_interior] School Classroom Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/school-classroom-interior.glb
+  Source page: https://mint.gg/free-3d-models/school-classroom-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/da88ece85ca4f2315fc245d8c0b10b480313d8d9e76ceacf9b5c56f8a2e5fe51
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: a6b83c179714cd1ae04235b96c903cc33afee6cd450729825be650d9103a9944
+  File size: 1664068 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_school_computer_lab] School Computer Lab
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/school-computer-lab.glb
+  Source page: https://mint.gg/free-3d-models/school-computer-lab
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/53a1f024cc44628b226ea0215abff0950ffb3fe5de2a2d62273bd08bce60436d
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: a558f0663c1c0828300887055c224ff9777781ba2d00d653a1b3f0154cee0489
+  File size: 1707080 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_sci_fi_corridor_section] Sci-Fi Corridor Section
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/sci-fi-corridor-section.glb
+  Source page: https://mint.gg/free-3d-models/sci-fi-corridor-section
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/38bedae9f795624b6132615f4491b61389d7d84deabfc6c5217b660badca6e88
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 0246502e8adeb2e6ca3505ef8d993f7a910196380d92039f067984bf22470311
+  File size: 1859992 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_sci_fi_laboratory_room] Sci-Fi Laboratory Room
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/sci-fi-laboratory-room.glb
+  Source page: https://mint.gg/free-3d-models/sci-fi-laboratory-room
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/790d4405468a8bdb435f4b85349b12e7f27a9ff7b551b81b75ee7843e3cacf8d
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 74cf183cd585ec25692263a793070234144985c23232a0f206f784cc3724d83b
+  File size: 1829552 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_sci_fi_room_interior] Sci-Fi Room Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/sci-fi-room-interior.glb
+  Source page: https://mint.gg/free-3d-models/sci-fi-room-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/55da8ebfb74e2b9b6c85e895a29854edf4aec89a6e7f825a87fa90401f0e117d
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 4e1baf0af362fd0b1a1c393d4dc1ce0de722f65e82beb9bb2d47d517cec1d99b
+  File size: 1561348 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_server_room_interior] Server Room Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/server-room-interior.glb
+  Source page: https://mint.gg/free-3d-models/server-room-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/575eb8d8e0adfba71939fa591cd6395505f692396f2fdbd9de589fea3bfab1ea
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 75ec2418ae29b7365f35249feabb432ce2aa1baae12644d54f2ff35fe35b0fec
+  File size: 1574704 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_shopping_mall_atrium_interior] Shopping Mall Atrium Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/shopping-mall-atrium-interior.glb
+  Source page: https://mint.gg/free-3d-models/shopping-mall-atrium-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/902738b15949a59d1e7620598814e95eabc39d7ad40a000125ba2f6a8f639935
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 49b6e08e86c0c4e211544b381094121a8af12c2a39ad845ec7d8a4700636a644
+  File size: 1680592 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_spaceship_cockpit_interior] Spaceship Cockpit Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/spaceship-cockpit-interior.glb
+  Source page: https://mint.gg/free-3d-models/spaceship-cockpit-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/07ee8332294177a1a6919dac4a7b5d1faf7876e23190ffc5431a76948aef6dd3
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: e9ff97cefc0cc975516249fdc88b1ddf20edfc4db74bd30c5c869f73fa17193c
+  File size: 1535344 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_environment_steel_highway_guardrail] Steel Highway Guardrail
   Category: environment; subcategory: roads-streets-and-streetlights
   Local file: assets/library/environments/roads/steel-highway-guardrail.glb
@@ -1838,6 +2345,58 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[mint_environment_studio_apartment_interior] Studio Apartment Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/studio-apartment-interior.glb
+  Source page: https://mint.gg/free-3d-models/studio-apartment-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/24669d3bf37b94952aa3c6b4116bc44a13a0056e7d755aec6e33d946967569b8
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 1ae1b2cfe8bc9a9c719ab37f5ae6a08b75ca5f4d38feb7defaca6d7ef2a178bd
+  File size: 1832952 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_supermarket_interior] Supermarket Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/supermarket-interior.glb
+  Source page: https://mint.gg/free-3d-models/supermarket-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/c37ed9ebbdc45270154ee21eabdcfa994e2aec05577bf25c7884c2b8e17a11ca
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: cf2e4462275c6e245e7bc3d8162bd532d62dfb6083bc524d92e33df2e6eaf425
+  File size: 2275196 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_turkish_bath_hammam_interior] Turkish Bath Hammam Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/turkish-bath-hammam-interior.glb
+  Source page: https://mint.gg/free-3d-models/turkish-bath-hammam-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/ad89c63ee9d71b464cdaaf4552729a02177c84a8155b1a0795cf042b63efbda9
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 1593784b2f9e9b07ef9314ae41122e4d2362116bcef8c7d29a0d22f92b35b369
+  File size: 1912660 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_woodworking_workshop_interior] Woodworking Workshop Interior
+  Category: environment; subcategory: complete-furnished-room
+  Local file: assets/library/environments/rooms/mint_realistic/woodworking-workshop-interior.glb
+  Source page: https://mint.gg/free-3d-models/woodworking-workshop-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/bb973f86db5872c12e1813220b82bb10d9c4c4678b0769273cc2b9edac034d08
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 36a72555b6f7fdff23cd4474bedcbc272b8816a7069b8289230b02de102040f3
+  File size: 1927160 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_environment_zebra_crossing_road_section] Zebra Crossing Road Section
   Category: environment; subcategory: roads-streets-and-streetlights
   Local file: assets/library/environments/roads/zebra-crossing-road-section.glb
@@ -1848,6 +2407,474 @@ Retain the provenance and licence entries below with every redistribution.
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
   SHA-256: 631146c2720524e455237cc99b977ee890befd7ed6849133d223b70d46aff12d
   File size: 1606916 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_aircraft_hangar] Aircraft Hangar
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/aircraft-hangar.glb
+  Source page: https://tevy.dev/models/aircraft-hangar
+  Direct model URL: https://tevy.dev/models/aircraft-hangar/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 6d3f1e75ddaf448ff35dc1031f47016e2f878d0cb87a8ec0e5699970b370297d
+  File size: 2957104 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_apartment_block] Apartment Block
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/apartment-block.glb
+  Source page: https://tevy.dev/models/apartment-block
+  Direct model URL: https://tevy.dev/models/apartment-block/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: cff5187f528375175410f81a3ca0a24c66f7aba1a03dff066c75fdb554f5f2b1
+  File size: 1231140 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_bumper_cars] Bumper Car Pavilion
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/bumper-cars.glb
+  Source page: https://tevy.dev/models/bumper-cars
+  Direct model URL: https://tevy.dev/models/bumper-cars/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 2f97c09f364787746e72db111161b4ec4e15d97941274b0171262f0764222e22
+  File size: 2888196 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_carousel] Carousel
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/carousel.glb
+  Source page: https://tevy.dev/models/carousel
+  Direct model URL: https://tevy.dev/models/carousel/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 7f994df1c5050176e162699f3122b36df61aa725eead55e24e1b6d7682cdb7af
+  File size: 2790588 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_castle_keep] Castle Keep
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/castle-keep.glb
+  Source page: https://tevy.dev/models/castle-keep
+  Direct model URL: https://tevy.dev/models/castle-keep/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: e28e3d31fd547cafc484e453d384f30554d82c55bd98535308b4c844ac8411e0
+  File size: 3769760 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_concert_stage] Concert Stage
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/concert-stage.glb
+  Source page: https://tevy.dev/models/concert-stage
+  Direct model URL: https://tevy.dev/models/concert-stage/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 9ea5cbb4c0d51f316931eef7646b10818a2f9d6f2970d8c3369b306b68332157
+  File size: 1406172 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_concrete_frame_build] Building Under Construction
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/concrete-frame-build.glb
+  Source page: https://tevy.dev/models/concrete-frame-build
+  Direct model URL: https://tevy.dev/models/concrete-frame-build/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: d1b726360f4aeddbdd1783e25af2816c33c3a2a65b1e9e245863f13ff91ab2c0
+  File size: 2920976 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_cooling_tower] Cooling Tower
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/cooling-tower.glb
+  Source page: https://tevy.dev/models/cooling-tower
+  Direct model URL: https://tevy.dev/models/cooling-tower/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 6aad726051a7f7ffc95c387108b4c099fff40567e96a2be9b988831ce41c15b5
+  File size: 1551468 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_drop_tower] Drop Tower
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/drop-tower.glb
+  Source page: https://tevy.dev/models/drop-tower
+  Direct model URL: https://tevy.dev/models/drop-tower/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 0a95e91fc61863efb50886caa869a3f8eb55b2742da7b6cc14ae4c537a270616
+  File size: 2709408 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_factory_hall] Factory Hall
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/factory-hall.glb
+  Source page: https://tevy.dev/models/factory-hall
+  Direct model URL: https://tevy.dev/models/factory-hall/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: eae18e00e97e17b09357a32b55802f965c93f48888cdc2e619a4c9dddf93107d
+  File size: 2793696 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_gas_tanks] Gas Storage Tanks
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/gas-tanks.glb
+  Source page: https://tevy.dev/models/gas-tanks
+  Direct model URL: https://tevy.dev/models/gas-tanks/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 8e19faf5b217b5af97ab532ca2bc4a0d7c662953625ad59127d2d13903706184
+  File size: 1369236 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_gatehouse] Castle Gatehouse
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/gatehouse.glb
+  Source page: https://tevy.dev/models/gatehouse
+  Direct model URL: https://tevy.dev/models/gatehouse/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 7a66b6cd6791c20143d0375bd95be2961ea65f056d77638337bc2d29e135413f
+  File size: 2560812 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_general_store] General Store
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/general-store.glb
+  Source page: https://tevy.dev/models/general-store
+  Direct model URL: https://tevy.dev/models/general-store/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 0f7104b2d480860721fd97e99b79f8d4d7a52501ce4793ee50d25455b9e8e5dc
+  File size: 2803628 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_grain_silos] Grain Silo Set
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/grain-silos.glb
+  Source page: https://tevy.dev/models/grain-silos
+  Direct model URL: https://tevy.dev/models/grain-silos/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: f3446723ab53c86f61db6c157c371c184a234263a7735e75127fc3b113144aa0
+  File size: 1881268 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_harbour_crane] Harbour Container Crane
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/harbour-crane.glb
+  Source page: https://tevy.dev/models/harbour-crane
+  Direct model URL: https://tevy.dev/models/harbour-crane/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 24f133175c2e85914ca3b65ea3fa29a7313979b75d3bc4a0ba5ff98f652f69c9
+  File size: 2685280 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_harbour_office] Harbour Control Office
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/harbour-office.glb
+  Source page: https://tevy.dev/models/harbour-office
+  Direct model URL: https://tevy.dev/models/harbour-office/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 49ce65265627397c8d18da916cedba05bff8d1e5697e522a10b54886641d5139
+  File size: 2235228 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_hospital_building] Hospital Building
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/hospital-building.glb
+  Source page: https://tevy.dev/models/hospital-building
+  Direct model URL: https://tevy.dev/models/hospital-building/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 61963790c1bee8ee173889e39e157d473c101ebf0a14d5c1b93fd75ba3fab718
+  File size: 2915264 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_korean_apartment_tower] Korean Apartment Tower
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/korean-apartment-tower.glb
+  Source page: https://tevy.dev/models/korean-apartment-tower
+  Direct model URL: https://tevy.dev/models/korean-apartment-tower/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 34d3349f42b7f38dba31de58ff65a139bb7ed1ab9180783bff1b825b74a565e2
+  File size: 1316592 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_korean_villa_block] Korean Villa Block
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/korean-villa-block.glb
+  Source page: https://tevy.dev/models/korean-villa-block
+  Direct model URL: https://tevy.dev/models/korean-villa-block/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: c0cfc97d7832251d76564af73a9419f7250aee2afb79c0063890b48452f7701b
+  File size: 874968 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_office_tower] Office Tower
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/office-tower.glb
+  Source page: https://tevy.dev/models/office-tower
+  Direct model URL: https://tevy.dev/models/office-tower/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: d097adfb71480ac1d730a8eb02afe7368643e6453c056004b7aaa29ec723a33e
+  File size: 1087096 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_pencil_building] Pencil Building
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/pencil-building.glb
+  Source page: https://tevy.dev/models/pencil-building
+  Direct model URL: https://tevy.dev/models/pencil-building/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 183f94c3530e33a6856454687de626abf687de2a1cb839ef5294e04d7cf62357
+  File size: 906664 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_power_pylon] High-Voltage Pylon
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/power-pylon.glb
+  Source page: https://tevy.dev/models/power-pylon
+  Direct model URL: https://tevy.dev/models/power-pylon/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 2cfb8be2848dc4c3145123f3528b05c206a93b6667c6d166042f577927a4dbb2
+  File size: 983788 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_primary_crusher] Primary Crusher Plant
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/primary-crusher.glb
+  Source page: https://tevy.dev/models/primary-crusher
+  Direct model URL: https://tevy.dev/models/primary-crusher/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: c5694d38022a24a9df1652779a54fb4fac8843a1c9379d97f808c43ef9e4ddb9
+  File size: 6656920 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_public_housing_slab] Public Housing Slab
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/public-housing-slab.glb
+  Source page: https://tevy.dev/models/public-housing-slab
+  Direct model URL: https://tevy.dev/models/public-housing-slab/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 075f7cbdefcd4b5c9b2e7e87bb023cd9a7cb3c04202c6c8f44545e0529ac83f6
+  File size: 1309248 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_railway_station] Country Railway Station
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/railway-station.glb
+  Source page: https://tevy.dev/models/railway-station
+  Direct model URL: https://tevy.dev/models/railway-station/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 5059ce5bb989441a6df9c067bac8bd08c2b5958f8a78d99460cc63e978041067
+  File size: 2921412 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_refinery_unit] Refinery Column Unit
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/refinery-unit.glb
+  Source page: https://tevy.dev/models/refinery-unit
+  Direct model URL: https://tevy.dev/models/refinery-unit/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 13e87cdacbc520af7ae6a3645af1279649724e3cc22b59f609036e461c129bae
+  File size: 1396816 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_scifi_hangar] Sci-Fi Hangar Bay
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/scifi-hangar.glb
+  Source page: https://tevy.dev/models/scifi-hangar
+  Direct model URL: https://tevy.dev/models/scifi-hangar/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: f6eef55e0c96972ab5f0078568352ce7b48cc5faae65f294543da23114b40c67
+  File size: 1161940 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_scifi_reactor_room] Sci-Fi Reactor Room
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/scifi-reactor-room.glb
+  Source page: https://tevy.dev/models/scifi-reactor-room
+  Direct model URL: https://tevy.dev/models/scifi-reactor-room/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 024ee9f4ef58417c17b456156ecc2ff5fbd746f1453a13e1429c8749d055478f
+  File size: 1182116 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_scrap_shanty] Scrap Shanty
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/scrap-shanty.glb
+  Source page: https://tevy.dev/models/scrap-shanty
+  Direct model URL: https://tevy.dev/models/scrap-shanty/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: be31326d86981fc7b0297122179dea28efea19c442ac4910981209e3db72d95a
+  File size: 2324928 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_substation] Electrical Substation
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/substation.glb
+  Source page: https://tevy.dev/models/substation
+  Direct model URL: https://tevy.dev/models/substation/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: c0238eabbe4d6de1e295da260b3c75965c648c45ce0fc26b0cd4827c3baef6c4
+  File size: 2316704 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_tower_crane] Tower Crane
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/tower-crane.glb
+  Source page: https://tevy.dev/models/tower-crane
+  Direct model URL: https://tevy.dev/models/tower-crane/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: c76941cfc61e88f12e64027a92123fd15ac2bd5d36aab5f3ed1f7772a0d36ac7
+  File size: 2590872 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_town_hall] Town Hall
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/town-hall.glb
+  Source page: https://tevy.dev/models/town-hall
+  Direct model URL: https://tevy.dev/models/town-hall/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 454aba026510dcd974a323d24eaa8ef762eada742ab30ab08f587eebae162506
+  File size: 2102328 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_turntable] Locomotive Turntable
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/turntable.glb
+  Source page: https://tevy.dev/models/turntable
+  Direct model URL: https://tevy.dev/models/turntable/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 59e53804f0e590b136e52cc1ceeec9f3057e722aaeb4bd5b18c032b6c7292b34
+  File size: 2547476 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_warehouse] Steel Warehouse
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/warehouse.glb
+  Source page: https://tevy.dev/models/warehouse
+  Direct model URL: https://tevy.dev/models/warehouse/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: f7da94e750c5a78e043a320b79ec84b7a31a7018fa66c4ab8c67ce759c845e24
+  File size: 2612728 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_watchtower_scrap] Scrap Watchtower
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/watchtower-scrap.glb
+  Source page: https://tevy.dev/models/watchtower-scrap
+  Direct model URL: https://tevy.dev/models/watchtower-scrap/v1/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: f4e9e5bba98a9a2a4435eadeecd92f71503e024c8938a153d26a94632df03731
+  File size: 2115608 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[tevy_environment_workshop_building] Car Workshop
+  Category: environment; subcategory: high-detail-environment
+  Local file: assets/library/environments/tevy/workshop-building.glb
+  Source page: https://tevy.dev/models/workshop-building
+  Direct model URL: https://tevy.dev/models/workshop-building/v2/lod0.glb
+  Creator / source: Tevy CC0 3D model library; original author metadata remains with the source record.
+  Licence: CC0-1.0
+  Attribution: CC0-1.0. Attribution is not required; source provenance is retained in this registry.
+  SHA-256: 2b279ee1eb96474d966e331609f6799712482cd96d18ab999836b27d7675aa67
+  File size: 2469128 bytes
   Rigged: False; embedded clips: 0
   Material override: not applied
 
@@ -3029,10 +4056,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 974afdab6e219b1709c7a4b0033efb1a4734f7bcaba056dc3af79b27203d3b6b
-  File size: 218600 bytes
+  SHA-256: 88f1de05506a12fcccc1d5731698039bdbbf8784fc1ff01e380d52d3fe74d88c
+  File size: 217320 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_casual2_male] Casual2 Male
   Category: human; subcategory: 
@@ -3042,10 +4069,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: db1bebbfac3a2e13e301ee999d97bddb332b4dc1dcfa015f9e823e7a3a458c3c
-  File size: 180212 bytes
+  SHA-256: b4e3ad55c15e61980313aa8ba81f444d7f3f92472a008062364dbc73c84742d7
+  File size: 178932 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_casual3_female] Casual3 Female
   Category: human; subcategory: 
@@ -3055,10 +4082,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 07859c0b644b494ced75e173b480719eccf44aa24d87a0055412a892e5136eaf
-  File size: 236760 bytes
+  SHA-256: f08ea9ff869665d2bdb6b542a8cb20486b0ebcf409f045305cf04a2ab8abd2f4
+  File size: 235480 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_casual3_male] Casual3 Male
   Category: human; subcategory: 
@@ -3068,10 +4095,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 0e989861ec4403a93e219681f9f3f5f3ebe244941e730df6fbf49b1eba5be5aa
-  File size: 198592 bytes
+  SHA-256: 7170e46b5a52f6a8977b682332683835b67b224889d21107d3be342e0656ce52
+  File size: 197316 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_casual_bald] Casual Bald
   Category: human; subcategory: 
@@ -3081,10 +4108,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 9d6639f4df57cf341d23976b9705439414c90404e44f931a5bbca2c25e32412b
-  File size: 166904 bytes
+  SHA-256: 568fcfaba2794c9cb1f7ab2dadfcb5ac6f73c38a03b6753590585da6030ddb9a
+  File size: 165864 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_casual_female] Casual Female
   Category: human; subcategory: 
@@ -3094,10 +4121,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 65a54ae2000959e7cd221de00f863e454de0c4dd86a3d99d78eedd842e2680c4
-  File size: 217864 bytes
+  SHA-256: 5479cb0f3420309f4dbb704a6274a5edb8de8273d3070913ba28221ac6473d32
+  File size: 216580 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_casual_male] Casual Male
   Category: human; subcategory: 
@@ -3107,10 +4134,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: db37b81c2c93f8b8d586e5b6ff78cb1b3dec0192e5f00c326e9024f68239c057
-  File size: 215548 bytes
+  SHA-256: de0a958b30b8be81b96e071afbdaa7afd385dab73e346b15ceeea4c04706d701
+  File size: 214268 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_chef_female] Chef Female
   Category: human; subcategory: 
@@ -3120,10 +4147,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 545fc416c70ec1951ec89060ad0e02991b37e24889a37aea93db5a6003e43b41
-  File size: 240700 bytes
+  SHA-256: 840fc118a1379bb35181752cadccbc34e35847e6f38a162069488558db3cca79
+  File size: 239424 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_chef_male] Chef Male
   Category: human; subcategory: 
@@ -3133,10 +4160,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 8be3dd645dbd3cd0c120e2b4fdfad8042d1d741bbb5b717a8ca5fe1e85a5b0f8
-  File size: 205916 bytes
+  SHA-256: 79d38990313a59b3f63ffccc6e2c025f93f980275f0ab5b8bec7c8654a346a6e
+  File size: 204640 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_cowboy_female] Cowboy Female
   Category: human; subcategory: 
@@ -3146,10 +4173,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: dd1392f2f2952698d285da7180d851d34320d74715e42ff33cb2902b6f4d1c9d
-  File size: 226548 bytes
+  SHA-256: 2dc0e8d9e21c89767c7b0b63ed1d847dbb7245e6b52bb920bdabf86be09efbc0
+  File size: 224540 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_cowboy_male] Cowboy Male
   Category: human; subcategory: 
@@ -3159,10 +4186,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 5d3d0e48fa56062f7b3abf3fd6298201be0ac6f30cbca67d0789fd41bda34536
-  File size: 186800 bytes
+  SHA-256: 0c883648c09ea983974639d8f068d4ffea0c7924ba3f3397577c075660488bd7
+  File size: 185028 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_doctor_female_old] Doctor Female Old
   Category: human; subcategory: 
@@ -3172,10 +4199,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 66c01bb1ab9a958fd5d36258b844fcef446058581ff77df539a6f02d67a367c0
-  File size: 219708 bytes
+  SHA-256: 8b603dbfb00d477204ae96e3ec3a10311ffbb9fcdc57ef57843df114aeaee9d5
+  File size: 218440 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_doctor_female_young] Doctor Female Young
   Category: human; subcategory: 
@@ -3185,10 +4212,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 1f3898bddc6995d62487513a7c937005f84cd91ff69f36c1bc540ff95c97e783
-  File size: 237036 bytes
+  SHA-256: ad557f087daf4850de6d37c8df1c19a5d931bb2d75f8ad6582b3b9b166296d03
+  File size: 235760 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_doctor_male_old] Doctor Male Old
   Category: human; subcategory: 
@@ -3198,10 +4225,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: a0579fb2d893250e0deb3227bb06b63ef957d6c08a37d904834a35790a9a95bf
-  File size: 200864 bytes
+  SHA-256: ced4d87643c8d44d2c865983db3f97e1a3a2351b4073e8b4c5375da7299062ef
+  File size: 199592 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_doctor_male_young] Doctor Male Young
   Category: human; subcategory: 
@@ -3211,10 +4238,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 4346ccdc835644005271d42e91d6818128d52c03c7a054f5937ed15b655b06c5
-  File size: 217660 bytes
+  SHA-256: 010bf17325e55867780ca120069ebb9f6b2e94a7e3e1d3261f33d6c4540fbaa2
+  File size: 216384 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_kimono_female] Kimono Female
   Category: human; subcategory: 
@@ -3224,10 +4251,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 9017036aab99bcaf140f01acf51d7f213a9597132ac6a4d4f13252d43958f683
-  File size: 242840 bytes
+  SHA-256: 5772dd08832377adff2a59bf5b8894a642a513e5daa007fafd2f8d7f3dbde818
+  File size: 241800 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_kimono_male] Kimono Male
   Category: human; subcategory: 
@@ -3237,10 +4264,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 8f4b1f9c766d130776881b7c5fc9c18a403f099da272584174359d1b2fcb0198
-  File size: 166688 bytes
+  SHA-256: cfb61f2bfe3cb2f0adfa3753a69ad52b779ac1c089ae3461518f35cf2a3ccaef
+  File size: 165888 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_old_classy_female] Old Classy Female
   Category: human; subcategory: 
@@ -3250,10 +4277,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: e3a34523799d38e661425764cd733b39a126c3a06e0dcd0e1bf1867821cc736b
-  File size: 224720 bytes
+  SHA-256: 64329d70539e45f1c384086dc88c29aba8e9ae435642a952096de19e4ec0c758
+  File size: 222972 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_old_classy_male] Old Classy Male
   Category: human; subcategory: 
@@ -3263,10 +4290,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: e46f68ede8041787341c3e495de5cac23760a123f0f60d1032040696ef0e7b97
-  File size: 210328 bytes
+  SHA-256: afa709c58c655dc350a25719e76ff17bcfd7f12aad9f0fded9ffd024e529a633
+  File size: 208576 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_suit_female] Suit Female
   Category: human; subcategory: 
@@ -3276,10 +4303,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: 44b7b60cc9d6d1e1fed34951a4027cc6ec7186bfa7d8b7605f48c1a6c0e7be43
-  File size: 220532 bytes
+  SHA-256: 73c87838f1f259f56563aa014464e12cddd3dd1e16ac2befc785c7cd6f81e8ca
+  File size: 219004 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_suit_male] Suit Male
   Category: human; subcategory: 
@@ -3289,10 +4316,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: f1f13593c2e89c51727eab80b11e564c72e5a990c78fefaf09869e691ec5c6c0
-  File size: 218380 bytes
+  SHA-256: 45166d4f3b5c1e5a04424ed7fe7ef4853b52987d2a2ed13e08e8283027da50c3
+  File size: 216856 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_worker_female] Worker Female
   Category: human; subcategory: 
@@ -3302,10 +4329,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: ee74ce8ab0f4d053c7d21b35fdcbd8e3d028dc4f6900affd88182aa4d69c4d0e
-  File size: 210664 bytes
+  SHA-256: d9cc1d44d7f5543df9a616ec85a6d69a33e20c1ce6a6f715814800a2456cb5f5
+  File size: 209152 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_animated_q_animated_characters_worker_male] Worker Male
   Category: human; subcategory: 
@@ -3315,10 +4342,10 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: CodeLove Animated Characters collection (CC0)
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal; attribution is not required.
-  SHA-256: d672085ea198ba8a7e72de503d1ffbdb7ad2a0c903633eb2ddd57c0edebdd555
-  File size: 169900 bytes
+  SHA-256: 6a85e7fdb4fff012ce3ea397e75168dd5de9ebf17e1db7eb2dd693a317004c0f
+  File size: 168628 bytes
   Rigged: True; embedded clips: 11
-  Material override: not applied
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
 
 [humans/codelove_children_female_child_01] Female Child 01
   Category: human; subcategory: 
