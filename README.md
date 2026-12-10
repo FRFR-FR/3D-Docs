@@ -92,3 +92,13 @@ objects = import_asset("mint_human_example_character")
 ```
 
 The importer verifies the file hash and refuses missing, modified or unregistered models. Check each model's recorded rig and animation state before using it in a scene.
+
+
+## American two-party system documentary archive
+
+A dedicated image-first historical collection is acquired and published by GitHub Actions. The workflow imports actual source-licensed archival portraits, maps, newspaper material, political cartoons, places and National Archives document scans (no generated historical images).
+
+- Research and production plan: [American Two-Party System research dossier](docs/AMERICAN_TWO_PARTY_SYSTEM_ASSET_RESEARCH.md)
+- Asset collection (published after the acquisition workflow succeeds): [American Two-Party System asset folder](assets/documentary/american_two_party_system/)
+- Machine-readable catalogue: [Asset registry](assets/documentary/american_two_party_system/asset_registry.json)
+- Human-readable catalogue: [Asset catalogue](assets/documentary/american_two_party_system/ASSET_CATALOG.md)

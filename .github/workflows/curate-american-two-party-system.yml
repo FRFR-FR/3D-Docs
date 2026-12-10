@@ -1,0 +1,80 @@
+name: Acquire American two-party system documentary archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "engine/acquire_american_two_party_system_pack.py"
+      - "docs/AMERICAN_TWO_PARTY_SYSTEM_ASSET_RESEARCH.md"
+      - ".github/workflows/curate-american-two-party-system.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: american-two-party-documentary-archive
+  cancel-in-progress: false
+
+jobs:
+  acquire-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install image acquisition dependencies
+        run: python -m pip install --disable-pip-version-check "requests>=2.32,<3" "Pillow>=10,<13"
+
+      - name: Compile acquisition script
+        run: python -m py_compile engine/acquire_american_two_party_system_pack.py
+
+      - name: Download and verify archival images and founding documents
+        run: python engine/acquire_american_two_party_system_pack.py
+
+      - name: Verify the published image count, licence fields and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          p = Path("assets/documentary/american_two_party_system/asset_registry.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          assets = data["assets"]
+          assert len(assets) >= 300, f"Expected 300+ imported images; found {len(assets)}"
+          ids = [x["id"] for x in assets]
+          assert len(ids) == len(set(ids)), "Duplicate IDs"
+          for item in assets:
+              f = Path(item["local_path"])
+              assert f.is_file(), f"Missing: {f}"
+              assert hashlib.sha256(f.read_bytes()).hexdigest() == item["sha256"], f"SHA mismatch: {f}"
+              assert item.get("source_page") and item.get("license"), f"Missing provenance: {item['id']}"
+          nara = [x for x in assets if x["category"] == "primary_documents"]
+          assert len(nara) >= 8, f"Expected 8+ National Archives document scans; found {len(nara)}"
+          print(f"VERIFIED IMAGE ASSETS: {len(assets)}")
+          print(f"CATEGORIES: {data['counts']}")
+          print(f"NARA DOCUMENT SCANS: {len(nara)}")
+          PY
+
+      - name: Commit the actual public assets and catalogue
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/documentary/american_two_party_system
+          if git diff --cached --quiet; then
+            echo "No new asset files to commit."
+          else
+            git commit -m "Add source-verified American two-party-system documentary archive"
+            git push
+          fi
