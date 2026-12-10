@@ -2,51 +2,71 @@
 
 A Blender documentary production repository with a growing, labelled library of externally sourced 3D assets.
 
-## Asset pack contents
+## Current asset pack
 
-The public repository stores the actual imported model files under `assets/library/`. They are committed to the `main` branch so anyone opening or forking this repository can browse and download individual models directly.
+**468 registered GLB models** are stored in the public repository and committed to `main`.
 
-The expanded library includes:
+| Category | Registered models |
+|---|---:|
+| Human characters | 174 |
+| Animals | 32 |
+| Vehicles | 23 |
+| Furniture | 50 |
+| Environments, interiors, buildings and vegetation | 144 |
+| Decor, food, plants and set dressing | 45 |
+| **Total** | **468** |
 
-- **Human characters:** the original expansion plus 10 additional imported people with a single matte material in pure white, blue, yellow, red or orange. Their source geometry is retained; check each entry for face detail, rigging and embedded animations.
-- **Animals and vehicles:** the existing imported collections plus 3 additional civilian transport models.
-- **Furniture:** 50 additional imported models across the two expansion batches, including tables, benches, chairs, desks, beds, sofas and storage.
-- **Environments:** 23 premade room/interior scenes across the two expansion batches, plus roads, street elements, 20 tree additions, boulders, rocks and additional greenery.
-- **Decor and set dressing:** at least 15 additional decor models, plus food and indoor plants.
-- **White studio stage:** an imported photo-studio environment converted to a pure-white matte scene/ground treatment.
+### Rigged solid-colour humans
 
-The catalogue is the authoritative index for every previous and new model:
+- **23 human characters** have a verified skin skeleton with at least 20 joints and an embedded `Walk` animation clip.
+- Those 23 GLBs now use one matte solid material per character, distributed across white, blue, yellow, red and orange.
+- The recolour validation confirms that each character retains its mesh, skeleton joint count and complete embedded animation-clip list, including `Walk`.
+- The wider catalogue contains 63 flat-colour human models; the registry distinguishes the 23 that are verified as walk-enabled.
+
+### Complete furnished room scenes
+
+- **43 new realistic room/interior scenes** were added, bringing the registered room/interior total to **65**.
+- Each new room is a preassembled GLB scene, not a loose furniture item. Actual triangle counts range from **18,602 to 19,934**.
+- The new rooms are CC0 models from Mint's realistic diorama and room-interior collection.
+- Some scenes use cutaway/open-front presentation. Check wall openings and occlusion when selecting camera positions; do not assume every interior is a fully enclosed architectural shell.
+
+### High-detail environments from an additional source
+
+- **36 new environment models** were added from the Tevy CC0 model library, beyond the existing Mint catalogue.
+- Actual triangle counts range from **24,964 to 65,650**. Selection required LOD0 geometry, a minimum triangle count, substantial dimensions and no low-poly tag.
+- The workflow checks downloaded file sizes, SHA-256 hashes, GLB structure and triangle counts against the source manifest.
+
+### Other library content
+
+The collection also includes animals, civilian vehicles, furniture, roads, streets, trees, natural set dressing, food, plants and decor. The catalogue records each model's source page, direct model URL, licence, attribution, local path, technical metadata, file size and SHA-256 checksum.
+
+## Browse and download
 
 - [Complete asset catalogue](assets/ASSET_CATALOG.md)
 - [Asset registry (machine-readable)](assets/asset_registry.json)
 - [Search index (machine-readable)](assets/asset_library_index.json)
 - [Per-asset licence and attribution register](assets/ASSET_LICENSES_AND_ATTRIBUTION.txt)
+- [All committed GLB model files](assets/library/)
+
+The repository stores the actual model files under `assets/library/`; access does not depend on an expiring Actions artifact. Anyone can browse, download or fork the public repository. Check the individual licence record before redistributing a model.
 
 ## Asset policy
 
-Only complete imported models are used as visible assets. Mannequins, display dummies and robots are not accepted as human characters. The new colour-coded humans use imported character geometry with a single matte material replacing the source materials and textures. Their original geometry, skeletons and embedded animation data are preserved where present.
+Only imported models are used as visible assets. Mannequins, display dummies and robots are not accepted as human characters. For the verified walk-enabled set, the registry requires an actual skinned skeleton and an embedded `Walk` clip. A human-looking GLB is not treated as animated merely because it contains a mesh or armature.
+
+Human flat-colour treatment uses a single matte material while retaining source geometry, skinning, skeletons and animation data. Rigging and animation status are recorded per asset.
 
 The reusable library is organised into six categories: `human`, `animal`, `vehicle`, `furniture`, `environment` and `decor`.
 
-## Public availability
+## Sources and licences
 
-All individual model files and the complete metadata/catalogue are stored in this repository, not only in an expiring Actions artifact. Open `assets/library/` to browse the actual GLB files. Use the source page and licence recorded for each individual asset before redistribution.
-
-The Mint public catalogue identifies its model files as CC0 1.0 Universal. The earlier CodeLove collection keeps its original per-collection MIT or CC0 licence and notice. Licence information is recorded per model; do not assume one licence applies to the entire library.
+The new realistic room/interior models are from Mint's public CC0 collection. The additional environment models are from Tevy's CC0 catalogue. Earlier CodeLove models retain their original per-collection MIT or CC0 terms. Licence information is stored per model; do not assume one licence applies to the whole library.
 
 ## Build or refresh the library
 
-Open **Actions** and run **Build and publish expanded documentary asset library**, or push a change to the expansion script/workflow. The job:
+Open **Actions** and run **Build and publish expanded documentary asset library**, or push changes to one of the acquisition scripts or workflow. The job rebuilds the base collections, acquires the curated additions, validates skeletons and animation clips, checks model structure and file integrity, regenerates the registry/catalogue/licence register, commits actual models to `main`, and uploads a convenience ZIP as a 14-day Actions artifact.
 
-1. Rebuilds the existing human, animal and vehicle collection.
-2. Downloads the additional people, furniture, rooms, streets, trees, decor, food and plants.
-3. Applies the flat-colour material treatment to the new human set.
-4. validates model structure, categories, file integrity, labels and SHA-256 checksums.
-5. Writes the complete catalogue, machine-readable registry and licence register.
-6. Commits the actual asset files and catalogues to `main`.
-7. Uploads a convenience ZIP as a 14-day Actions artifact.
-
-The ZIP is a convenience copy; the individual models committed under `assets/library/` remain publicly available in the repository.
+The ZIP is a convenience copy; the individual model files committed under `assets/library/` remain publicly available in the repository.
 
 ## Repository layout
 
@@ -71,4 +91,4 @@ from engine.asset_library import import_asset
 objects = import_asset("mint_human_example_character")
 ```
 
-The importer verifies the file hash and refuses missing, modified or unregistered models. Check each model's recorded rig and animation state; a GLB is not assumed to be animated merely because it is a character.
+The importer verifies the file hash and refuses missing, modified or unregistered models. Check each model's recorded rig and animation state before using it in a scene.
