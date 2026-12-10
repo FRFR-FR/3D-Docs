@@ -1,5 +1,5 @@
 3D-Docs Full Documentary Asset Library — Per-Asset Licence and Attribution Register
-Expansion batch: expanded-2026-12-09
+Expansion batch: extra-additions-2026-12-10
 Mint catalogue source: https://github.com/mintdotgg/free-3d-models
 The Mint public catalogue README identifies the listed models as CC0 1.0 Universal.
 Original CodeLove models keep the exact MIT or CC0 licence text and attribution inherited from the previous asset registry.
@@ -1409,6 +1409,19 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[mint_environment_blueberry_bush] Blueberry Bush
+  Category: environment; subcategory: greenery-and-foliage
+  Local file: assets/library/environments/mint_greenery/blueberry-bush.glb
+  Source page: https://mint.gg/free-3d-models/blueberry-bush
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/ea6a558a279dcb0b60cf34e6cf105081b2f317d0db5f4f087a8f1a7d04f45e1f
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 0932f4f83d199be36769fe93c4848551c8192b980dbcd02693e84d3b9bc76a44
+  File size: 3243168 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_environment_boxing_gym_interior] Boxing Gym Interior
   Category: environment; subcategory: complete-room-or-interior
   Local file: assets/library/environments/rooms/boxing-gym-interior.glb
@@ -1432,6 +1445,19 @@ Retain the provenance and licence entries below with every redistribution.
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
   SHA-256: 029e5737017076e0ee1aa6ccd526a4cb568343e41cdbce4dc24eb847f46df7b3
   File size: 2687940 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_brown_karoo_boulder] Brown Karoo Boulder
+  Category: environment; subcategory: rocks-and-boulders
+  Local file: assets/library/environments/mint_rocks/brown-karoo-boulder.glb
+  Source page: https://mint.gg/free-3d-models/brown-karoo-boulder
+  Direct model URL: https://mint.gg/examples/library-imports/brown-karoo-boulder.glb
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: f24d64f3cbfaf4e7cdf92798215e43857c301028f740b35828dd7a4dcebeef3f
+  File size: 851612 bytes
   Rigged: False; embedded clips: 0
   Material override: not applied
 
@@ -1471,6 +1497,19 @@ Retain the provenance and licence entries below with every redistribution.
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
   SHA-256: e3a23d782e6eacc505919257d860fe4dccf66cb8d79fb61dfea36a00898b4133
   File size: 1528296 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_climbing_ivy_vine] Climbing Ivy Vine
+  Category: environment; subcategory: greenery-and-foliage
+  Local file: assets/library/environments/mint_greenery/climbing-ivy-vine.glb
+  Source page: https://mint.gg/free-3d-models/climbing-ivy-vine
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/cb479f89cf2013dec589c0efacfb363c12da45ddd3f53aaf250bb9f171ed57f1
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: b6e3458286bd536d7d4765c0e3f0a042a118e86e18a1d47a00ee0225f56f7f45
+  File size: 2800944 bytes
   Rigged: False; embedded clips: 0
   Material override: not applied
 
@@ -1526,6 +1565,45 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[mint_environment_cutaway_house_interior] Cutaway House Interior
+  Category: environment; subcategory: complete-room-or-interior
+  Local file: assets/library/environments/rooms/cutaway-house-interior.glb
+  Source page: https://mint.gg/free-3d-models/cutaway-house-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/7bd88ef6b776ce45883e0ee618f1457c673cfa5869fb70e92f5db48ebdb75cbe
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: d8021b6f8ae4c9ed0319774c5494c208b90d6fd6e11af9c312237818450464ec
+  File size: 2074880 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_dance_studio_interior] Dance Studio Interior
+  Category: environment; subcategory: complete-room-or-interior
+  Local file: assets/library/environments/rooms/dance-studio-interior.glb
+  Source page: https://mint.gg/free-3d-models/dance-studio-interior
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/73195d435bd98058f01fc960c4004572bb05521bfbd1e6d4f667561b5ce613df
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 648b76afde7e6e01dc8383b7108db59c5d6b6a7ea28183b44596dfcf8469b0b8
+  File size: 1433896 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_dental_clinic_room] Dental Clinic Room
+  Category: environment; subcategory: complete-room-or-interior
+  Local file: assets/library/environments/rooms/dental-clinic-room.glb
+  Source page: https://mint.gg/free-3d-models/dental-clinic-room
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/f80ae5cdb2758188876768337dd88c4c5384c42202f6b80d27c5311974995bfc
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: d6e311e40aa1cede106030afeb31fc419100b41b989e2901081a879951805c2f
+  File size: 1536040 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_environment_four_way_road_intersection] Four-Way Road Intersection
   Category: environment; subcategory: roads-streets-and-streetlights
   Local file: assets/library/environments/roads/four-way-road-intersection.glb
@@ -1536,6 +1614,58 @@ Retain the provenance and licence entries below with every redistribution.
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
   SHA-256: ab8548309c7cb4038d84153da216f7c3685d1afa446ede4998f710308f07d6c7
   File size: 2183236 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_granite_cliff_rock] Granite Cliff Rock
+  Category: environment; subcategory: rocks-and-boulders
+  Local file: assets/library/environments/mint_rocks/granite-cliff-rock.glb
+  Source page: https://mint.gg/free-3d-models/granite-cliff-rock
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/cd5cfebd73aba483b3f7798cd3816c863f052cf627c30af55b43b47fc4f07d7e
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 701c1af08eed839111a836dd701e680db312b30256319eebdcfa4c447ba0a0a4
+  File size: 3566648 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_green_bamboo_stalks] Green Bamboo Stalks
+  Category: environment; subcategory: greenery-and-foliage
+  Local file: assets/library/environments/mint_greenery/green-bamboo-stalks.glb
+  Source page: https://mint.gg/free-3d-models/green-bamboo-stalks
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/8aeea49c4789c3325166d5f4d303c99895db809c3181271e78d472b11730481f
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: f928a2b7a0ba858511bfaa67a64c9bf67d01085565ea8c5a9b3cf523df9f1aab
+  File size: 1407284 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_green_fern_frond] Green Fern Frond
+  Category: environment; subcategory: greenery-and-foliage
+  Local file: assets/library/environments/mint_greenery/green-fern-frond.glb
+  Source page: https://mint.gg/free-3d-models/green-fern-frond
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/893cf5117b8ea18f59b5e2c70495f3d4471eafc6caaa0bd0a1cc40d577c94052
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 95b9fdfc878555af6dad1ba8c16af9ac32abd1071992747d8139ddd84937abab
+  File size: 2696704 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_green_grass_clump] Green Grass Clump
+  Category: environment; subcategory: greenery-and-foliage
+  Local file: assets/library/environments/mint_greenery/green-grass-clump.glb
+  Source page: https://mint.gg/free-3d-models/green-grass-clump
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/077be4bf3bd1b3c936def37ec4a62ba76c17f3af2a357c3fef8102ff7fa8a75f
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 3b09954194e4dcf2f16d46b8bf1fb1584d4f6d1c8dacb921a32a05b2150c173d
+  File size: 2624540 bytes
   Rigged: False; embedded clips: 0
   Material override: not applied
 
@@ -1565,6 +1695,32 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[mint_environment_japanese_maple_tree] Japanese Maple Tree
+  Category: environment; subcategory: trees-and-vegetation
+  Local file: assets/library/environments/mint_trees/japanese-maple-tree.glb
+  Source page: https://mint.gg/free-3d-models/japanese-maple-tree
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/1c21e5be4ea577525280f371417023c6eb07088da4c717f8d113534254d351df
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: fc869c25d0436fc1f9bc97ba6c649dde45ac5a7cd5c15080486cab6eaa813b5e
+  File size: 2909848 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_limestone_boulder] Limestone Boulder
+  Category: environment; subcategory: rocks-and-boulders
+  Local file: assets/library/environments/mint_rocks/limestone-boulder.glb
+  Source page: https://mint.gg/free-3d-models/limestone-boulder
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/676a0241df5f6226abb32e8eb53682e6c5a960fd851c208535b413e5bd953241
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: c202f40b8dbc42e2bde33ac2fd5e19d1442eeb825879698e6d88f066115e2dfe
+  File size: 1441792 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_environment_low_poly_road_intersection] Low Poly Road Intersection
   Category: environment; subcategory: roads-streets-and-streetlights
   Local file: assets/library/environments/roads/low-poly-road-intersection.glb
@@ -1575,6 +1731,71 @@ Retain the provenance and licence entries below with every redistribution.
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
   SHA-256: 94e9ff75e28635b107e8cfd747f1fde54d354f4a8d36de5caf7ac4f5625f0e60
   File size: 1597524 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_low_poly_rock_pile] Low Poly Rock Pile
+  Category: environment; subcategory: rocks-and-boulders
+  Local file: assets/library/environments/mint_rocks/low-poly-rock-pile.glb
+  Source page: https://mint.gg/free-3d-models/low-poly-rock-pile
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/fbda3fe083eb699c23c541ba29cad5a07759078951f692962c0d4fc46c2308c4
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 448454d57814387be4032afe2b4cb9d4079bd715f9cf7ba3191f5e817c65a099
+  File size: 1237324 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_mossy_boulder] Mossy Boulder
+  Category: environment; subcategory: rocks-and-boulders
+  Local file: assets/library/environments/mint_rocks/mossy-boulder.glb
+  Source page: https://mint.gg/free-3d-models/mossy-boulder
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/f47883dcc9fa02edf1f09decf5de3aa76de17174dd4a2946852038b08f636769
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 9860c12a1bc49b7bd236da98dae301ea032f0c2e28c75335f309904551370df8
+  File size: 3314400 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_oak_tree] Oak Tree
+  Category: environment; subcategory: trees-and-vegetation
+  Local file: assets/library/environments/mint_trees/oak-tree.glb
+  Source page: https://mint.gg/free-3d-models/oak-tree
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/5e2e98e58e934aa90811d6da49dc9913a7e5ec52873b384322216e6c68ee7a39
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 0d225d2ddde30fa95b86b604a5c776879881bdf8a343aa989ca99c6effad4b3c
+  File size: 3518144 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_outdoor_areca_palm_tree] Outdoor Areca Palm Tree
+  Category: environment; subcategory: trees-and-vegetation
+  Local file: assets/library/environments/mint_trees/outdoor-areca-palm-tree.glb
+  Source page: https://mint.gg/free-3d-models/outdoor-areca-palm-tree
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/46b9d0b232f5e3ffcca7efa22f1dc6e5b95d205e4d0fbffbaa6eedb5cc2b7290
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 0f86fdd951175935f9982ea8618164677bf53a4a0ea4dfe4368cecb9762390c5
+  File size: 3034936 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_environment_palm_tree] Palm Tree
+  Category: environment; subcategory: trees-and-vegetation
+  Local file: assets/library/environments/mint_trees/palm-tree.glb
+  Source page: https://mint.gg/free-3d-models/palm-tree
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/0a2d550bda23727dbfe230ea8859ae7fe8587d850e653f1fe4bcbc9f9b60f25f
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 02ff8775fc742e86dc514d2331525404cd541b4cd3ce8aed443f2046da91c203
+  File size: 3438356 bytes
   Rigged: False; embedded clips: 0
   Material override: not applied
 
@@ -1590,6 +1811,19 @@ Retain the provenance and licence entries below with every redistribution.
   File size: 1761644 bytes
   Rigged: False; embedded clips: 0
   Material override: All surfaces use a single pure-white matte material.
+
+[mint_environment_pine_tree] Pine Tree
+  Category: environment; subcategory: trees-and-vegetation
+  Local file: assets/library/environments/mint_trees/pine-tree.glb
+  Source page: https://mint.gg/free-3d-models/pine-tree
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/5f06200f17281ac0475fd60fbad5f6baab6b8351a1c314726103f5cf27a1a034
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 45dfce32a3524108b0af1a5d55c636ffded05a61755a7c5262f4f3c1a6b44ba6
+  File size: 2772072 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
 
 [mint_environment_steel_highway_guardrail] Steel Highway Guardrail
   Category: environment; subcategory: roads-streets-and-streetlights
@@ -1994,6 +2228,19 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[mint_furniture_gaming_chair] Gaming Chair
+  Category: furniture; subcategory: seating-tables-storage
+  Local file: assets/library/furniture/mint/gaming-chair.glb
+  Source page: https://mint.gg/free-3d-models/gaming-chair
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/d6337bf0ef3bf0fc4b4fe5de07b88b7282a66b4768b1667b772fc3aad98ebb9a
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: d69d1109b77e67113fc5907200ec120e0c0aa7f944ed84568fffa8bf4648eb7a
+  File size: 1322096 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_furniture_gaming_desk] Gaming Desk
   Category: furniture; subcategory: seating-tables-storage
   Local file: assets/library/furniture/mint/gaming-desk.glb
@@ -2059,6 +2306,19 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[mint_furniture_hanging_rattan_swing_chair] Hanging Rattan Swing Chair
+  Category: furniture; subcategory: seating-tables-storage
+  Local file: assets/library/furniture/mint/hanging-rattan-swing-chair.glb
+  Source page: https://mint.gg/free-3d-models/hanging-rattan-swing-chair
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/770c9c3bdbdc99a8a7aecc4dd5afef3a59f1123dfafba77de84c92bbf822c594
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 5d90c1b6e454970dcc6a05601346f9136579a724032d6e0aea92fbd961181b08
+  File size: 3111804 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_furniture_industrial_metal_shelving_unit] Industrial Metal Shelving Unit
   Category: furniture; subcategory: seating-tables-storage
   Local file: assets/library/furniture/mint/industrial-metal-shelving-unit.glb
@@ -2095,6 +2355,110 @@ Retain the provenance and licence entries below with every redistribution.
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
   SHA-256: 52aa4a021073bfee2e8673e90433497c8f01941e24aaeebcffd1bf8fb33d0294
   File size: 1544264 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_furniture_kitchen_cabinet] Kitchen Cabinet
+  Category: furniture; subcategory: seating-tables-storage
+  Local file: assets/library/furniture/mint/kitchen-cabinet.glb
+  Source page: https://mint.gg/free-3d-models/kitchen-cabinet
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/4fee1d8ad316fe68c8e2884a360590f4884278db11189fd7e29e669b66a50543
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: dcb365b36962d79b6ac6eae64a3c72ea397bbc767d39b14370d569a52dde346e
+  File size: 1170612 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_furniture_l_shaped_corner_desk] L-Shaped Corner Desk
+  Category: furniture; subcategory: seating-tables-storage
+  Local file: assets/library/furniture/mint/l-shaped-corner-desk.glb
+  Source page: https://mint.gg/free-3d-models/l-shaped-corner-desk
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/1ae0160abe8bac716118f787edead0bd567a4f9dd14063a0a3efd2b2f2317d73
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 519b881ca1d24ba3d9cc0de5e9c8a947685a892a2a1690f7c372b5119eee2abd
+  File size: 1434276 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_furniture_l_shaped_sectional_sofa] L-Shaped Sectional Sofa
+  Category: furniture; subcategory: seating-tables-storage
+  Local file: assets/library/furniture/mint/l-shaped-sectional-sofa.glb
+  Source page: https://mint.gg/free-3d-models/l-shaped-sectional-sofa
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/41de5d61b729a906e0abb32e3a92ac4c905c2a9223d57c5a13f1b0a3003d952c
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 7f6f93ab97f8129d19b2751bfa7098760dd66aa4fe15d5cc3fe43e54a85ff25a
+  File size: 1771908 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_furniture_ladder_back_chair] Ladder Back Chair
+  Category: furniture; subcategory: seating-tables-storage
+  Local file: assets/library/furniture/mint/ladder-back-chair.glb
+  Source page: https://mint.gg/free-3d-models/ladder-back-chair
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/4322e194489ad1caf5353e1f57fc6dfc3807ed1a39037930ef2c17604579cf83
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 5f3bff14d922b863af8b6ed7b476bf0f572f1973488e8d89e25a2384ac99e8c1
+  File size: 2204920 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_furniture_loft_bed_with_desk] Loft Bed With Desk
+  Category: furniture; subcategory: seating-tables-storage
+  Local file: assets/library/furniture/mint/loft-bed-with-desk.glb
+  Source page: https://mint.gg/free-3d-models/loft-bed-with-desk
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/c5c91eb7505f76e9cd424659df66f9138a1cd7cd7320c3fe2ef2091a90cd5bc0
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 043f51fccd6cef7b73a959b7618202a36f384f51be73433319e3d9165e415557
+  File size: 1564724 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_furniture_low_poly_bed] Low Poly Bed
+  Category: furniture; subcategory: seating-tables-storage
+  Local file: assets/library/furniture/mint/low-poly-bed.glb
+  Source page: https://mint.gg/free-3d-models/low-poly-bed
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/81a7d2c88c63c25a8c92d4dd56986f5f32aff55417b875a68b7a6669d9c1cb30
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: a9b6b94b210106239440181a238931f20f993710c2e306a291542edb8de705b0
+  File size: 1088700 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_furniture_low_poly_sofa] Low Poly Sofa
+  Category: furniture; subcategory: seating-tables-storage
+  Local file: assets/library/furniture/mint/low-poly-sofa.glb
+  Source page: https://mint.gg/free-3d-models/low-poly-sofa
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/7d205e6329333d1acea182daf4963719ad472455da959f02bf54e300da3401ac
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: b82070f5f574220ad2ae84a7d928f6671748bd91b9375cc7445b2da2e4f8037c
+  File size: 1255284 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_furniture_low_poly_wooden_chair] Low Poly Wooden Chair
+  Category: furniture; subcategory: seating-tables-storage
+  Local file: assets/library/furniture/mint/low-poly-wooden-chair.glb
+  Source page: https://mint.gg/free-3d-models/low-poly-wooden-chair
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/00334143214826a56ea72b2514fa9a8ba18b1e674a8b8f2d1ef41981268ab944
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: ce2d1586947e25aea94879558a64b3dd7e14fe415998c29d22e341e28b891ba7
+  File size: 1164120 bytes
   Rigged: False; embedded clips: 0
   Material override: not applied
 
@@ -3840,32 +4204,6 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
 
-[mint_human_athletic_female_base_mesh] Athletic Female Base Mesh
-  Category: human; subcategory: flat-colour-human
-  Local file: assets/library/humans/mint_flat_colour/athletic-female-base-mesh.glb
-  Source page: https://mint.gg/free-3d-models/athletic-female-base-mesh
-  Direct model URL: https://cdn.mint.gg/owned-artifacts/22c7fc8a900372f576aeefa2e7888df6c73577bac685b2d4702697a2dae671ca
-  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
-  Licence: CC0 1.0 Universal
-  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 5a456520a2a029009ea61498b467df2a8dfacdb7d54a6c7394f7abb41bcc9e8e
-  File size: 1255276 bytes
-  Rigged: False; embedded clips: 0
-  Material override: All model materials replaced by one matte solid colour; original textures removed.
-
-[mint_human_athletic_male_base_mesh] Athletic Male Base Mesh
-  Category: human; subcategory: flat-colour-human
-  Local file: assets/library/humans/mint_flat_colour/athletic-male-base-mesh.glb
-  Source page: https://mint.gg/free-3d-models/athletic-male-base-mesh
-  Direct model URL: https://cdn.mint.gg/owned-artifacts/1d54a63c20030dfcbc86209180b18b7153445e6eb50d8bc73088955e0ea5d294
-  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
-  Licence: CC0 1.0 Universal
-  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 7f7f977298d3347d3881874fba59c4543a54a238c19004deecc8a66888574f0c
-  File size: 1297184 bytes
-  Rigged: False; embedded clips: 0
-  Material override: All model materials replaced by one matte solid colour; original textures removed.
-
 [mint_human_bald_woman] Bald Woman
   Category: human; subcategory: flat-colour-human
   Local file: assets/library/humans/mint_flat_colour/bald-woman.glb
@@ -3874,7 +4212,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 00f624288e765dc644cbadaab07b71bf6b9652ffd9e9c31616185d7b0848900f
+  SHA-256: 503697568e92611c711a13c9f3fd1dd40cdb6cb38321ae446da91c46b873f651
   File size: 1658860 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -3887,7 +4225,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 850e6ca2011e37de9abe4466970cf0af05111fd23989dc6e5c7ab21fb4358be8
+  SHA-256: 7b26811256187f2ccc9e04cc235bbb2cd5975709cac5dad12241a95e43dc8191
   File size: 1503512 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -3900,7 +4238,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 3c50e4cb79acf460367ad982a71e1c268ab98243a423fecc8c3bc976f9b6022e
+  SHA-256: 4b423c05c4fac7459871d007e7d9859b0d33053b5ef17a162d7b993238507cfd
   File size: 1420280 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -3913,7 +4251,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 16db9941599578e0626d95c324fa8df74972576883b4d1a4bec172d4faa7a466
+  SHA-256: 08a82d926d8d5a5d0984fb5c5084b2ffa6daa0093055861e74fd9dcfba463c45
   File size: 1418372 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -3926,8 +4264,8 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: b98a81a85963ea2b2ca30c09392f5a53c6083f3148b77973fa2fc56ece000c32
-  File size: 1483724 bytes
+  SHA-256: f1451f483c0ab7e1e180039fcef136a058e179b07518c8b3516db71ab307b7d4
+  File size: 1483720 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
 
@@ -3939,7 +4277,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 5f741bfacbf19441b4d67ff84f94c6887cec9ace9af9971ad908bcf43388fca5
+  SHA-256: 9c65948887dcad683b4e539fa4b195a7bbeecb643e755665a3740037a4a2068a
   File size: 1168224 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -3952,7 +4290,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 622acc48b8ce241cf7f449c956e1362b97f05520fc668040542f637db6534627
+  SHA-256: 045f241fa6804b654d83652311c7c64529c38793a64f6514312fcc0f7c53292b
   File size: 1574992 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -3965,34 +4303,8 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: e0b1e176ea8cd683e0baa8f8bba21dc2a7354dfef39f3e45b60e40b08de65caa
+  SHA-256: dca08829b94302db9b0746d9b843d4816b4316888cd5b43d2084458859d143d8
   File size: 1696512 bytes
-  Rigged: False; embedded clips: 0
-  Material override: All model materials replaced by one matte solid colour; original textures removed.
-
-[mint_human_blue_human_eyeball] Blue Human Eyeball
-  Category: human; subcategory: flat-colour-human
-  Local file: assets/library/humans/mint_flat_colour/blue-human-eyeball.glb
-  Source page: https://mint.gg/free-3d-models/blue-human-eyeball
-  Direct model URL: https://cdn.mint.gg/owned-artifacts/abffe0a19bc0265ea27a2d5230611c662e1cb146e45c4a1b788b2f3b0aa1c14b
-  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
-  Licence: CC0 1.0 Universal
-  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: f75b312990e2cd831b36c9550f08bb1c4ff5a5b0c4035d1b495315f849ec49bd
-  File size: 1229832 bytes
-  Rigged: False; embedded clips: 0
-  Material override: All model materials replaced by one matte solid colour; original textures removed.
-
-[mint_human_boy_base_body_mesh] Boy Base Body Mesh
-  Category: human; subcategory: flat-colour-human
-  Local file: assets/library/humans/mint_flat_colour/boy-base-body-mesh.glb
-  Source page: https://mint.gg/free-3d-models/boy-base-body-mesh
-  Direct model URL: https://cdn.mint.gg/owned-artifacts/7e94887841806f4d8df650e8c3aafc055618eb97693298f795d0cf6b912f0203
-  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
-  Licence: CC0 1.0 Universal
-  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 2ea1a06b8e794ecff656d7a35d23a92002f25928242d4f47450b4f8f5e1e949b
-  File size: 1427168 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
 
@@ -4004,7 +4316,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 1a7305122221521201e388c0ea62f589df61a4801eb64518ea3d99fbadc24103
+  SHA-256: ad4a0e46d773015bd95fcfacdba05606751b9439d1c72d56c1ff1a08e3d4384e
   File size: 1656628 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -4017,7 +4329,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 768e8aeb5ce059c2cb552e266a67f3d5aac3a25317ff4d87e9df146d3561378e
+  SHA-256: fe7e6c0fc4aa09021139db922a365f2f7a29befd774c4c665867deeaa77707da
   File size: 1696516 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -4030,7 +4342,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 41fa0a4bffbbf701a991ddf5a356503838e2c1e9bb965752e106ee515e97a6fe
+  SHA-256: 92aeab420f304f860b621ed89a46ef4553c93318387a9d59a82160b36388aa85
   File size: 1674976 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -4043,7 +4355,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 7ab47e0f25b54eedfa0f86c0a9d958e0a866d709997e8f4c1e4cacda0fafac90
+  SHA-256: f3b007021707a7acaed0f721eab314ccd0cf4620c45634a0ddf270c398971fdd
   File size: 1868640 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -4056,7 +4368,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: b7b674468759210ec46c803a54e83d72dbce267ddef8b27d83f2b052e80ad040
+  SHA-256: 195aad21f6b066cb64e3c676a03f9398a4b2c8427f072f4640856968665530b6
   File size: 2207080 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -4069,7 +4381,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 6ebda392e6f7db1c6f770f92b6cc81863800882f5f5c06385513f9a25ca42b97
+  SHA-256: 25bbe0fc0ee456734b03b448a116304c7701270fbf9b85e3a9410a616b6e90fe
   File size: 1307532 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -4082,7 +4394,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 8429efc6f5e8d2fbc5e5bdabf479d14f0b2638c13c2d51bcbc9736a714250c94
+  SHA-256: 688279b5170f5454369ee96c53d5758c09d528dbba62b0aa3258dde48f46940d
   File size: 1294836 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -4095,7 +4407,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 81b7f3aa464c5046bf81add1bdb1a6877fe7e6bf84bb4227d2bd333fb67fee9d
+  SHA-256: 91b80f046b9147b234a547ca321a90634a6704bdf7476806598161774e9d67a8
   File size: 1292376 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -4108,7 +4420,7 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 48bd20dda009acaa91fddc83876416bdebf9d383234c4fc8d359201e16e16806
+  SHA-256: 5801e94f144076eaa5d1fd3c3ab619b2920db2e33edb2427880daf6efc9770ec
   File size: 1500280 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
@@ -4121,8 +4433,190 @@ Retain the provenance and licence entries below with every redistribution.
   Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
   Licence: CC0 1.0 Universal
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
-  SHA-256: 7299a2013f14f01002df2589e4900d474534af3fa72b7e60bda6454910ba041f
+  SHA-256: c7a994917152c86edc0ec5bb4cee79ade96c38924859cbe8ae680f26035d32aa
   File size: 1579724 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_fat_man_character] Cartoon Fat Man Character
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-fat-man-character.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-fat-man-character
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/17378f4ecd7ae88aa7b2a31c19261e9c43134e8a5cce169b9bdadce0260eb879
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 542cb2199da561555650d8ee672f05d01495a8612b700679adb4ec2bfdab9da1
+  File size: 1429720 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_female_soccer_player] Cartoon Female Soccer Player
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-female-soccer-player.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-female-soccer-player
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/3c0cb3a0b34856001597c73b06ff686300b9dea7e8f25e89cde26653e8b86812
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 35943c27f979b2c6dd97eaed14471e81689f8813706c266f2764c47ee834715e
+  File size: 1395784 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_gamer_boy] Cartoon Gamer Boy
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-gamer-boy.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-gamer-boy
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/a1ab6eecdc0c1c4204d3672314a2394f507f13ff2a2a7707249041dc91ec6f96
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 1ceed04aeddc29b1341e0cadd92a94e75687cf2a582465a704eeea5590f991c4
+  File size: 1589616 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_girl_character] Cartoon Girl Character
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-girl-character.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-girl-character
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/a8f0e3875aab3bd45520c8e288fb7723ece71f38766da00d33482ecb675df676
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 876cd380c9aae337a66ac355ee1e3c44a15ecf2604c046260e7475889beb59af
+  File size: 1560308 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_girl_in_hijab] Cartoon Girl in Hijab
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-girl-in-hijab.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-girl-in-hijab
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/358c7509fa1c979b945ac936473e4a34daa7024d4031ee002460852b9676d801
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 4bcb4cba6d4f7da86bc4ce451dbb15abe2b0fa76a29c1be3c9c2385afa0992e9
+  File size: 1496464 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_indian_boy_character] Cartoon Indian Boy Character
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-indian-boy-character.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-indian-boy-character
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/6f9c2289e6b23fcff2d7aac97140e7b429e6a313b3d26f144471f8df9c9b25dc
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 14c4278f1437feee47c80a6cc41dfc929e7964b6bb4df5b73f1ff3db0fa524b1
+  File size: 1461008 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_indian_girl_character] Cartoon Indian Girl Character
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-indian-girl-character.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-indian-girl-character
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/951397929933754d8bdc3e16f3294f7cca61f3a1289c1bf978ef340771740755
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 5e9833a5f29bce12b3f3c33c63c5127d8b8b9758fac6a8f9cb90ba9b8ba7bf1e
+  File size: 1455572 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_indian_man_character] Cartoon Indian Man Character
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-indian-man-character.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-indian-man-character
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/706089dac1d5f55c842a68ac750c4f014dbe230886391bed36e2b78396f960b4
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: ba58faefa695c2f5c28891e7ca3159d49b23101dbce98d35cfc31b00ce832e89
+  File size: 1443440 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_little_boy_character] Cartoon Little Boy Character
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-little-boy-character.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-little-boy-character
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/3e8f211e433c7d39deddf34fbdff0183d50c356912ae5f6af6b3e98e852c62f5
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 67a5ef8080a42c299bddedb8e7c14bfa1b6dc0f2410e4856d179185e5cea1b4a
+  File size: 1509456 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_little_girl_character] Cartoon Little Girl Character
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-little-girl-character.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-little-girl-character
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/f4700faf8f2cc92fc207e8e5459b07ece13b3f889c81406dd0fd40f9f141dc30
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 9d8aa397231431884631f21221cf9194ecb5b625579409ee2ea0888c9568e8a6
+  File size: 1463156 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_man_character] Cartoon Man Character
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-man-character.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-man-character
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/71d740a7be459d2437069d0282e3f8637965ad3466dbc07084a6acf19dc9d05b
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 42f121ebf3b0566d6db7ca72bec03aa14fab130fea161cc198a58ac75f5cb3f5
+  File size: 1676132 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_muscle_man] Cartoon Muscle Man
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-muscle-man.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-muscle-man
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/595d15e0e36a53f0993fd23238fe3157bcfd8a0bc612f11024b45cffab2200b9
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: e30fb99bfb15f1b176e40a5a5170c87fc3986d71f02273dec8df8790d5ae1b07
+  File size: 1506680 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_old_man_character] Cartoon Old Man Character
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-old-man-character.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-old-man-character
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/b5bbcd5a52116663b6fc53c37137ddce69909c8a295249d815e6d8a4559e128d
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: e4f0a78316ba9e11f49ce9f243b8e1e75cb0c352cfdb8cf07227ba27847e5c88
+  File size: 1452348 bytes
+  Rigged: False; embedded clips: 0
+  Material override: All model materials replaced by one matte solid colour; original textures removed.
+
+[mint_human_cartoon_old_woman_character] Cartoon Old Woman Character
+  Category: human; subcategory: flat-colour-human
+  Local file: assets/library/humans/mint_flat_colour/cartoon-old-woman-character.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-old-woman-character
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/b8e418a11c114b1df3369100b5f93e773ebbe95aa950e6970b95427278fa9385
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: bfcf2e05a93badb27e2d1137b93c21b6dc9990c1d903ec3cd557a6c943f5950f
+  File size: 1695952 bytes
   Rigged: False; embedded clips: 0
   Material override: All model materials replaced by one matte solid colour; original textures removed.
 
@@ -4266,6 +4760,45 @@ Retain the provenance and licence entries below with every redistribution.
   Attribution: CC0 1.0 Universal; attribution is not required.
   SHA-256: 9dd0f4a1faa8881417a672d3e96e1b432715f9e4e0d0b59d3714f4f56ea505ea
   File size: 1855456 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_vehicle_1940s_classic_sedan] 1940s Classic Sedan
+  Category: vehicle; subcategory: civilian-road-transport
+  Local file: assets/library/vehicles/mint_civilian/1940s-classic-sedan.glb
+  Source page: https://mint.gg/free-3d-models/1940s-classic-sedan
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/c9efbeea37da217f453ad78ee54e6ac4945ae2babd97db6e1bd711ce17d0b4c9
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: 2692627bb09bd84ddefdd8e3d6242f0a01a650d81e1df9c85a6576c0c10bac06
+  File size: 2052316 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_vehicle_blue_city_bus] Blue City Bus
+  Category: vehicle; subcategory: civilian-road-transport
+  Local file: assets/library/vehicles/mint_civilian/blue-city-bus.glb
+  Source page: https://mint.gg/free-3d-models/blue-city-bus
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/704a7e372776c0ee1899c8702105928e07cea3d96110662196f60fc02c44dd6c
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: e1d3edad453ec3a34b1675040b4784bd462e9b3d68e8bfb9dcaa64add71627d1
+  File size: 1616464 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[mint_vehicle_cartoon_bicycle] Cartoon Bicycle
+  Category: vehicle; subcategory: civilian-road-transport
+  Local file: assets/library/vehicles/mint_civilian/cartoon-bicycle.glb
+  Source page: https://mint.gg/free-3d-models/cartoon-bicycle
+  Direct model URL: https://cdn.mint.gg/owned-artifacts/526d45e047c22fcd3078bf1aec8851186135435e017c31cd5bfc67733e245d29
+  Creator / source: Mint public 3D model catalogue; original uploader is not identified in the category index
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
+  SHA-256: e859b971e8189a8d47a80eadcc252f3b04f10958c77b9298aa0be89095a7fedd
+  File size: 1722560 bytes
   Rigged: False; embedded clips: 0
   Material override: not applied
 

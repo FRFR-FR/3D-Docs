@@ -1,16 +1,16 @@
 # 3D-Docs Complete Asset Catalogue
 
-**Total labelled assets: 348**
+**Total labelled assets: 389**
 
 Every registered model below has a stable ID, descriptive label, category, local file path, source page, direct source URL, licence, file size and SHA-256 checksum.
 
 ## Category totals
 
-- **Flat-colour human characters:** 164
+- **Flat-colour human characters:** 174
 - **Animals:** 32
-- **Vehicles:** 20
-- **Furniture:** 40
-- **Environments, rooms, roads and vegetation:** 47
+- **Vehicles:** 23
+- **Furniture:** 50
+- **Environments, rooms, roads and vegetation:** 65
 - **Decor, food, plants and set dressing:** 45
 
 ## Individual assets
@@ -161,28 +161,38 @@ Every registered model below has a stable ID, descriptive label, category, local
 | Arab Man in Thobe | flat-colour-human | mint_human_arab_man_in_thobe | orange | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/arab-man-in-thobe.glb | [Source](https://mint.gg/free-3d-models/arab-man-in-thobe) |
 | Arab Woman in Abaya | flat-colour-human | mint_human_arab_woman_in_abaya | white | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/arab-woman-in-abaya.glb | [Source](https://mint.gg/free-3d-models/arab-woman-in-abaya) |
 | Asian Boy | flat-colour-human | mint_human_asian_boy | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/asian-boy.glb | [Source](https://mint.gg/free-3d-models/asian-boy) |
-| Athletic Female Base Mesh | flat-colour-human | mint_human_athletic_female_base_mesh | yellow | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/athletic-female-base-mesh.glb | [Source](https://mint.gg/free-3d-models/athletic-female-base-mesh) |
-| Athletic Male Base Mesh | flat-colour-human | mint_human_athletic_male_base_mesh | red | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/athletic-male-base-mesh.glb | [Source](https://mint.gg/free-3d-models/athletic-male-base-mesh) |
-| Bald Woman | flat-colour-human | mint_human_bald_woman | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/bald-woman.glb | [Source](https://mint.gg/free-3d-models/bald-woman) |
-| Bangladeshi Man in Lungi | flat-colour-human | mint_human_bangladeshi_man_in_lungi | orange | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/bangladeshi-man-in-lungi.glb | [Source](https://mint.gg/free-3d-models/bangladeshi-man-in-lungi) |
-| Black Boy Character | flat-colour-human | mint_human_black_boy_character | white | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/black-boy-character.glb | [Source](https://mint.gg/free-3d-models/black-boy-character) |
-| Black Girl Character | flat-colour-human | mint_human_black_girl_character | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/black-girl-character.glb | [Source](https://mint.gg/free-3d-models/black-girl-character) |
-| Blind Man with White Cane | flat-colour-human | mint_human_blind_man_with_white_cane | yellow | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/blind-man-with-white-cane.glb | [Source](https://mint.gg/free-3d-models/blind-man-with-white-cane) |
-| Blocky Girl Character | flat-colour-human | mint_human_blocky_girl_character | red | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/blocky-girl-character.glb | [Source](https://mint.gg/free-3d-models/blocky-girl-character) |
-| Blonde Man | flat-colour-human | mint_human_blonde_man | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/blonde-man.glb | [Source](https://mint.gg/free-3d-models/blonde-man) |
-| Blonde Woman | flat-colour-human | mint_human_blonde_woman | orange | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/blonde-woman.glb | [Source](https://mint.gg/free-3d-models/blonde-woman) |
-| Blue Human Eyeball | flat-colour-human | mint_human_blue_human_eyeball | white | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/blue-human-eyeball.glb | [Source](https://mint.gg/free-3d-models/blue-human-eyeball) |
-| Boy Base Body Mesh | flat-colour-human | mint_human_boy_base_body_mesh | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/boy-base-body-mesh.glb | [Source](https://mint.gg/free-3d-models/boy-base-body-mesh) |
-| Boy in Karate Uniform | flat-colour-human | mint_human_boy_in_karate_uniform | yellow | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/boy-in-karate-uniform.glb | [Source](https://mint.gg/free-3d-models/boy-in-karate-uniform) |
-| Brazilian Man | flat-colour-human | mint_human_brazilian_man | red | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/brazilian-man.glb | [Source](https://mint.gg/free-3d-models/brazilian-man) |
-| Brazilian Woman Character | flat-colour-human | mint_human_brazilian_woman_character | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/brazilian-woman-character.glb | [Source](https://mint.gg/free-3d-models/brazilian-woman-character) |
-| Burmese Man in Longyi | flat-colour-human | mint_human_burmese_man_in_longyi | orange | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/burmese-man-in-longyi.glb | [Source](https://mint.gg/free-3d-models/burmese-man-in-longyi) |
-| Cartoon Arab Man Character | flat-colour-human | mint_human_cartoon_arab_man_character | white | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-arab-man-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-arab-man-character) |
-| Cartoon Black Boy Character | flat-colour-human | mint_human_cartoon_black_boy_character | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-black-boy-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-black-boy-character) |
-| Cartoon Black Girl Character | flat-colour-human | mint_human_cartoon_black_girl_character | yellow | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-black-girl-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-black-girl-character) |
-| Cartoon Black Man Character | flat-colour-human | mint_human_cartoon_black_man_character | red | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-black-man-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-black-man-character) |
-| Cartoon Black Woman Character | flat-colour-human | mint_human_cartoon_black_woman_character | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-black-woman-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-black-woman-character) |
-| Cartoon Boy Character | flat-colour-human | mint_human_cartoon_boy_character | orange | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-boy-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-boy-character) |
+| Bald Woman | flat-colour-human | mint_human_bald_woman | yellow | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/bald-woman.glb | [Source](https://mint.gg/free-3d-models/bald-woman) |
+| Bangladeshi Man in Lungi | flat-colour-human | mint_human_bangladeshi_man_in_lungi | red | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/bangladeshi-man-in-lungi.glb | [Source](https://mint.gg/free-3d-models/bangladeshi-man-in-lungi) |
+| Black Boy Character | flat-colour-human | mint_human_black_boy_character | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/black-boy-character.glb | [Source](https://mint.gg/free-3d-models/black-boy-character) |
+| Black Girl Character | flat-colour-human | mint_human_black_girl_character | orange | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/black-girl-character.glb | [Source](https://mint.gg/free-3d-models/black-girl-character) |
+| Blind Man with White Cane | flat-colour-human | mint_human_blind_man_with_white_cane | white | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/blind-man-with-white-cane.glb | [Source](https://mint.gg/free-3d-models/blind-man-with-white-cane) |
+| Blocky Girl Character | flat-colour-human | mint_human_blocky_girl_character | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/blocky-girl-character.glb | [Source](https://mint.gg/free-3d-models/blocky-girl-character) |
+| Blonde Man | flat-colour-human | mint_human_blonde_man | yellow | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/blonde-man.glb | [Source](https://mint.gg/free-3d-models/blonde-man) |
+| Blonde Woman | flat-colour-human | mint_human_blonde_woman | red | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/blonde-woman.glb | [Source](https://mint.gg/free-3d-models/blonde-woman) |
+| Boy in Karate Uniform | flat-colour-human | mint_human_boy_in_karate_uniform | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/boy-in-karate-uniform.glb | [Source](https://mint.gg/free-3d-models/boy-in-karate-uniform) |
+| Brazilian Man | flat-colour-human | mint_human_brazilian_man | orange | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/brazilian-man.glb | [Source](https://mint.gg/free-3d-models/brazilian-man) |
+| Brazilian Woman Character | flat-colour-human | mint_human_brazilian_woman_character | white | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/brazilian-woman-character.glb | [Source](https://mint.gg/free-3d-models/brazilian-woman-character) |
+| Burmese Man in Longyi | flat-colour-human | mint_human_burmese_man_in_longyi | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/burmese-man-in-longyi.glb | [Source](https://mint.gg/free-3d-models/burmese-man-in-longyi) |
+| Cartoon Arab Man Character | flat-colour-human | mint_human_cartoon_arab_man_character | yellow | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-arab-man-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-arab-man-character) |
+| Cartoon Black Boy Character | flat-colour-human | mint_human_cartoon_black_boy_character | red | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-black-boy-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-black-boy-character) |
+| Cartoon Black Girl Character | flat-colour-human | mint_human_cartoon_black_girl_character | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-black-girl-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-black-girl-character) |
+| Cartoon Black Man Character | flat-colour-human | mint_human_cartoon_black_man_character | orange | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-black-man-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-black-man-character) |
+| Cartoon Black Woman Character | flat-colour-human | mint_human_cartoon_black_woman_character | white | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-black-woman-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-black-woman-character) |
+| Cartoon Boy Character | flat-colour-human | mint_human_cartoon_boy_character | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-boy-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-boy-character) |
+| Cartoon Fat Man Character | flat-colour-human | mint_human_cartoon_fat_man_character | yellow | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-fat-man-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-fat-man-character) |
+| Cartoon Female Soccer Player | flat-colour-human | mint_human_cartoon_female_soccer_player | red | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-female-soccer-player.glb | [Source](https://mint.gg/free-3d-models/cartoon-female-soccer-player) |
+| Cartoon Gamer Boy | flat-colour-human | mint_human_cartoon_gamer_boy | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-gamer-boy.glb | [Source](https://mint.gg/free-3d-models/cartoon-gamer-boy) |
+| Cartoon Girl Character | flat-colour-human | mint_human_cartoon_girl_character | orange | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-girl-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-girl-character) |
+| Cartoon Girl in Hijab | flat-colour-human | mint_human_cartoon_girl_in_hijab | white | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-girl-in-hijab.glb | [Source](https://mint.gg/free-3d-models/cartoon-girl-in-hijab) |
+| Cartoon Indian Boy Character | flat-colour-human | mint_human_cartoon_indian_boy_character | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-indian-boy-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-indian-boy-character) |
+| Cartoon Indian Girl Character | flat-colour-human | mint_human_cartoon_indian_girl_character | yellow | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-indian-girl-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-indian-girl-character) |
+| Cartoon Indian Man Character | flat-colour-human | mint_human_cartoon_indian_man_character | red | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-indian-man-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-indian-man-character) |
+| Cartoon Little Boy Character | flat-colour-human | mint_human_cartoon_little_boy_character | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-little-boy-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-little-boy-character) |
+| Cartoon Little Girl Character | flat-colour-human | mint_human_cartoon_little_girl_character | orange | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-little-girl-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-little-girl-character) |
+| Cartoon Man Character | flat-colour-human | mint_human_cartoon_man_character | white | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-man-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-man-character) |
+| Cartoon Muscle Man | flat-colour-human | mint_human_cartoon_muscle_man | blue | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-muscle-man.glb | [Source](https://mint.gg/free-3d-models/cartoon-muscle-man) |
+| Cartoon Old Man Character | flat-colour-human | mint_human_cartoon_old_man_character | yellow | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-old-man-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-old-man-character) |
+| Cartoon Old Woman Character | flat-colour-human | mint_human_cartoon_old_woman_character | red | CC0 1.0 Universal | assets/library/humans/mint_flat_colour/cartoon-old-woman-character.glb | [Source](https://mint.gg/free-3d-models/cartoon-old-woman-character) |
 
 ### Animals
 
@@ -245,6 +255,9 @@ Every registered model below has a stable ID, descriptive label, category, local
 | Truck |  | vehicles/car-kit_car_kit_truck |  | CC0 1.0 Universal | assets/library/vehicles/car-kit/car-kit-truck.glb | [Source](https://models.codelove.in/models/car-kit-truck/) |
 | Truck Flat |  | vehicles/car-kit_car_kit_truck_flat |  | CC0 1.0 Universal | assets/library/vehicles/car-kit/car-kit-truck-flat.glb | [Source](https://models.codelove.in/models/car-kit-truck-flat/) |
 | Van |  | vehicles/car-kit_car_kit_van |  | CC0 1.0 Universal | assets/library/vehicles/car-kit/car-kit-van.glb | [Source](https://models.codelove.in/models/car-kit-van/) |
+| 1940s Classic Sedan | civilian-road-transport | mint_vehicle_1940s_classic_sedan |  | CC0 1.0 Universal | assets/library/vehicles/mint_civilian/1940s-classic-sedan.glb | [Source](https://mint.gg/free-3d-models/1940s-classic-sedan) |
+| Blue City Bus | civilian-road-transport | mint_vehicle_blue_city_bus |  | CC0 1.0 Universal | assets/library/vehicles/mint_civilian/blue-city-bus.glb | [Source](https://mint.gg/free-3d-models/blue-city-bus) |
+| Cartoon Bicycle | civilian-road-transport | mint_vehicle_cartoon_bicycle |  | CC0 1.0 Universal | assets/library/vehicles/mint_civilian/cartoon-bicycle.glb | [Source](https://mint.gg/free-3d-models/cartoon-bicycle) |
 
 ### Furniture
 
@@ -279,14 +292,24 @@ Every registered model below has a stable ID, descriptive label, category, local
 | Floating Wall Shelf | seating-tables-storage | mint_furniture_floating_wall_shelf |  | CC0 1.0 Universal | assets/library/furniture/mint/floating-wall-shelf.glb | [Source](https://mint.gg/free-3d-models/floating-wall-shelf) |
 | Folding Wooden Chair | seating-tables-storage | mint_furniture_folding_wooden_chair |  | CC0 1.0 Universal | assets/library/furniture/mint/folding-wooden-chair.glb | [Source](https://mint.gg/free-3d-models/folding-wooden-chair) |
 | Four Poster Canopy Bed | seating-tables-storage | mint_furniture_four_poster_canopy_bed |  | CC0 1.0 Universal | assets/library/furniture/mint/four-poster-canopy-bed.glb | [Source](https://mint.gg/free-3d-models/four-poster-canopy-bed) |
+| Gaming Chair | seating-tables-storage | mint_furniture_gaming_chair |  | CC0 1.0 Universal | assets/library/furniture/mint/gaming-chair.glb | [Source](https://mint.gg/free-3d-models/gaming-chair) |
 | Gaming Desk | seating-tables-storage | mint_furniture_gaming_desk |  | CC0 1.0 Universal | assets/library/furniture/mint/gaming-desk.glb | [Source](https://mint.gg/free-3d-models/gaming-desk) |
 | Glass Coffee Table | seating-tables-storage | mint_furniture_glass_coffee_table |  | CC0 1.0 Universal | assets/library/furniture/mint/glass-coffee-table.glb | [Source](https://mint.gg/free-3d-models/glass-coffee-table) |
 | Glass Dining Table | seating-tables-storage | mint_furniture_glass_dining_table |  | CC0 1.0 Universal | assets/library/furniture/mint/glass-dining-table.glb | [Source](https://mint.gg/free-3d-models/glass-dining-table) |
 | Glass Door Bookcase | seating-tables-storage | mint_furniture_glass_door_bookcase |  | CC0 1.0 Universal | assets/library/furniture/mint/glass-door-bookcase.glb | [Source](https://mint.gg/free-3d-models/glass-door-bookcase) |
 | Hall Tree Bench | seating-tables-storage | mint_furniture_hall_tree_bench |  | CC0 1.0 Universal | assets/library/furniture/mint/hall-tree-bench.glb | [Source](https://mint.gg/free-3d-models/hall-tree-bench) |
+| Hanging Rattan Swing Chair | seating-tables-storage | mint_furniture_hanging_rattan_swing_chair |  | CC0 1.0 Universal | assets/library/furniture/mint/hanging-rattan-swing-chair.glb | [Source](https://mint.gg/free-3d-models/hanging-rattan-swing-chair) |
 | Industrial Metal Shelving Unit | seating-tables-storage | mint_furniture_industrial_metal_shelving_unit |  | CC0 1.0 Universal | assets/library/furniture/mint/industrial-metal-shelving-unit.glb | [Source](https://mint.gg/free-3d-models/industrial-metal-shelving-unit) |
 | Kids Study Desk | seating-tables-storage | mint_furniture_kids_study_desk |  | CC0 1.0 Universal | assets/library/furniture/mint/kids-study-desk.glb | [Source](https://mint.gg/free-3d-models/kids-study-desk) |
 | King Size Bed | seating-tables-storage | mint_furniture_king_size_bed |  | CC0 1.0 Universal | assets/library/furniture/mint/king-size-bed.glb | [Source](https://mint.gg/free-3d-models/king-size-bed) |
+| Kitchen Cabinet | seating-tables-storage | mint_furniture_kitchen_cabinet |  | CC0 1.0 Universal | assets/library/furniture/mint/kitchen-cabinet.glb | [Source](https://mint.gg/free-3d-models/kitchen-cabinet) |
+| L-Shaped Corner Desk | seating-tables-storage | mint_furniture_l_shaped_corner_desk |  | CC0 1.0 Universal | assets/library/furniture/mint/l-shaped-corner-desk.glb | [Source](https://mint.gg/free-3d-models/l-shaped-corner-desk) |
+| L-Shaped Sectional Sofa | seating-tables-storage | mint_furniture_l_shaped_sectional_sofa |  | CC0 1.0 Universal | assets/library/furniture/mint/l-shaped-sectional-sofa.glb | [Source](https://mint.gg/free-3d-models/l-shaped-sectional-sofa) |
+| Ladder Back Chair | seating-tables-storage | mint_furniture_ladder_back_chair |  | CC0 1.0 Universal | assets/library/furniture/mint/ladder-back-chair.glb | [Source](https://mint.gg/free-3d-models/ladder-back-chair) |
+| Loft Bed With Desk | seating-tables-storage | mint_furniture_loft_bed_with_desk |  | CC0 1.0 Universal | assets/library/furniture/mint/loft-bed-with-desk.glb | [Source](https://mint.gg/free-3d-models/loft-bed-with-desk) |
+| Low Poly Bed | seating-tables-storage | mint_furniture_low_poly_bed |  | CC0 1.0 Universal | assets/library/furniture/mint/low-poly-bed.glb | [Source](https://mint.gg/free-3d-models/low-poly-bed) |
+| Low Poly Sofa | seating-tables-storage | mint_furniture_low_poly_sofa |  | CC0 1.0 Universal | assets/library/furniture/mint/low-poly-sofa.glb | [Source](https://mint.gg/free-3d-models/low-poly-sofa) |
+| Low Poly Wooden Chair | seating-tables-storage | mint_furniture_low_poly_wooden_chair |  | CC0 1.0 Universal | assets/library/furniture/mint/low-poly-wooden-chair.glb | [Source](https://mint.gg/free-3d-models/low-poly-wooden-chair) |
 | Low Poly Wooden Table | seating-tables-storage | mint_furniture_low_poly_wooden_table |  | CC0 1.0 Universal | assets/library/furniture/mint/low-poly-wooden-table.glb | [Source](https://mint.gg/free-3d-models/low-poly-wooden-table) |
 | Marble Dining Table | seating-tables-storage | mint_furniture_marble_dining_table |  | CC0 1.0 Universal | assets/library/furniture/mint/marble-dining-table.glb | [Source](https://mint.gg/free-3d-models/marble-dining-table) |
 | Park Bench | seating-tables-storage | mint_furniture_park_bench |  | CC0 1.0 Universal | assets/library/furniture/mint/park-bench.glb | [Source](https://mint.gg/free-3d-models/park-bench) |
@@ -314,6 +337,14 @@ Every registered model below has a stable ID, descriptive label, category, local
 | Coffee Shop Interior | complete-room-or-interior | mint_environment_coffee_shop_interior |  | CC0 1.0 Universal | assets/library/environments/rooms/coffee-shop-interior.glb | [Source](https://mint.gg/free-3d-models/coffee-shop-interior) |
 | Convenience Store Interior | complete-room-or-interior | mint_environment_convenience_store_interior |  | CC0 1.0 Universal | assets/library/environments/rooms/convenience-store-interior.glb | [Source](https://mint.gg/free-3d-models/convenience-store-interior) |
 | Courtroom Interior | complete-room-or-interior | mint_environment_courtroom_interior |  | CC0 1.0 Universal | assets/library/environments/rooms/courtroom-interior.glb | [Source](https://mint.gg/free-3d-models/courtroom-interior) |
+| Cutaway House Interior | complete-room-or-interior | mint_environment_cutaway_house_interior |  | CC0 1.0 Universal | assets/library/environments/rooms/cutaway-house-interior.glb | [Source](https://mint.gg/free-3d-models/cutaway-house-interior) |
+| Dance Studio Interior | complete-room-or-interior | mint_environment_dance_studio_interior |  | CC0 1.0 Universal | assets/library/environments/rooms/dance-studio-interior.glb | [Source](https://mint.gg/free-3d-models/dance-studio-interior) |
+| Dental Clinic Room | complete-room-or-interior | mint_environment_dental_clinic_room |  | CC0 1.0 Universal | assets/library/environments/rooms/dental-clinic-room.glb | [Source](https://mint.gg/free-3d-models/dental-clinic-room) |
+| Blueberry Bush | greenery-and-foliage | mint_environment_blueberry_bush |  | CC0 1.0 Universal | assets/library/environments/mint_greenery/blueberry-bush.glb | [Source](https://mint.gg/free-3d-models/blueberry-bush) |
+| Climbing Ivy Vine | greenery-and-foliage | mint_environment_climbing_ivy_vine |  | CC0 1.0 Universal | assets/library/environments/mint_greenery/climbing-ivy-vine.glb | [Source](https://mint.gg/free-3d-models/climbing-ivy-vine) |
+| Green Bamboo Stalks | greenery-and-foliage | mint_environment_green_bamboo_stalks |  | CC0 1.0 Universal | assets/library/environments/mint_greenery/green-bamboo-stalks.glb | [Source](https://mint.gg/free-3d-models/green-bamboo-stalks) |
+| Green Fern Frond | greenery-and-foliage | mint_environment_green_fern_frond |  | CC0 1.0 Universal | assets/library/environments/mint_greenery/green-fern-frond.glb | [Source](https://mint.gg/free-3d-models/green-fern-frond) |
+| Green Grass Clump | greenery-and-foliage | mint_environment_green_grass_clump |  | CC0 1.0 Universal | assets/library/environments/mint_greenery/green-grass-clump.glb | [Source](https://mint.gg/free-3d-models/green-grass-clump) |
 | Anime City Street | roads-streets-and-streetlights | mint_environment_anime_city_street |  | CC0 1.0 Universal | assets/library/environments/roads/anime-city-street.glb | [Source](https://mint.gg/free-3d-models/anime-city-street) |
 | Arabian Old Town Street | roads-streets-and-streetlights | mint_environment_arabian_old_town_street |  | CC0 1.0 Universal | assets/library/environments/roads/arabian-old-town-street.glb | [Source](https://mint.gg/free-3d-models/arabian-old-town-street) |
 | Asphalt Road Segment | roads-streets-and-streetlights | mint_environment_asphalt_road_segment |  | CC0 1.0 Universal | assets/library/environments/roads/asphalt-road-segment.glb | [Source](https://mint.gg/free-3d-models/asphalt-road-segment) |
@@ -326,6 +357,11 @@ Every registered model below has a stable ID, descriptive label, category, local
 | Low Poly Road Intersection | roads-streets-and-streetlights | mint_environment_low_poly_road_intersection |  | CC0 1.0 Universal | assets/library/environments/roads/low-poly-road-intersection.glb | [Source](https://mint.gg/free-3d-models/low-poly-road-intersection) |
 | Steel Highway Guardrail | roads-streets-and-streetlights | mint_environment_steel_highway_guardrail |  | CC0 1.0 Universal | assets/library/environments/roads/steel-highway-guardrail.glb | [Source](https://mint.gg/free-3d-models/steel-highway-guardrail) |
 | Zebra Crossing Road Section | roads-streets-and-streetlights | mint_environment_zebra_crossing_road_section |  | CC0 1.0 Universal | assets/library/environments/roads/zebra-crossing-road-section.glb | [Source](https://mint.gg/free-3d-models/zebra-crossing-road-section) |
+| Brown Karoo Boulder | rocks-and-boulders | mint_environment_brown_karoo_boulder |  | CC0 1.0 Universal | assets/library/environments/mint_rocks/brown-karoo-boulder.glb | [Source](https://mint.gg/free-3d-models/brown-karoo-boulder) |
+| Granite Cliff Rock | rocks-and-boulders | mint_environment_granite_cliff_rock |  | CC0 1.0 Universal | assets/library/environments/mint_rocks/granite-cliff-rock.glb | [Source](https://mint.gg/free-3d-models/granite-cliff-rock) |
+| Limestone Boulder | rocks-and-boulders | mint_environment_limestone_boulder |  | CC0 1.0 Universal | assets/library/environments/mint_rocks/limestone-boulder.glb | [Source](https://mint.gg/free-3d-models/limestone-boulder) |
+| Low Poly Rock Pile | rocks-and-boulders | mint_environment_low_poly_rock_pile |  | CC0 1.0 Universal | assets/library/environments/mint_rocks/low-poly-rock-pile.glb | [Source](https://mint.gg/free-3d-models/low-poly-rock-pile) |
+| Mossy Boulder | rocks-and-boulders | mint_environment_mossy_boulder |  | CC0 1.0 Universal | assets/library/environments/mint_rocks/mossy-boulder.glb | [Source](https://mint.gg/free-3d-models/mossy-boulder) |
 | Alder Tree | trees-and-vegetation | mint_environment_alder_tree |  | CC0 1.0 Universal | assets/library/environments/trees/alder-tree.glb | [Source](https://mint.gg/free-3d-models/alder-tree) |
 | Apple Fruit Tree | trees-and-vegetation | mint_environment_apple_fruit_tree |  | CC0 1.0 Universal | assets/library/environments/trees/apple-fruit-tree.glb | [Source](https://mint.gg/free-3d-models/apple-fruit-tree) |
 | Apricot Fruit Tree | trees-and-vegetation | mint_environment_apricot_fruit_tree |  | CC0 1.0 Universal | assets/library/environments/trees/apricot-fruit-tree.glb | [Source](https://mint.gg/free-3d-models/apricot-fruit-tree) |
@@ -341,6 +377,11 @@ Every registered model below has a stable ID, descriptive label, category, local
 | Banana Plant | trees-and-vegetation | mint_environment_banana_plant_tree |  | CC0 1.0 Universal | assets/library/environments/trees/banana-plant-tree.glb | [Source](https://mint.gg/free-3d-models/banana-plant-tree) |
 | Banyan Tree | trees-and-vegetation | mint_environment_banyan_tree |  | CC0 1.0 Universal | assets/library/environments/trees/banyan-tree.glb | [Source](https://mint.gg/free-3d-models/banyan-tree) |
 | Banyan Tree with Stone Platform | trees-and-vegetation | mint_environment_banyan_tree_with_stone_platform |  | CC0 1.0 Universal | assets/library/environments/trees/banyan-tree-with-stone-platform.glb | [Source](https://mint.gg/free-3d-models/banyan-tree-with-stone-platform) |
+| Japanese Maple Tree | trees-and-vegetation | mint_environment_japanese_maple_tree |  | CC0 1.0 Universal | assets/library/environments/mint_trees/japanese-maple-tree.glb | [Source](https://mint.gg/free-3d-models/japanese-maple-tree) |
+| Oak Tree | trees-and-vegetation | mint_environment_oak_tree |  | CC0 1.0 Universal | assets/library/environments/mint_trees/oak-tree.glb | [Source](https://mint.gg/free-3d-models/oak-tree) |
+| Outdoor Areca Palm Tree | trees-and-vegetation | mint_environment_outdoor_areca_palm_tree |  | CC0 1.0 Universal | assets/library/environments/mint_trees/outdoor-areca-palm-tree.glb | [Source](https://mint.gg/free-3d-models/outdoor-areca-palm-tree) |
+| Palm Tree | trees-and-vegetation | mint_environment_palm_tree |  | CC0 1.0 Universal | assets/library/environments/mint_trees/palm-tree.glb | [Source](https://mint.gg/free-3d-models/palm-tree) |
+| Pine Tree | trees-and-vegetation | mint_environment_pine_tree |  | CC0 1.0 Universal | assets/library/environments/mint_trees/pine-tree.glb | [Source](https://mint.gg/free-3d-models/pine-tree) |
 | Photo Studio Interior | white-studio-ground-stage | mint_environment_photo_studio_interior | white | CC0 1.0 Universal | assets/library/environments/rooms/photo-studio-interior.glb | [Source](https://mint.gg/free-3d-models/photo-studio-interior) |
 
 ### Decor, food, plants and set dressing
