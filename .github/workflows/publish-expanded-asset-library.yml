@@ -67,16 +67,22 @@ jobs:
           root = Path(".")
           reg = json.loads(Path("assets/asset_registry.json").read_text(encoding="utf-8"))
           items = reg["assets"]
-          batch = [x for x in items if x.get("batch") == "expanded-2026-12-09"]
+          original = [x for x in items if x.get("batch") == "expanded-2026-12-09"]
+          batch = [x for x in items if x.get("batch") == "extra-additions-2026-12-10"]
           count = lambda category: sum(x.get("category") == category for x in batch)
+          subcount = lambda subcategory: sum(x.get("subcategory") == subcategory for x in batch)
           humans = [x for x in batch if x.get("category") == "human"]
           colours = {x.get("display_colour") for x in humans}
-          assert len(humans) >= 30, f"Need 30 new humans; got {len(humans)}"
-          assert count("furniture") >= 40, f"Need 40 furniture; got {count('furniture')}"
-          assert count("environment") >= 20, f"Need 20 environments; got {count('environment')}"
-          assert count("decor") >= 15, f"Need 15 decor; got {count('decor')}"
+          assert len(original) >= 162, f"Original expansion is incomplete: {len(original)}"
+          assert len(humans) >= 10, f"Need 10 more humans; got {len(humans)}"
+          assert count("furniture") >= 10, f"Need 10 more furniture; got {count('furniture')}"
+          assert count("vehicle") >= 3, f"Need 3 more vehicles; got {count('vehicle')}"
+          assert subcount("complete-room-or-interior") >= 3, "Need 3 more premade rooms"
+          assert subcount("trees-and-vegetation") >= 5, "Need 5 more trees"
+          assert subcount("rocks-and-boulders") >= 5, "Need 5 boulders/rocks"
+          assert subcount("greenery-and-foliage") >= 5, "Need 5 greenery/foliage assets"
           assert {"white", "blue", "yellow", "red", "orange"} <= colours, f"Missing human colours: {colours}"
-          assert any(x.get("id") == "mint_environment_photo_studio_interior" and x.get("display_colour") == "white" for x in batch), "Pure-white studio stage missing"
+          assert any(x.get("id") == "mint_environment_photo_studio_interior" and x.get("display_colour") == "white" for x in original), "Pure-white studio stage missing"
           ids = [x["id"] for x in items]
           assert len(ids) == len(set(ids)), "Duplicate asset IDs"
           for x in items:
@@ -88,10 +94,10 @@ jobs:
           for x in humans:
               model = json.loads((root / x["local_path"]).read_bytes()[20:]) if False else None
               assert x.get("material_override") and x.get("display_colour"), f"No flat material: {x['id']}"
-          print(f"PREVIOUS ASSETS: {len(items)-len(batch)}")
-          print(f"NEW ASSETS: {len(batch)}")
-          print(f"NEW CATEGORY COUNTS: humans={len(humans)} furniture={count('furniture')} environments={count('environment')} decor={count('decor')}")
-          print(f"HUMAN COLOURS: {sorted(colours)}")
+          print(f"ORIGINAL EXPANSION ASSETS: {len(original)}")
+          print(f"NEW ADD-ON ASSETS: {len(batch)}")
+          print(f"ADD-ON COUNTS: humans={len(humans)} furniture={count('furniture')} vehicles={count('vehicle')} rooms={subcount('complete-room-or-interior')} trees={subcount('trees-and-vegetation')} rocks={subcount('rocks-and-boulders')} greenery={subcount('greenery-and-foliage')}")
+          print(f"ADD-ON HUMAN COLOURS: {sorted(colours)}")
           print(f"TOTAL LIBRARY: {len(items)}")
           print(f"REPOSITORY ASSET BYTES: {sum((root / x['local_path']).stat().st_size for x in items):,}")
           PY

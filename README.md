@@ -8,10 +8,10 @@ The public repository stores the actual imported model files under `assets/libra
 
 The expanded library includes:
 
-- **Human characters:** the earlier human collection plus at least 30 additional imported people with a single matte material in pure white, blue, yellow, red or orange. These are real human character models recoloured across all materials, not mannequins or display dummies.
-- **Animals and vehicles:** the existing imported collections.
-- **Furniture:** at least 40 additional imported models, including tables, benches, chairs, desks, beds, sofas and storage.
-- **Environments:** at least 20 additional room/interior scenes, plus roads, street elements, trees and vegetation.
+- **Human characters:** the original expansion plus 10 additional imported people with a single matte material in pure white, blue, yellow, red or orange. Their source geometry is retained; check each entry for face detail, rigging and embedded animations.
+- **Animals and vehicles:** the existing imported collections plus 3 additional civilian transport models.
+- **Furniture:** 50 additional imported models across the two expansion batches, including tables, benches, chairs, desks, beds, sofas and storage.
+- **Environments:** 23 premade room/interior scenes across the two expansion batches, plus roads, street elements, 20 tree additions, boulders, rocks and additional greenery.
 - **Decor and set dressing:** at least 15 additional decor models, plus food and indoor plants.
 - **White studio stage:** an imported photo-studio environment converted to a pure-white matte scene/ground treatment.
 

@@ -17,7 +17,7 @@ OUT = ROOT / "output" / "asset_library"
 ZIP = OUT / "3D-Docs-Full-Documentary-Asset-Pack.zip"
 RAW = "https://raw.githubusercontent.com/mintdotgg/free-3d-models/main/categories/"
 REPO = "https://github.com/mintdotgg/free-3d-models"
-BATCH = "expanded-2026-12-09"
+BATCH = "extra-additions-2026-12-10"
 CC0 = "CC0 1.0 Universal"
 ATTR = "CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record."
 S = requests.Session()
@@ -163,7 +163,8 @@ def model_details(path: Path) -> dict:
     }
 
 def add_model(row: dict, category: str, subcategory: str, folder: str,
-              colour: tuple[str, list[float]] | None = None, note: str = "") -> dict:
+              colour: tuple[str, list[float]] | None = None, note: str = "",
+              batch: str = BATCH) -> dict:
     slug = row["slug"]
     asset_id = f"mint_{category}_{slug.replace('-', '_')}"
     if slug in TAKEN:
@@ -180,7 +181,7 @@ def add_model(row: dict, category: str, subcategory: str, folder: str,
         "license": CC0, "attribution": ATTR, "sha256": digest(target),
         "file_size_bytes": target.stat().st_size, "format": "glTF Binary (GLB)",
         "source_repository": REPO, "source_catalogue_category": row["source_category"],
-        "batch": BATCH, **model_details(target)
+        "batch": batch, **model_details(target)
     }
     if colour:
         item["display_colour"] = colour[0]
@@ -190,6 +191,34 @@ def add_model(row: dict, category: str, subcategory: str, folder: str,
     TAKEN.add(slug)
     print(f"[asset-ok] {asset_id}; {item['file_size_bytes']:,} bytes")
     return item
+
+
+def mint_curated(slug: str, label: str, category: str, subcategory: str,
+                 folder: str, collection: str, note: str = "") -> dict:
+    """Download one selected CC0 model from an official Mint collection page."""
+    page = f"https://mint.gg/free-3d-models/{slug}"
+    response = S.get(page, timeout=TIMEOUT)
+    response.raise_for_status()
+    if "text/html" not in response.headers.get("content-type", "").lower():
+        raise ValueError(f"Expected a Mint model page for {slug}")
+    match = re.search(
+        r"""<model-viewer[^>]+src=["'](https://cdn\.mint\.gg/owned-artifacts/[^"']+)""",
+        response.text, flags=re.I
+    )
+    if not match:
+        match = re.search(
+            r"https://cdn\.mint\.gg/owned-artifacts/[a-f0-9]+",
+            response.text, flags=re.I
+        )
+    if not match:
+        raise ValueError(f"Mint page did not expose a direct GLB for {slug}")
+    direct_url = match.group(1) if match.lastindex else match.group(0)
+    row = {
+        "slug": slug, "name": label, "source_page": page, "source_url": direct_url,
+        "source_category": f"Mint CC0 collection: {collection}"
+    }
+    return add_model(row, category, subcategory, folder, note=note)
+
 
 def distinct(rows: list[dict]) -> list[dict]:
     seen, out = set(), []
@@ -207,7 +236,7 @@ def people(rows: list[dict]) -> list[dict]:
         r"shopkeeper|architect|cashier|accountant|artist|singer|musician|lawyer|vendor|"
         r"businessman|businesswoman|character)\b", re.I)
     exclude = re.compile(
-        r"\b(robot|android|alien|monster|creature|skeleton|mannequin|dummy|bust|head|figurine|"
+        r"\b(robot|android|alien|monster|creature|skeleton|mannequin|dummy|bust|head|eyeball|base[- ]mesh|body[- ]mesh|figurine|"
         r"statue|soldier|military|police|guard|security|assassin|ninja|warrior|samurai|knight|"
         r"barbarian|pirate|thief|sword|weapon|armed|tactical|armor|armored|demon|vampire|witch|"
         r"wizard|elf|fantasy|dragon|zombie|fox|wolf|catboy|catgirl|anthro|ghost|angel|mecha|"
@@ -236,7 +265,9 @@ def furniture_rows(rows: list[dict]) -> list[dict]:
         out.extend(batch[:count])
     if len(out) < 40:
         out.extend([x for x in ok if x["slug"] not in {y["slug"] for y in out}][:40-len(out)])
-    return out[:40]
+    selected = {x["slug"] for x in out}
+    out.extend(x for x in ok if x["slug"] not in selected)
+    return out
 
 def room_rows(rows: list[dict]) -> list[dict]:
     bad = re.compile(r"\b(abandoned|asylum|haunted|horror|backrooms|zombie|warzone)\b", re.I)
@@ -270,7 +301,8 @@ def road_rows(rows: list[dict]) -> list[dict]:
     return out
 
 def acquire(rows: list[dict], required: int, category: str, subcategory: str,
-            folder: str, colours: bool = False, note: str = "") -> list[dict]:
+            folder: str, colours: bool = False, note: str = "",
+            batch: str = BATCH) -> list[dict]:
     result, errors = [], []
     for row in rows:
         if len(result) >= required:
@@ -279,7 +311,7 @@ def acquire(rows: list[dict], required: int, category: str, subcategory: str,
             continue
         tint = COLOURS[len(result) % len(COLOURS)] if colours else None
         try:
-            result.append(add_model(row, category, subcategory, folder, tint, note))
+            result.append(add_model(row, category, subcategory, folder, tint, note, batch))
         except Exception as exc:
             errors.append(f"{row['slug']}: {str(exc)[:180]}")
             print(f"[asset-skip] {errors[-1]}")
@@ -383,20 +415,33 @@ def main() -> None:
     registry = json.loads(REG.read_text(encoding="utf-8"))
     records = registry.get("assets", [])
     previous_count = len(records)
+    # Prevent duplicate downloads when the baseline registry already has a model.
+    TAKEN.update(Path(x["local_path"]).stem for x in records if x.get("local_path"))
     source = {c: catalogue(c) for c in [
         "characters", "furniture", "buildings", "street-props", "trees", "food", "plants"
     ]}
+    original_batch = "expanded-2026-12-09"
     added = []
-    added += acquire(people(source["characters"]), 30, "human", "flat-colour-human",
-                     "humans/mint_flat_colour", True,
-                     "All model materials replaced by one monochrome matte colour. The source geometry remains intact; this is not a claim that faces or anatomy were removed.")
-    added += acquire(furniture_rows(source["furniture"]), 40, "furniture",
-                     "seating-tables-storage", "furniture/mint",
-                     note="Imported CC0 furniture model.")
-    rooms = acquire(room_rows(source["buildings"]), 20, "environment",
-                    "complete-room-or-interior", "environments/rooms",
-                    note="Imported complete room, interior or scene model; inspect scale and visible contents in Blender.")
-    # Turn the photo studio into a pure-white studio/ground environment.
+
+    # Rebuild the original 162-item expansion with its original batch identity.
+    added += acquire(
+        people(source["characters"]), 30, "human", "flat-colour-human",
+        "humans/mint_flat_colour", True,
+        "All model materials replaced by one monochrome matte colour. The source geometry remains intact; inspect each model for its own face detail and animation data.",
+        batch=original_batch
+    )
+    added += acquire(
+        furniture_rows(source["furniture"]), 40, "furniture",
+        "seating-tables-storage", "furniture/mint",
+        note="Imported CC0 furniture model.", batch=original_batch
+    )
+    rooms = acquire(
+        room_rows(source["buildings"]), 20, "environment",
+        "complete-room-or-interior", "environments/rooms",
+        note="Imported complete room, interior or scene model; inspect scale and visible contents in Blender.",
+        batch=original_batch
+    )
+    # Maintain the imported photo studio's pure-white stage/ground treatment.
     studio = next((x for x in rooms if x["id"] == "mint_environment_photo_studio_interior"), None)
     if studio:
         path = ROOT / studio["local_path"]
@@ -408,25 +453,117 @@ def main() -> None:
         studio["sha256"] = digest(path)
         studio["file_size_bytes"] = path.stat().st_size
     added += rooms
-    added += acquire(road_rows(source["street-props"]), 12, "environment",
-                     "roads-streets-and-streetlights", "environments/roads",
-                     note="Imported road, street, lamppost, intersection or transit-street model.")
-    added += acquire(source["trees"], 15, "environment", "trees-and-vegetation",
-                     "environments/trees", note="Imported tree or vegetation model.")
-    added += acquire(decor_rows(source["furniture"], source["street-props"], source["plants"]),
-                     15, "decor", "lamps-signs-plants-and-room-decor", "decor/objects",
-                     note="Imported decorative or set-dressing model.")
-    added += acquire(source["food"], 20, "decor", "food-and-tabletop", "decor/food",
-                     note="Imported food or drink model for tabletop and scene dressing.")
-    added += acquire(source["plants"], 10, "decor", "potted-plants-and-small-greenery",
-                     "decor/plants", note="Imported plant or greenery model for interior set dressing.")
+    added += acquire(
+        road_rows(source["street-props"]), 12, "environment",
+        "roads-streets-and-streetlights", "environments/roads",
+        note="Imported road, street, lamppost, intersection or transit-street model.",
+        batch=original_batch
+    )
+    added += acquire(
+        source["trees"], 15, "environment", "trees-and-vegetation",
+        "environments/trees", note="Imported tree or vegetation model.",
+        batch=original_batch
+    )
+    added += acquire(
+        decor_rows(source["furniture"], source["street-props"], source["plants"]),
+        15, "decor", "lamps-signs-plants-and-room-decor", "decor/objects",
+        note="Imported decorative or set-dressing model.", batch=original_batch
+    )
+    added += acquire(
+        source["food"], 20, "decor", "food-and-tabletop", "decor/food",
+        note="Imported food or drink model for tabletop and scene dressing.",
+        batch=original_batch
+    )
+    added += acquire(
+        source["plants"], 10, "decor", "potted-plants-and-small-greenery",
+        "decor/plants", note="Imported plant or greenery model for interior set dressing.",
+        batch=original_batch
+    )
+
+    # New add-on batch: 10 more people, 10 furniture, 3 vehicles, 3 rooms,
+    # 5 trees, 5 boulders and 5 additional greenery assets.
+    extra = []
+    extra += acquire(
+        people(source["characters"]), 10, "human", "flat-colour-human",
+        "humans/mint_flat_colour", True,
+        "Additional imported human character with all visible materials replaced by one matte Fern-style colour.",
+        batch=BATCH
+    )
+    extra += acquire(
+        furniture_rows(source["furniture"]), 10, "furniture",
+        "seating-tables-storage", "furniture/mint",
+        note="Additional imported furniture model.", batch=BATCH
+    )
+    extra += acquire(
+        room_rows(source["buildings"]), 3, "environment",
+        "complete-room-or-interior", "environments/rooms",
+        note="Additional premade room/interior environment; inspect scale, layout and included furniture in Blender.",
+        batch=BATCH
+    )
+
+    # Three additional civilian transport models.
+    extra += [
+        mint_curated(
+            "blue-city-bus", "Blue City Bus", "vehicle", "civilian-road-transport",
+            "vehicles/mint_civilian", "vehicles",
+            "Imported complete civilian city bus model."
+        ),
+        mint_curated(
+            "cartoon-bicycle", "Cartoon Bicycle", "vehicle", "civilian-road-transport",
+            "vehicles/mint_civilian", "vehicles",
+            "Imported complete civilian bicycle model."
+        ),
+        mint_curated(
+            "1940s-classic-sedan", "1940s Classic Sedan", "vehicle", "civilian-road-transport",
+            "vehicles/mint_civilian", "vehicles",
+            "Imported complete vintage civilian sedan model."
+        ),
+    ]
+
+    extra += [
+        mint_curated(slug, label, "environment", "trees-and-vegetation",
+                     "environments/mint_trees", "trees-and-foliage",
+                     "Imported CC0 tree model for outdoor documentary scenes.")
+        for slug, label in [
+            ("japanese-maple-tree", "Japanese Maple Tree"),
+            ("oak-tree", "Oak Tree"),
+            ("outdoor-areca-palm-tree", "Outdoor Areca Palm Tree"),
+            ("palm-tree", "Palm Tree"),
+            ("pine-tree", "Pine Tree"),
+        ]
+    ]
+    extra += [
+        mint_curated(slug, label, "environment", "rocks-and-boulders",
+                     "environments/mint_rocks", "rocks-and-boulders",
+                     "Imported CC0 natural rock or boulder for outdoor environments.")
+        for slug, label in [
+            ("brown-karoo-boulder", "Brown Karoo Boulder"),
+            ("granite-cliff-rock", "Granite Cliff Rock"),
+            ("limestone-boulder", "Limestone Boulder"),
+            ("mossy-boulder", "Mossy Boulder"),
+            ("low-poly-rock-pile", "Low Poly Rock Pile"),
+        ]
+    ]
+    extra += [
+        mint_curated(slug, label, "environment", "greenery-and-foliage",
+                     "environments/mint_greenery", "trees-and-foliage",
+                     "Imported CC0 greenery/foliage model for natural set dressing.")
+        for slug, label in [
+            ("blueberry-bush", "Blueberry Bush"),
+            ("climbing-ivy-vine", "Climbing Ivy Vine"),
+            ("green-bamboo-stalks", "Green Bamboo Stalks"),
+            ("green-fern-frond", "Green Fern Frond"),
+            ("green-grass-clump", "Green Grass Clump"),
+        ]
+    ]
 
     ids = {x.get("id") for x in records}
-    for item in added:
+    for item in added + extra:
         if item["id"] in ids:
             raise RuntimeError(f"Duplicate asset ID: {item['id']}")
         ids.add(item["id"])
     records.extend(added)
+    records.extend(extra)
     allowed = {"human", "animal", "vehicle", "furniture", "environment", "decor"}
     for x in records:
         if x.get("category") not in allowed:
@@ -437,13 +574,20 @@ def main() -> None:
         if not p.is_file() or digest(p) != x.get("sha256"):
             raise RuntimeError(f"Missing file or checksum mismatch: {x.get('id')}")
         read_glb(p)
-    # Count only this batch; fail closed if any target was not met.
-    counts = Counter(x.get("category") for x in added)
-    new_humans = [x for x in added if x.get("category") == "human"]
+
+    extra_counts = Counter(x.get("category") for x in extra)
+    extra_subcategories = Counter(x.get("subcategory") for x in extra)
+    new_humans = [x for x in extra if x.get("category") == "human"]
     colours = Counter(x.get("display_colour") for x in new_humans)
-    assert len(new_humans) >= 30 and len([x for x in added if x["category"] == "furniture"]) >= 40
-    assert counts["environment"] >= 20 and counts["decor"] >= 15
+    assert len(new_humans) >= 10, f"Need 10 more humans; got {len(new_humans)}"
+    assert extra_counts["furniture"] >= 10, f"Need 10 more furniture items; got {extra_counts['furniture']}"
+    assert extra_counts["vehicle"] >= 3, f"Need 3 more vehicles; got {extra_counts['vehicle']}"
+    assert extra_subcategories["complete-room-or-interior"] >= 3, "Need 3 more premade rooms"
+    assert extra_subcategories["trees-and-vegetation"] >= 5, "Need 5 more trees"
+    assert extra_subcategories["rocks-and-boulders"] >= 5, "Need 5 boulder/rock assets"
+    assert extra_subcategories["greenery-and-foliage"] >= 5, "Need 5 greenery/foliage assets"
     assert set(colours) >= {"white", "blue", "yellow", "red", "orange"}
+
     registry["schema_version"] = 3
     registry["asset_policy"] = {
         "permitted_categories": sorted(allowed), "mannequins": False,
@@ -457,8 +601,10 @@ def main() -> None:
     write_catalog(records)
     write_licences(records)
     package(records)
-    print(f"[expansion-complete] previous={previous_count}; new={len(added)}; total={len(records)}")
-    print(f"[new-counts] {dict(counts)}; flat-human-colours={dict(colours)}")
+    all_counts = Counter(x.get("category") for x in added + extra)
+    print(f"[expansion-complete] previous={previous_count}; rebuilt-existing-expansion={len(added)}; new-add-on={len(extra)}; total={len(records)}")
+    print(f"[extra-counts] categories={dict(extra_counts)}; subcategories={dict(extra_subcategories)}; flat-human-colours={dict(colours)}")
+    print(f"[all-expansion-counts] {dict(all_counts)}")
     print(f"[bundle-size] {ZIP.stat().st_size} bytes")
 
 if __name__ == "__main__":
