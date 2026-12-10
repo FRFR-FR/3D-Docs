@@ -102,3 +102,8 @@ A dedicated image-first historical collection is acquired and published by GitHu
 - Asset collection (published after the acquisition workflow succeeds): [American Two-Party System asset folder](assets/documentary/american_two_party_system/)
 - Machine-readable catalogue: [Asset registry](assets/documentary/american_two_party_system/asset_registry.json)
 - Human-readable catalogue: [Asset catalogue](assets/documentary/american_two_party_system/ASSET_CATALOG.md)
+
+
+## Multi-source asset acquisition
+
+All archival image and 3D asset imports follow the [multi-source acquisition policy](docs/MULTI_SOURCE_ASSET_ACQUISITION_POLICY.md): at least two independent original providers, per-item licence/provenance, file validation and checksums. The workflows attempt multiple independent archives and model catalogues; failed providers do not silently become successful imports.

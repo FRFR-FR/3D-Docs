@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "engine/populate_expanded_asset_library.py"
+      - "engine/populate_multi_source_asset_expansion.py"
       - "engine/populate_external_asset_additions.py"
       - ".github/workflows/publish-expanded-asset-library.yml"
   workflow_dispatch:
@@ -13,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: expanded-documentary-asset-library
+  group: 3d-docs-multi-source-publish
   cancel-in-progress: false
 
 jobs:
@@ -24,6 +25,7 @@ jobs:
       OMP_NUM_THREADS: "2"
       OPENBLAS_NUM_THREADS: "1"
       MKL_NUM_THREADS: "1"
+      "3DVALLEY_API_KEY": ${{ secrets['3DVALLEY_API_KEY'] }}
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -34,7 +36,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: assets/library
-          key: expanded-doc-assets-${{ runner.os }}-${{ hashFiles('engine/populate_expanded_asset_library.py', 'engine/populate_human_animal_vehicle_library.py', 'engine/populate_external_asset_additions.py') }}
+          key: expanded-doc-assets-${{ runner.os }}-${{ hashFiles('engine/populate_expanded_asset_library.py', 'engine/populate_human_animal_vehicle_library.py', 'engine/populate_external_asset_additions.py', 'engine/populate_multi_source_asset_expansion.py') }}
           restore-keys: |
             expanded-doc-assets-${{ runner.os }}-
             human-animal-vehicle-${{ runner.os }}-
@@ -53,6 +55,7 @@ jobs:
           python -m py_compile engine/populate_expanded_asset_library.py
           python -m py_compile engine/populate_external_asset_additions.py
           python -m py_compile engine/asset_library.py
+          python -m py_compile engine/populate_multi_source_asset_expansion.py
 
       - name: Rebuild the existing human, animal and vehicle library
         run: python engine/populate_human_animal_vehicle_library.py
@@ -62,6 +65,9 @@ jobs:
 
       - name: Add rigged solid-colour humans, complete rooms and external high-detail environments
         run: python engine/populate_external_asset_additions.py
+
+      - name: Import additional models and embedded animation clips from independent CC0 providers
+        run: python engine/populate_multi_source_asset_expansion.py
 
       - name: Verify requested additions, metadata, checksums and flat-colour models
         run: |
