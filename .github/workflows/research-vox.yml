@@ -1,0 +1,44 @@
+name: Vox YouTube Research
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/vox_research.py"
+      - ".github/workflows/research-vox.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Vox channel research
+        env:
+          YT_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -z "$YT_KEY" ]; then
+            echo "::error::Missing repository secret YOUTUBE_API_KEY"
+            exit 1
+          fi
+          mkdir -p research-output
+          python tools/vox_research.py research-output/vox_research.json
+
+      - name: Upload research JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: vox-youtube-research
+          path: research-output/vox_research.json
+          if-no-files-found: error
+          retention-days: 14
