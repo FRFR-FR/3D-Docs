@@ -1,0 +1,70 @@
+name: Generate Eyes Documentary Narration (Qwen3 VoiceDesign)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "production/qwen3_eyes_narration/**"
+      - ".github/workflows/qwen3-eyes-narration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qwen3-voice-design:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      HF_HOME: ${{ runner.temp }}/huggingface
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      TOKENIZERS_PARALLELISM: "false"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CPU-only PyTorch
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install Qwen3-TTS runtime
+        run: |
+          python -m pip install transformers==4.57.3 accelerate==1.12.0 librosa soundfile sox onnxruntime einops
+          python -m pip install qwen-tts==0.1.1 --no-deps
+
+      - name: Verify CPU runtime
+        run: |
+          python - <<'PY'
+          import torch
+          import soundfile
+          from qwen_tts import Qwen3TTSModel
+          print("PyTorch:", torch.__version__)
+          print("CUDA available:", torch.cuda.is_available())
+          print("CPU threads:", torch.get_num_threads())
+          print("Qwen3TTSModel import: OK")
+          PY
+
+      - name: Generate the natural female documentary narration
+        run: python production/qwen3_eyes_narration/generate_eyes_narration.py
+
+      - name: Verify WAV output
+        run: |
+          test -s production/qwen3_eyes_narration/eyes_light_female_natural_documentary.wav
+          file production/qwen3_eyes_narration/eyes_light_female_natural_documentary.wav
+
+      - name: Publish WAV as a downloadable Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eyes-light-female-natural-documentary-wav
+          path: production/qwen3_eyes_narration/eyes_light_female_natural_documentary.wav
+          if-no-files-found: error
+          retention-days: 30
