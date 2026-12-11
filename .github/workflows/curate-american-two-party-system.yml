@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: 3d-docs-multi-source-publish
+  group: 3d-docs-multi-source-images
   cancel-in-progress: false
 
 jobs:
@@ -83,5 +83,15 @@ jobs:
             echo "No new asset files to commit."
           else
             git commit -m "Add source-verified American two-party-system documentary archive"
-            git push
+            for attempt in 1 2 3; do
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Push failed after three rebase attempts." >&2
+                exit 1
+              fi
+              git fetch origin main
+              git rebase origin/main
+            done
           fi

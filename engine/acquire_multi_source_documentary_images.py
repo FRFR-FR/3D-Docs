@@ -2,13 +2,15 @@
 """Acquire source-verified archival images through multiple independent open-access sources.
 
 Providers: Art Institute of Chicago, Cleveland Museum of Art, The Met, US National Archives,
-and Wikimedia Commons as a limited fallback. No images are generated.
+Library of Congress, National Gallery of Art, and Wikimedia Commons as a limited fallback. No images are generated.
 """
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import re
+import tempfile
 import time
 from pathlib import Path
 from urllib.parse import quote
@@ -25,6 +27,7 @@ MIN_EDGE, MAX_EDGE = 1800, 4096
 TARGET, MINIMUM = 360, 300
 UA = "FRFR-3D-Docs-MultiSource-Archive/3.0 (open-access archival import; contact via repository)"
 TIMEOUT = (25, 180)
+NGA_DATA_URL = "https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/main/data/"
 S = requests.Session()
 S.headers.update({"User-Agent": UA, "Accept": "application/json,image/*,*/*"})
 
@@ -574,6 +577,167 @@ def acquire_loc(seen: set[str], cap: int = 65) -> list[dict]:
     return added
 
 
+
+def download_nga_csv(url: str, filename: str, attempts: int = 5) -> Path:
+    """Download an official NGA open-data CSV with size checks and retry-safe files."""
+    target = Path(tempfile.gettempdir()) / filename
+    for attempt in range(attempts):
+        part = target.with_suffix(target.suffix + ".part")
+        part.unlink(missing_ok=True)
+        try:
+            with S.get(url, stream=True, timeout=(25, 300)) as response:
+                if response.status_code == 429 or response.status_code in (500, 502, 503, 504):
+                    retry = response.headers.get("Retry-After")
+                    try:
+                        delay = min(60, max(2, float(retry))) if retry else min(45, 2 ** (attempt + 1))
+                    except (TypeError, ValueError):
+                        delay = min(45, 2 ** (attempt + 1))
+                    print(f"[NGA-CSV-retry] HTTP {response.status_code}; wait={delay}s", flush=True)
+                    time.sleep(delay)
+                    continue
+                response.raise_for_status()
+                expected = int(response.headers.get("Content-Length") or 0)
+                received = 0
+                with part.open("wb") as out:
+                    for chunk in response.iter_content(1024 * 1024):
+                        if chunk:
+                            out.write(chunk)
+                            received += len(chunk)
+            if received < 1000 or (expected and received != expected):
+                raise RuntimeError(f"CSV download incomplete: received={received}, expected={expected}")
+            part.replace(target)
+            return target
+        except Exception as exc:
+            part.unlink(missing_ok=True)
+            print(f"[NGA-CSV-download-retry] {filename}: {str(exc)[:180]}", flush=True)
+            if attempt < attempts - 1:
+                time.sleep(min(30, 2 ** attempt))
+    raise RuntimeError(f"Could not download NGA open-data CSV: {url}")
+
+def csv_rows(path: Path):
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        yield from csv.DictReader(handle)
+
+def int_field(row: dict, key: str) -> int | None:
+    value = str(row.get(key) or "").strip()
+    if not value:
+        return None
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return None
+
+def acquire_nga(seen: set[str], cap: int = 70) -> list[dict]:
+    """Acquire only NGA images explicitly marked openaccess=1 in published_images.csv."""
+    provider, added = "National Gallery of Art", []
+    objects_path = download_nga_csv(NGA_DATA_URL + "objects.csv", "nga_objects.csv")
+    images_path = download_nga_csv(NGA_DATA_URL + "published_images.csv", "nga_published_images.csv")
+
+    relevant = re.compile(
+        r"george washington|alexander hamilton|thomas jefferson|james madison|john adams|"
+        r"john jay|aaron burr|james monroe|patrick henry|george mason|gouverneur morris|"
+        r"edmund randolph|george clinton|roger sherman|elbridge gerry|james wilson|"
+        r"richard henry lee|fisher ames|thomas paine|samuel adams|benjamin franklin|"
+        r"thomas pinckney|charles cotesworth pinckney|abigail adams|mercy otis warren|"
+        r"judith sargent murray|martha washington|elizabeth schuyler hamilton|"
+        r"angelica schuyler church|dolley madison|mary katherine goddard|esther de berdt reed|"
+        r"american revolution|united states|declaration of independence|constitution|"
+        r"continental congress|federal hall|independence hall|philadelphia|boston|new york|"
+        r"mount vernon|liberty|federalist|democratic.republican|founding fathers",
+        re.I
+    )
+    objects: dict[str, dict] = {}
+    for obj in csv_rows(objects_path):
+        object_id = str(obj.get("objectid") or "").strip()
+        title = str(obj.get("title") or "").strip()
+        if not object_id or not title or not relevant.search(title):
+            continue
+        start, end = int_field(obj, "beginyear"), int_field(obj, "endyear")
+        if (end is not None and end < 1600) or (start is not None and start > 1950):
+            continue
+        objects[object_id] = {
+            "title": title,
+            "display_date": str(obj.get("displaydate") or ""),
+            "medium": str(obj.get("medium") or ""),
+            "accession_number": str(obj.get("accessionnum") or ""),
+            "beginyear": start,
+            "endyear": end,
+        }
+    print(f"[NGA] historically relevant object records={len(objects)}", flush=True)
+    if not objects:
+        return added
+
+    # Join by NGA object ID. Only the individual image row's openaccess=1
+    # flag is accepted; general collection metadata or CC0 dataset terms
+    # are not treated as an image licence.
+    selected: dict[str, tuple[int, dict]] = {}
+    for image_row in csv_rows(images_path):
+        if str(image_row.get("openaccess") or "").strip() != "1":
+            continue
+        object_id = str(image_row.get("depictstmsobjectid") or "").strip()
+        if object_id not in objects:
+            continue
+        width, height = int_field(image_row, "width"), int_field(image_row, "height")
+        if not width or not height or max(width, height) < MIN_EDGE:
+            continue
+        base = str(image_row.get("iiifurl") or "").strip().rstrip("/")
+        image_uuid = str(image_row.get("uuid") or "").strip()
+        if not base or not image_uuid:
+            continue
+        pixels = width * height
+        if object_id not in selected or pixels > selected[object_id][0]:
+            selected[object_id] = (pixels, dict(image_row))
+
+    # Prefer objects with a named historical figure, then other period-specific
+    # American-history objects. Stable sort keeps imports repeatable.
+    ordered = sorted(
+        selected.items(),
+        key=lambda pair: (
+            0 if figure_for(objects[pair[0]]["title"]) else 1,
+            -(pair[1][0]),
+            pair[0]
+        )
+    )
+    for object_id, (_, image_row) in ordered:
+        if len(added) >= cap:
+            break
+        image_uuid = str(image_row.get("uuid") or "")
+        key = "NGA|" + image_uuid
+        if key in seen:
+            continue
+        obj = objects[object_id]
+        title = obj["title"]
+        query = title + " " + obj["display_date"]
+        category = (
+            "maps" if re.search(r"map|atlas|chart|plan", title, re.I)
+            else "portraits" if figure_for(title) or re.search(r"portrait", title, re.I)
+            else "places" if re.search(r"philadelphia|boston|new york|mount vernon|hall", title, re.I)
+            else "events" if re.search(r"revolution|independence|constitution|congress|federalist|liberty", title, re.I)
+            else "objects"
+        )
+        base = str(image_row.get("iiifurl") or "").strip().rstrip("/")
+        url = base + "/full/2048,/0/default.jpg"
+        accession = obj.get("accession_number") or object_id
+        source_page = f"https://www.nga.gov/collection/art-object-page.{object_id}.html"
+        entry = save_image(
+            url, provider, title, category, source_page,
+            "CC0 1.0 (National Gallery of Art Open Access; published_images.openaccess=1)",
+            "https://www.nga.gov/terms-and-notices",
+            "", "Courtesy National Gallery of Art",
+            f"{obj['display_date']} | {obj['medium']} | accession {accession}",
+            image_uuid, figure_for(query),
+            int_field(image_row, "width"), int_field(image_row, "height")
+        )
+        if entry:
+            added.append(entry)
+            seen.add(key)
+            print(f"[NGA] {title[:75]}: {entry['width']}x{entry['height']}", flush=True)
+
+    objects_path.unlink(missing_ok=True)
+    images_path.unlink(missing_ok=True)
+    print(f"[NGA-complete] {len(added)} open-access images", flush=True)
+    return added
+
 def download_verified_image(url: str, target: Path, provider: str, title: str, attempts: int = 5) -> bool:
     part = target.with_suffix(target.suffix + ".part")
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -675,6 +839,7 @@ def main() -> None:
         ("The Metropolitan Museum of Art", lambda: acquire_met(seen)),
         ("US National Archives", lambda: acquire_nara(seen)),
         ("Library of Congress", lambda: acquire_loc(seen)),
+        ("National Gallery of Art", lambda: acquire_nga(seen)),
         ("Wikimedia Commons", lambda: acquire_commons(seen)),
     ]
     for name, fn in providers:
@@ -727,7 +892,7 @@ def main() -> None:
             "minimum_independent_sources": 2,
             "providers_required": providers_used,
             "provider_counts": provider_counts,
-            "rights_screening": "Per-item check: Art Institute is_public_domain=true; CMA share_license_status=CC0; Met isPublicDomain=true; NARA public-domain founding-document scans; Commons individual image licence.",
+            "rights_screening": "Per-item check: Art Institute is_public_domain=true; CMA share_license_status=CC0; Met isPublicDomain=true; NARA public-domain founding-document scans; LOC item rights advisory; NGA published_images.openaccess=1; Commons individual image licence.",
             "unknown_rights": "Rejected",
             "synthetic_images": False
         },
@@ -773,6 +938,8 @@ def main() -> None:
         "- Cleveland Museum of Art: per-record share_license_status=CC0 and image file published.",
         "- The Met: per-record isPublicDomain=true.",
         "- National Archives: actual founding-document scans with public-domain statement.",
+        "- Library of Congress: individual item rights statement and original downloadable image.",
+        "- National Gallery of Art: only published_images.openaccess=1 images; CC0 open-access image policy.",
         "- Wikimedia Commons: individual file licence metadata; noncommercial/no-derivatives excluded.",
         "- Every image stores the source page, direct file URL, rights, source/artist credit, pixel dimensions and SHA-256.",
         "", "## Use in documentary scenes", "",
