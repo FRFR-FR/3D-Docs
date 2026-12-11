@@ -118,6 +118,8 @@ jobs:
               assert x.get("source_page") and x.get("source_url") and x.get("license"), f"Missing provenance: {x['id']}"
           animation_views = [x for x in multi_source if x.get("category") == "animation"]
           assert animation_views, "Expected imported animation index entries backed by real embedded clips"
+          animated_animals = [x for x in items if x.get("category") == "animal" and x.get("rigged") and x.get("animation_clip_count", 0) > 0]
+          assert len(animated_animals) >= 15, f"Expected 15+ real rigged animated animals in the full library; got {len(animated_animals)}"
           print(f"MULTI-SOURCE PROVIDERS: {source_audit}")
           print(f"MULTI-SOURCE IMPORTED PROVIDER COUNTS: {imported_provider_counts}")
           print(f"MULTI-SOURCE ANIMATION ENTRIES: {len(animation_views)}")
