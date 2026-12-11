@@ -24,8 +24,12 @@ jobs:
       TOKENIZERS_PARALLELISM: "false"
 
     steps:
-      - name: Check out repository
+      - name: Check out narration files only
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            production/qwen3_eyes_narration
+          sparse-checkout-cone-mode: true
 
       - name: Set up Python
         uses: actions/setup-python@v5
