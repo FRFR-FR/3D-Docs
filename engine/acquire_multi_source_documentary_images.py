@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from urllib.parse import quote
 
+
 import requests
 from PIL import Image, ImageOps
 
@@ -166,24 +167,34 @@ def save_image(url: str, provider: str, title: str, category: str, source_page: 
         part = target.with_suffix(".part")
         try:
             saved = False
-            for attempt in range(3):
+            for attempt in range(5):
                 try:
-                    with S.get(url, stream=True, timeout=TIMEOUT) as response:
+                    part.unlink(missing_ok=True)
+                    with S.get(url, stream=True, timeout=(25, 300)) as response:
                         if response.status_code == 429 or response.status_code in (500, 502, 503, 504):
-                            delay = min(20, 2 ** (attempt + 1))
+                            retry = response.headers.get("Retry-After")
+                            try:
+                                delay = min(60, max(2, float(retry))) if retry else min(45, 2 ** (attempt + 1))
+                            except (TypeError, ValueError):
+                                delay = min(45, 2 ** (attempt + 1))
                             print(f"[image-retry] {provider} {response.status_code}; wait={delay}s", flush=True)
                             time.sleep(delay)
                             continue
-                        response.raise_for_status()
+                        if response.status_code >= 400:
+                            print(f"[image-skip-http] {provider}/{title[:60]}: HTTP {response.status_code}", flush=True)
+                            break
                         with part.open("wb") as out:
-                            for chunk in response.iter_content(1024 * 1024):
+                            for chunk in response.iter_content(512 * 1024):
                                 if chunk:
                                     out.write(chunk)
+                    with Image.open(part) as check:
+                        check.verify()
                     saved = True
                     break
                 except Exception as exc:
-                    print(f"[image-download-retry] {provider}/{title[:60]}: {str(exc)[:120]}", flush=True)
-                    time.sleep(2 ** attempt)
+                    print(f"[image-download-retry] {provider}/{title[:60]}: {str(exc)[:160]}", flush=True)
+                    if attempt < 4:
+                        time.sleep(min(30, 2 ** attempt))
             if not saved:
                 return None
             with Image.open(part) as image:
@@ -304,7 +315,9 @@ def acquire_aic(seen: set[str], cap: int = 135) -> list[dict]:
             # Prefer 17th–early 19th-century material; queries are historical subjects.
             if isinstance(date_start, int) and isinstance(date_end, int) and (date_end < 1600 or date_start > 1840):
                 continue
-            image_url = f"https://www.artic.edu/iiif/2/{obj['image_id']}/full/4096,/0/default.jpg"
+            # AIC's IIIF edge rejects some oversized requests from CI runners;
+            # request a large standard derivative instead of the 4096px variant.
+            image_url = f"https://www.artic.edu/iiif/2/{obj['image_id']}/full/2048,/0/default.jpg"
             thumb = obj.get("thumbnail") or {}
             entry = save_image(image_url, provider, title, category,
                 f"https://www.artic.edu/artworks/{item_id}",
@@ -423,6 +436,176 @@ def acquire_commons(seen: set[str], cap: int = 55) -> list[dict]:
     print(f"[Commons-complete] {len(added)} images", flush=True)
     return added
 
+
+def acquire_loc(seen: set[str], cap: int = 65) -> list[dict]:
+    """Acquire Library of Congress images only when the per-item rights field is explicit.
+
+    The LOC JSON API is public and requires no API key. Search result metadata is
+    expanded to the item response because rights and downloadable resource files
+    are not consistently present in summary results.
+    """
+    provider, added = "Library of Congress", []
+    queries = [
+        "George Washington portrait", "Alexander Hamilton portrait",
+        "Thomas Jefferson portrait", "James Madison portrait",
+        "John Adams portrait", "Benjamin Franklin portrait",
+        "Abigail Adams", "Mercy Otis Warren",
+        "United States Constitution 1787", "Declaration of Independence 1776",
+        "Federalist political cartoon", "Democratic Republican political cartoon",
+        "Philadelphia 1790", "New York 1790", "United States historical map 1800",
+        "United States election 1800"
+    ]
+
+    def flatten(value):
+        if isinstance(value, dict):
+            return [str(v) for v in value.values()]
+        if isinstance(value, (list, tuple)):
+            out = []
+            for part in value:
+                out.extend(flatten(part))
+            return out
+        return [str(value)] if value not in (None, "") else []
+
+    for query in queries:
+        if len(added) >= cap:
+            break
+        try:
+            data = get_json("https://www.loc.gov/photos/", {
+                "q": query, "fo": "json", "c": 50, "sp": 1, "at": "results"
+            }, attempts=3)
+        except Exception as exc:
+            print(f"[LOC-query-skip] {query}: {str(exc)[:140]}", flush=True)
+            continue
+
+        for result in data.get("results") or []:
+            if len(added) >= cap:
+                break
+            item_id = str(result.get("id") or result.get("url") or "").replace("http://", "https://")
+            if not item_id.startswith("https://www.loc.gov/item/"):
+                continue
+            key = "LOC|" + item_id.rstrip("/")
+            if key in seen:
+                continue
+            try:
+                detail_url = item_id.rstrip("/") + "/?fo=json"
+                detail = get_json(detail_url, attempts=3)
+                item = detail.get("item") or {}
+                if result.get("access_restricted") is True or item.get("access_restricted") is True:
+                    continue
+
+                rights_values = flatten(item.get("rights")) + flatten(item.get("rights_advisory"))
+                if not rights_values:
+                    rights_values = flatten(result.get("rights")) + flatten(result.get("rights_advisory"))
+                rights_text = " | ".join(rights_values)
+                if not re.search(
+                    r"public domain|no known restrictions on publication|no known copyright restrictions|no known restrictions",
+                    rights_text, re.I
+                ):
+                    continue
+
+                resources = detail.get("resources") or item.get("resources") or []
+                candidates = []
+                for resource in resources:
+                    if not isinstance(resource, dict):
+                        continue
+                    file_groups = resource.get("files") or []
+                    for group in file_groups:
+                        files = group if isinstance(group, list) else [group]
+                        for file_info in files:
+                            if not isinstance(file_info, dict):
+                                continue
+                            url = file_info.get("url") or file_info.get("download")
+                            mime = str(file_info.get("mimetype") or file_info.get("mime_type") or file_info.get("type") or "")
+                            width = int(file_info.get("width") or 0)
+                            height = int(file_info.get("height") or 0)
+                            if url and ("image" in mime.casefold() or str(url).lower().endswith((".jpg", ".jpeg", ".png"))):
+                                if max(width, height) >= MIN_EDGE:
+                                    candidates.append((max(width, height), str(url), width or None, height or None))
+
+                # Some LOC photo records expose their source image sizes in image_url
+                # rather than the nested resources/files structure. Use those URLs
+                # as fallbacks; save_image independently verifies actual dimensions.
+                for raw_url in flatten(item.get("image_url")) + flatten(result.get("image_url")):
+                    url = raw_url if raw_url.startswith("https://") else "https:" + raw_url if raw_url.startswith("//") else ""
+                    if url:
+                        px = re.search(r"_(\d+)px\.", url)
+                        candidates.append((int(px.group(1)) if px else 0, url, None, None))
+                candidates.sort(key=lambda x: x[0], reverse=True)
+
+                title = str(item.get("title") or result.get("title") or "Library of Congress archival image")
+                q = query.casefold()
+                category = (
+                    "maps" if re.search(r"map|atlas|chart", q + " " + title.casefold())
+                    else "portraits" if re.search(r"portrait|washington|hamilton|jefferson|madison|adams|franklin|warren", q)
+                    else "places" if re.search(r"philadelphia|new york", q)
+                    else "documents" if re.search(r"constitution|declaration", q)
+                    else "events"
+                )
+                source_page = str(item.get("url") or result.get("url") or item_id)
+                creator_values = flatten(item.get("contributor_names") or item.get("contributors") or result.get("contributor"))
+                creator = "; ".join(creator_values[:5])
+                description = " | ".join(flatten(item.get("description") or result.get("description"))[:5])
+                license_label = (
+                    "Public domain (Library of Congress per-item rights field)"
+                    if re.search(r"public domain", rights_text, re.I)
+                    else "No known restrictions on publication (Library of Congress per-item rights field)"
+                )
+
+                entry = None
+                for _, url, width, height in candidates:
+                    entry = save_image(
+                        url, provider, title, category, source_page, license_label,
+                        "https://www.loc.gov/legal/", creator,
+                        "Library of Congress", description, key, figure_for(query),
+                        width, height
+                    )
+                    if entry:
+                        break
+                if entry:
+                    added.append(entry)
+                    seen.add(key)
+                    print(f"[LOC] {title[:75]}: {entry['width']}x{entry['height']}", flush=True)
+            except Exception as exc:
+                print(f"[LOC-item-skip] {item_id}: {str(exc)[:150]}", flush=True)
+            time.sleep(0.15)
+        time.sleep(1.0)
+
+    print(f"[LOC-complete] {len(added)} images", flush=True)
+    return added
+
+
+def download_verified_image(url: str, target: Path, provider: str, title: str, attempts: int = 5) -> bool:
+    part = target.with_suffix(target.suffix + ".part")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    for attempt in range(attempts):
+        part.unlink(missing_ok=True)
+        try:
+            with S.get(url, stream=True, timeout=(25, 300)) as response:
+                if response.status_code == 429 or response.status_code in (500, 502, 503, 504):
+                    retry = response.headers.get("Retry-After")
+                    try:
+                        delay = min(60, max(2, float(retry))) if retry else min(45, 2 ** (attempt + 1))
+                    except (TypeError, ValueError):
+                        delay = min(45, 2 ** (attempt + 1))
+                    print(f"[{provider}-retry] {response.status_code}; wait={delay}s", flush=True)
+                    time.sleep(delay)
+                    continue
+                response.raise_for_status()
+                with part.open("wb") as out:
+                    for chunk in response.iter_content(512 * 1024):
+                        if chunk:
+                            out.write(chunk)
+            with Image.open(part) as image:
+                image.verify()
+            part.replace(target)
+            return True
+        except Exception as exc:
+            print(f"[{provider}-download-retry] {title[:70]}: {str(exc)[:160]}", flush=True)
+            if attempt < attempts - 1:
+                time.sleep(min(45, 2 ** attempt))
+    part.unlink(missing_ok=True)
+    return False
+
 def acquire_nara(seen: set[str]) -> list[dict]:
     provider = "US National Archives"
     base = "https://www.archives.gov/files/founding-docs/downloads/"
@@ -445,13 +628,15 @@ def acquire_nara(seen: set[str]) -> list[dict]:
         url = base + filename
         target = DOC_DIR / f"{asset_id}.jpg"
         try:
+            if target.is_file():
+                try:
+                    with Image.open(target) as existing:
+                        existing.verify()
+                except Exception:
+                    target.unlink(missing_ok=True)
             if not target.is_file():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                with S.get(url + "?download=true", stream=True, timeout=TIMEOUT) as response:
-                    response.raise_for_status()
-                    with target.open("wb") as out:
-                        for chunk in response.iter_content(1024 * 1024):
-                            if chunk: out.write(chunk)
+                if not download_verified_image(url + "?download=true", target, "NARA", title):
+                    raise RuntimeError("Could not download a complete, readable archival image after retries")
             with Image.open(target) as im:
                 image = ImageOps.exif_transpose(im).convert("RGB")
                 image.thumbnail((MAX_EDGE, MAX_EDGE), Image.Resampling.LANCZOS)
@@ -489,6 +674,7 @@ def main() -> None:
         ("Cleveland Museum of Art", lambda: acquire_cma(seen)),
         ("The Metropolitan Museum of Art", lambda: acquire_met(seen)),
         ("US National Archives", lambda: acquire_nara(seen)),
+        ("Library of Congress", lambda: acquire_loc(seen)),
         ("Wikimedia Commons", lambda: acquire_commons(seen)),
     ]
     for name, fn in providers:
