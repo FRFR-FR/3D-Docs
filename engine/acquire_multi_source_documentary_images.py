@@ -1,63 +1,146 @@
 #!/usr/bin/env python3
-"""Multi-source, rights-screened archival image acquisition for 3D-Docs.
+"""Acquire source-verified archival images through multiple independent open-access sources.
 
-Providers: Library of Congress, The Met Open Access, optional Smithsonian Open Access,
-National Archives founding-doc scans, and Wikimedia Commons with Retry-After backoff.
-No images are generated. Every imported file retains its original source and rights record.
+Providers: Art Institute of Chicago, Cleveland Museum of Art, The Met, US National Archives,
+and Wikimedia Commons as a limited fallback. No images are generated.
 """
 from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
-import sys
 import time
 from pathlib import Path
-from urllib.parse import quote, urljoin
+from urllib.parse import quote
 
 import requests
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "engine"))
-import acquire_american_two_party_system_pack as legacy
-
-OUT = legacy.OUT
-IMAGE_DIR = legacy.IMAGE_DIR
-DOC_DIR = legacy.DOC_DIR
-MIN_EDGE = legacy.MIN_EDGE
-MAX_EDGE = legacy.MAX_EDGE
-TIMEOUT = (25, 150)
-TARGET = 360
-MINIMUM = 300
-UA = "FRFR-3D-Docs-MultiSource-Archive/2.0 (public educational research)"
+OUT = ROOT / "assets" / "documentary" / "american_two_party_system"
+IMAGE_DIR = OUT / "images"
+DOC_DIR = OUT / "primary_documents"
+MIN_EDGE, MAX_EDGE = 1800, 4096
+TARGET, MINIMUM = 360, 300
+UA = "FRFR-3D-Docs-MultiSource-Archive/3.0 (open-access archival import; contact via repository)"
+TIMEOUT = (25, 180)
 S = requests.Session()
 S.headers.update({"User-Agent": UA, "Accept": "application/json,image/*,*/*"})
-SMITHSONIAN_KEY = os.getenv("SMITHSONIAN_API_KEY", "").strip()
+
+# Keep the figure names historically accurate. Women are represented as writers,
+# correspondents, printers, organisers and civic voices, not as federal office-holders.
+FIGURES = [
+    ("George Washington", "President; first President of the United States"),
+    ("Alexander Hamilton", "Treasury secretary; Federalist organiser"),
+    ("Thomas Jefferson", "Secretary of State; Democratic-Republican leader"),
+    ("James Madison", "Constitutional architect; Democratic-Republican leader"),
+    ("John Adams", "Vice President and second President"),
+    ("John Jay", "Chief Justice and diplomat"),
+    ("Aaron Burr", "New York politician; election of 1800"),
+    ("James Monroe", "Virginia Republican and diplomat"),
+    ("John Marshall", "Chief Justice and Federalist leader"),
+    ("Patrick Henry", "Anti-Federalist opponent of ratification"),
+    ("George Mason", "Anti-Federalist and rights advocate"),
+    ("Gouverneur Morris", "Constitutional Convention delegate"),
+    ("Edmund Randolph", "Virginia governor and Attorney General"),
+    ("George Clinton", "New York governor and Republican leader"),
+    ("Roger Sherman", "Connecticut delegate and constitutional negotiator"),
+    ("Elbridge Gerry", "Convention delegate and later Vice President"),
+    ("James Wilson", "Convention delegate and Supreme Court justice"),
+    ("Richard Henry Lee", "Virginia Anti-Federalist"),
+    ("Fisher Ames", "Federalist representative"),
+    ("Thomas Paine", "Political writer"),
+    ("Samuel Adams", "Massachusetts political leader"),
+    ("Benjamin Franklin", "Convention elder statesman"),
+    ("Thomas Pinckney", "Federalist candidate in 1796"),
+    ("Charles Cotesworth Pinckney", "Federalist leader and diplomat"),
+    ("Albert Gallatin", "Republican congressional leader"),
+    ("John Dickinson", "Constitutional and political writer"),
+    ("Abigail Adams", "Political correspondent and advocate for women's legal standing"),
+    ("Mercy Otis Warren", "Political writer and critic of the Constitution"),
+    ("Judith Sargent Murray", "Essayist on women's education and civic capacity"),
+    ("Martha Washington", "First First Lady and public figure"),
+    ("Elizabeth Schuyler Hamilton", "Hamilton family and political network"),
+    ("Angelica Schuyler Church", "Political and transatlantic correspondent"),
+    ("Dolley Madison", "Political hostess and networker"),
+    ("Mary Katherine Goddard", "Printer who published a broadside of the Declaration"),
+    ("Esther De Berdt Reed", "Organiser of the Ladies Association"),
+]
+
+SEARCH_TERMS = [
+    ("portraits", "George Washington portrait"),
+    ("portraits", "Alexander Hamilton portrait"),
+    ("portraits", "Thomas Jefferson portrait"),
+    ("portraits", "James Madison portrait"),
+    ("portraits", "John Adams portrait"),
+    ("portraits", "John Jay portrait"),
+    ("portraits", "Aaron Burr portrait"),
+    ("portraits", "James Monroe portrait"),
+    ("portraits", "Patrick Henry portrait"),
+    ("portraits", "Benjamin Franklin portrait"),
+    ("portraits", "Abigail Adams portrait"),
+    ("portraits", "Mercy Otis Warren portrait"),
+    ("portraits", "Judith Sargent Murray portrait"),
+    ("portraits", "Martha Washington portrait"),
+    ("portraits", "Dolley Madison portrait"),
+    ("maps", "United States historical map 1790"),
+    ("maps", "United States historical map 1800"),
+    ("maps", "Philadelphia historical map 1790"),
+    ("maps", "New York historical map 1790"),
+    ("maps", "Boston historical map 1775"),
+    ("maps", "Virginia historical map 1790"),
+    ("maps", "Pennsylvania historical map 1790"),
+    ("maps", "election map United States 1800"),
+    ("maps", "United States electoral map 1796"),
+    ("places", "Independence Hall Philadelphia"),
+    ("places", "Federal Hall New York"),
+    ("places", "President's House Philadelphia"),
+    ("places", "White House Washington DC historical"),
+    ("places", "Mount Vernon 18th century"),
+    ("places", "Philadelphia 18th century street"),
+    ("places", "New York 18th century street"),
+    ("events", "Constitutional Convention 1787"),
+    ("events", "Declaration of Independence signing"),
+    ("events", "Washington inauguration 1789"),
+    ("events", "Election of 1800 political cartoon"),
+    ("events", "Whiskey Rebellion 1794"),
+    ("events", "Jay Treaty 1795"),
+    ("events", "Federalist Democratic Republican political cartoon"),
+    ("objects", "18th century American printing press"),
+    ("objects", "18th century American ballot box"),
+    ("objects", "18th century American writing desk quill"),
+    ("objects", "18th century American flag thirteen stars"),
+    ("objects", "18th century American tavern interior"),
+    ("objects", "18th century American congressional chamber"),
+    ("documents", "United States Constitution 1787 manuscript"),
+    ("documents", "Bill of Rights 1791 manuscript"),
+    ("documents", "Twelfth Amendment 1804 manuscript"),
+    ("newspapers", "Federalist newspaper 1790s"),
+    ("newspapers", "National Gazette 1790s newspaper"),
+]
 
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
+        for b in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(b)
     return h.hexdigest()
 
 def slug(value: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", value.casefold()).strip("-")[:80] or "archive-image"
+    return re.sub(r"[^a-z0-9]+", "-", value.casefold()).strip("-")[:76] or "archive-image"
 
-def fetch_json(url: str, params: dict | None = None, attempts: int = 5) -> dict:
+def get_json(url: str, params: dict | None = None, attempts: int = 3) -> dict:
     last = None
     for attempt in range(attempts):
         try:
             response = S.get(url, params=params, timeout=TIMEOUT)
             if response.status_code == 429 or response.status_code in (500, 502, 503, 504):
-                wait = response.headers.get("Retry-After")
+                retry = response.headers.get("Retry-After")
                 try:
-                    delay = min(60, max(2, float(wait))) if wait else min(60, 2 ** attempt * 2)
+                    delay = min(20, max(2, float(retry))) if retry else min(20, 2 ** (attempt + 1))
                 except (TypeError, ValueError):
-                    delay = min(60, 2 ** attempt * 2)
-                print(f"[retry] {response.status_code} {response.url}; sleep={delay}s")
+                    delay = min(20, 2 ** (attempt + 1))
+                print(f"[retry] {response.status_code} {response.url}; waiting {delay}s", flush=True)
                 time.sleep(delay)
                 continue
             response.raise_for_status()
@@ -65,39 +148,59 @@ def fetch_json(url: str, params: dict | None = None, attempts: int = 5) -> dict:
         except Exception as exc:
             last = exc
             if attempt + 1 < attempts:
-                time.sleep(min(30, 2 ** attempt))
-    raise RuntimeError(f"GET failed after {attempts} attempts: {url}: {last}")
-
-def image_urls(value) -> list[str]:
-    found = []
-    if isinstance(value, str) and value.startswith(("https://", "http://")):
-        found.append(value)
-    elif isinstance(value, list):
-        for v in value:
-            found.extend(image_urls(v))
-    elif isinstance(value, dict):
-        for k in ("url", "image", "src", "download", "content", "href"):
-            if k in value:
-                found.extend(image_urls(value[k]))
-    return list(dict.fromkeys(found))
+                time.sleep(2 ** attempt)
+    raise RuntimeError(f"GET failed: {url}: {last}")
 
 def save_image(url: str, provider: str, title: str, category: str, source_page: str,
-               license_name: str, license_url: str = "", creator: str = "",
-               attribution: str = "", description: str = "", figure: dict | None = None,
-               source_id: str = "") -> dict | None:
-    if not url or not url.startswith(("https://", "http://")):
+               licence: str, licence_url: str, creator: str = "", credit: str = "",
+               description: str = "", source_id: str = "", figure_name: str | None = None,
+               source_width: int | None = None, source_height: int | None = None) -> dict | None:
+    if not url or not url.startswith("https://"):
+        return None
+    if source_width and source_height and max(int(source_width), int(source_height)) < MIN_EDGE:
         return None
     key = hashlib.sha1((provider + "|" + (source_id or source_page) + "|" + url).encode()).hexdigest()[:14]
-    target = IMAGE_DIR / category / f"{provider.lower().replace(' ','-')}-{slug(title)[:60]}-{key}.jpg"
-    if not target.exists():
+    target = IMAGE_DIR / category / f"{slug(provider)}-{slug(title)[:54]}-{key}.jpg"
+    if not target.is_file():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        part = target.with_suffix(".part")
         try:
-            legacy.download_image(url, target)
+            saved = False
+            for attempt in range(3):
+                try:
+                    with S.get(url, stream=True, timeout=TIMEOUT) as response:
+                        if response.status_code == 429 or response.status_code in (500, 502, 503, 504):
+                            delay = min(20, 2 ** (attempt + 1))
+                            print(f"[image-retry] {provider} {response.status_code}; wait={delay}s", flush=True)
+                            time.sleep(delay)
+                            continue
+                        response.raise_for_status()
+                        with part.open("wb") as out:
+                            for chunk in response.iter_content(1024 * 1024):
+                                if chunk:
+                                    out.write(chunk)
+                    saved = True
+                    break
+                except Exception as exc:
+                    print(f"[image-download-retry] {provider}/{title[:60]}: {str(exc)[:120]}", flush=True)
+                    time.sleep(2 ** attempt)
+            if not saved:
+                return None
+            with Image.open(part) as image:
+                image = ImageOps.exif_transpose(image).convert("RGB")
+                if max(image.size) < MIN_EDGE:
+                    part.unlink(missing_ok=True)
+                    return None
+                image.thumbnail((MAX_EDGE, MAX_EDGE), Image.Resampling.LANCZOS)
+                image.save(target, format="JPEG", quality=93, subsampling=0, optimize=True, progressive=True)
         except Exception as exc:
-            print(f"[image-skip] {provider} | {title[:80]} | {str(exc)[:140]}")
+            print(f"[image-skip] {provider}/{title[:70]}: {str(exc)[:160]}", flush=True)
             return None
+        finally:
+            part.unlink(missing_ok=True)
     try:
-        with Image.open(target) as im:
-            width, height = im.size
+        with Image.open(target) as image:
+            width, height = image.size
     except Exception:
         target.unlink(missing_ok=True)
         return None
@@ -105,339 +208,394 @@ def save_image(url: str, provider: str, title: str, category: str, source_page: 
         target.unlink(missing_ok=True)
         return None
     return {
-        "id": f"{slug(provider)}_{key}",
-        "name": title,
-        "category": category,
-        "local_path": target.relative_to(ROOT).as_posix(),
-        "format": "JPEG",
-        "width": width,
-        "height": height,
+        "id": f"{slug(provider)}_{key}", "name": title, "category": category,
+        "local_path": target.relative_to(ROOT).as_posix(), "format": "JPEG",
+        "width": width, "height": height,
         "resolution_tier": "4K-class" if max(width, height) >= 3840 else "2K-class" if max(width, height) >= 2560 else "HD-class",
-        "source_provider": provider,
-        "source_page": source_page,
-        "source_file_url": url,
-        "license": license_name,
-        "license_url": license_url,
-        "artist": creator,
-        "credit": attribution,
-        "description": description[:1400],
-        "figure_name": figure.get("name") if figure else None,
-        "figure_role": figure.get("role") if figure else None,
-        "file_size_bytes": target.stat().st_size,
-        "sha256": sha256(target),
+        "source_provider": provider, "source_page": source_page, "source_file_url": url,
+        "license": licence, "license_url": licence_url, "artist": creator, "credit": credit,
+        "description": description[:1400], "figure_name": figure_name,
+        "file_size_bytes": target.stat().st_size, "sha256": sha256(target),
         "provenance": f"Imported from {provider}; derivative resized to max {MAX_EDGE}px; not generated."
     }
 
-def loc_queries():
-    figures = [f'"{name}" portrait' for name, _, _ in legacy.FIGURES]
-    topics = [
-        "United States historical map 1790 1800", "Philadelphia city map 1790",
-        "New York city map 1790", "Boston map 1775", "Virginia map 1790",
-        "Whiskey Rebellion Pennsylvania 1794", "United States election 1800 political cartoon",
-        "Federalist Democratic Republican newspaper 1790s", "United States Constitution 1787 convention",
-        "George Washington inauguration 1789", "John Adams inauguration 1797",
-        "Alexander Hamilton portrait painting", "Thomas Jefferson portrait painting",
-        "Abigail Adams portrait painting", "Mercy Otis Warren portrait",
-        "18th century American printing press", "18th century American tavern interior",
-        "Federal Hall New York 1789", "Independence Hall Philadelphia 1787",
-        "President's House Philadelphia 1790s", "White House 1800 Washington DC",
-        "Jay Treaty 1795 political cartoon", "Twelfth Amendment 1804 manuscript",
-        "Northwest Territory map 1787", "electoral college map 1796",
-        "electoral college map 1800", "early American newspaper 1790s"
-    ]
-    return figures + topics
+def figure_for(query: str) -> str | None:
+    return next((name for name, _ in FIGURES if name.casefold() in query.casefold()), None)
 
-def loc_rights_ok(item: dict, result: dict) -> tuple[bool, str]:
-    values = []
-    for obj in (item, result):
-        for key in ("rights", "rights_advisory", "rights_statement", "usage"):
-            v = obj.get(key)
-            if isinstance(v, str):
-                values.append(v)
-            elif isinstance(v, dict):
-                values.extend(str(x) for x in v.values() if isinstance(x, str))
-            elif isinstance(v, list):
-                values.extend(str(x) for x in v if isinstance(x, str))
-    text = " | ".join(values)
-    if re.search(r"no known (copyright )?restrictions|public domain|not subject to copyright|no restrictions on publication", text, re.I):
-        return True, text
-    return False, text
-
-def acquire_loc(rows: list[dict], seen: set[str], cap: int = 145) -> list[dict]:
-    provider_rows = []
-    base_url = "https://www.loc.gov/search/"
-    for query in loc_queries():
-        if len(provider_rows) >= cap:
-            break
-        try:
-            data = fetch_json(base_url, {"fo":"json", "q":query, "c":30, "at":"results"})
-        except Exception as exc:
-            print(f"[LOC-query-skip] {query}: {str(exc)[:160]}")
-            continue
-        for result in data.get("results", []):
-            if len(provider_rows) >= cap:
-                break
-            item_url = result.get("id") or result.get("url")
-            if not item_url:
-                continue
-            key = "LOC|" + item_url
-            if key in seen:
-                continue
-            try:
-                detail = fetch_json(item_url if "fo=json" in item_url else item_url.rstrip("/") + "?fo=json")
-                item = detail.get("item") if isinstance(detail.get("item"), dict) else detail
-                ok, rights = loc_rights_ok(item, result)
-                if not ok:
-                    continue
-                candidates = []
-                for source in (detail, item, result):
-                    for field in ("image_url", "image", "resources", "image_metadata"):
-                        candidates.extend(image_urls(source.get(field)))
-                    for resource in source.get("resources", []) if isinstance(source.get("resources"), list) else []:
-                        candidates.extend(image_urls(resource))
-                candidates = list(dict.fromkeys(candidates))
-                if not candidates:
-                    continue
-                title = str(item.get("title") or result.get("title") or "Library of Congress archival image")
-                category = "maps" if re.search(r"map|atlas|chart|plan", query, re.I) else "portraits" if re.search(r"portrait", query, re.I) else "events"
-                fig = None
-                for name, _, role in legacy.FIGURES:
-                    if name.casefold() in query.casefold():
-                        fig = {"name":name, "role":role}
-                        break
-                chosen = next((u for u in candidates if re.search(r"\.(jpg|jpeg|png)(\?|$)", u, re.I)), candidates[0])
-                entry = save_image(chosen, "Library of Congress", title, category, item_url,
-                                   "Public domain / no-known-restrictions per item record",
-                                   "https://www.loc.gov/rr/print/195_copr.html",
-                                   str(item.get("contributors") or item.get("created_published") or ""),
-                                   str(item.get("rights") or rights),
-                                   str(item.get("description") or item.get("summary") or ""),
-                                   fig, source_id=item_url)
-                if entry:
-                    provider_rows.append(entry); seen.add(key)
-            except Exception as exc:
-                print(f"[LOC-item-skip] {str(item_url)[:100]}: {str(exc)[:140]}")
-        time.sleep(0.18)
-    print(f"[LOC-complete] {len(provider_rows)} images")
-    return provider_rows
-
-def acquire_met(seen: set[str], cap: int = 65) -> list[dict]:
-    provider_rows = []
+def acquire_met(seen: set[str], cap: int = 70) -> list[dict]:
+    provider, added = "The Metropolitan Museum of Art", []
     queries = [
         "George Washington", "Alexander Hamilton", "Thomas Jefferson", "James Madison",
-        "Abigail Adams", "American Revolution", "United States map", "Philadelphia",
-        "New York", "American political history", "American furniture 18th century",
-        "American portrait 1790"
+        "John Adams", "Benjamin Franklin", "Abigail Adams", "American Revolution",
+        "American furniture", "American maps", "Philadelphia", "New York"
     ]
     for query in queries:
-        if len(provider_rows) >= cap:
-            break
+        if len(added) >= cap: break
         try:
-            found = fetch_json("https://collectionapi.metmuseum.org/public/collection/v1.1/search",
-                               {"q":query, "hasImages":"true", "isPublicDomain":"true", "limit":50, "offset":0})
+            data = get_json("https://collectionapi.metmuseum.org/public/collection/v1.1/search",
+                            {"q": query, "hasImages": "true", "isPublicDomain": "true", "limit": 100, "offset": 0})
         except Exception as exc:
-            print(f"[Met-query-skip] {query}: {str(exc)[:140]}")
-            continue
-        ids = found.get("objectIDs") or []
-        for object_id in ids:
-            if len(provider_rows) >= cap:
-                break
+            print(f"[Met-query-skip] {query}: {str(exc)[:130]}", flush=True); continue
+        for object_id in data.get("objectIDs") or []:
+            if len(added) >= cap: break
             key = f"MET|{object_id}"
-            if key in seen:
-                continue
+            if key in seen: continue
             try:
-                obj = fetch_json(f"https://collectionapi.metmuseum.org/public/collection/v1/objects/{object_id}")
-                if obj.get("isPublicDomain") is not True:
-                    continue
-                begin, end = obj.get("objectBeginDate"), obj.get("objectEndDate")
-                if isinstance(begin, int) and isinstance(end, int) and (end < 1600 or begin > 1830):
+                obj = get_json(f"https://collectionapi.metmuseum.org/public/collection/v1/objects/{object_id}")
+                if obj.get("isPublicDomain") is not True: continue
+                start, end = obj.get("objectBeginDate"), obj.get("objectEndDate")
+                if isinstance(start, int) and isinstance(end, int) and (end < 1600 or start > 1835):
                     continue
                 url = obj.get("primaryImage") or obj.get("primaryImageSmall")
-                if not url:
-                    continue
-                title = str(obj.get("title") or f"Met Open Access object {object_id}")
-                category = "maps" if re.search(r"map|chart|plan", title, re.I) else "portraits" if re.search(r"portrait", title, re.I) or obj.get("objectName") == "Portrait" else "objects"
-                entry = save_image(url, "The Metropolitan Museum of Art", title, category,
-                                   obj.get("objectURL") or f"https://www.metmuseum.org/art/collection/search/{object_id}",
-                                   "CC0 1.0 (Met Open Access; object isPublicDomain=true)",
-                                   "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access",
-                                   str(obj.get("artistDisplayName") or ""),
-                                   str(obj.get("creditLine") or "The Metropolitan Museum of Art Open Access"),
-                                   str(obj.get("objectDate") or "") + " | " + str(obj.get("medium") or ""),
-                                   source_id=str(object_id))
-                if entry:
-                    provider_rows.append(entry); seen.add(key)
+                if not url: continue
+                title = str(obj.get("title") or f"Met object {object_id}")
+                category = "maps" if re.search(r"map|chart|plan", title, re.I) else "portraits" if "portrait" in title.casefold() or obj.get("objectName") == "Portrait" else "objects"
+                entry = save_image(url, provider, title, category,
+                    obj.get("objectURL") or f"https://www.metmuseum.org/art/collection/search/{object_id}",
+                    "CC0 1.0 (Met Open Access; isPublicDomain=true)",
+                    "https://www.metmuseum.org/about-the-met/policies-and-documents/open-access",
+                    str(obj.get("artistDisplayName") or ""), str(obj.get("creditLine") or "The Metropolitan Museum of Art Open Access"),
+                    f"{obj.get('objectDate','')} | {obj.get('medium','')}", str(object_id),
+                    source_width=None, source_height=None)
+                if entry: added.append(entry); seen.add(key)
             except Exception as exc:
-                print(f"[Met-item-skip] {object_id}: {str(exc)[:130]}")
-        time.sleep(0.2)
-    print(f"[Met-complete] {len(provider_rows)} images")
-    return provider_rows
+                print(f"[Met-item-skip] {object_id}: {str(exc)[:100]}", flush=True)
+        time.sleep(0.15)
+    print(f"[Met-complete] {len(added)} images", flush=True)
+    return added
 
-def acquire_smithsonian(seen: set[str], cap: int = 45) -> list[dict]:
-    if not SMITHSONIAN_KEY:
-        print("[Smithsonian-skip] no SMITHSONIAN_API_KEY secret configured; other providers continue")
-        return []
-    provider_rows = []
+def acquire_aic(seen: set[str], cap: int = 135) -> list[dict]:
+    provider, added = "Art Institute of Chicago", []
     queries = [
-        "George Washington portrait", "Alexander Hamilton portrait", "Thomas Jefferson portrait",
-        "Abigail Adams portrait", "early American political cartoon", "United States 18th century map",
-        "American furniture 18th century", "Philadelphia 1790"
+        "George Washington", "Alexander Hamilton", "Thomas Jefferson", "James Madison",
+        "John Adams", "Benjamin Franklin", "American Revolution", "American history",
+        "Philadelphia", "New York", "American portrait", "United States map",
+        "American landscape", "Founding Fathers", "American furniture"
+    ]
+    fields = "id,title,artist_title,date_display,date_start,date_end,image_id,thumbnail,is_public_domain,description,main_reference_number"
+    for query in queries:
+        if len(added) >= cap: break
+        try:
+            data = get_json("https://api.artic.edu/api/v1/artworks/search", {
+                "q": query, "query[term][is_public_domain]": "true",
+                "fields": fields, "limit": 100
+            })
+        except Exception as exc:
+            print(f"[AIC-query-skip] {query}: {str(exc)[:130]}", flush=True); continue
+        for obj in data.get("data") or []:
+            if len(added) >= cap: break
+            if obj.get("is_public_domain") is not True or not obj.get("image_id"): continue
+            item_id = str(obj.get("id"))
+            key = f"AIC|{item_id}"
+            if key in seen: continue
+            q = query.casefold()
+            title = str(obj.get("title") or f"AIC artwork {item_id}")
+            if re.search(r"map|atlas|chart|plan", q + " " + title.casefold()):
+                category = "maps"
+            elif any(n.casefold() in q for n, _ in FIGURES) or "portrait" in q:
+                category = "portraits"
+            elif "philadelphia" in q or "new york" in q or "landscape" in q:
+                category = "places"
+            else:
+                category = "events" if "revolution" in q or "history" in q else "objects"
+            date_display = str(obj.get("date_display") or "")
+            date_start = obj.get("date_start")
+            date_end = obj.get("date_end")
+            # Prefer 17th–early 19th-century material; queries are historical subjects.
+            if isinstance(date_start, int) and isinstance(date_end, int) and (date_end < 1600 or date_start > 1840):
+                continue
+            image_url = f"https://www.artic.edu/iiif/2/{obj['image_id']}/full/4096,/0/default.jpg"
+            thumb = obj.get("thumbnail") or {}
+            entry = save_image(image_url, provider, title, category,
+                f"https://www.artic.edu/artworks/{item_id}",
+                "Public domain (Art Institute of Chicago API; is_public_domain=true)",
+                "https://api.artic.edu/docs/#copyright",
+                str(obj.get("artist_title") or ""), "Art Institute of Chicago",
+                f"{date_display} | {str(obj.get('description') or '')}", item_id,
+                figure_for(query),
+                source_width=None, source_height=None)
+            if entry: added.append(entry); seen.add(key)
+        time.sleep(0.25)
+    print(f"[AIC-complete] {len(added)} images", flush=True)
+    return added
+
+def acquire_cma(seen: set[str], cap: int = 140) -> list[dict]:
+    provider, added = "Cleveland Museum of Art", []
+    queries = [
+        "George Washington", "Thomas Jefferson", "Benjamin Franklin", "John Adams",
+        "American Revolution", "American portrait", "American history", "Philadelphia",
+        "New York", "Independence", "United States", "map", "political cartoon",
+        "furniture", "printing", "colonial America", "18th century", "Founding Fathers"
+    ]
+    fields = "id,accession_number,share_license_status,title,creation_date,creation_date_earliest,creation_date_latest,creators,department,type,description,url,images,tombstone"
+    for query in queries:
+        if len(added) >= cap: break
+        try:
+            data = get_json("https://openaccess-api.clevelandart.org/api/artworks/", {
+                "q": query, "cc0": "", "has_image": 1, "limit": 100, "skip": 0,
+                "fields": fields
+            })
+        except Exception as exc:
+            print(f"[CMA-query-skip] {query}: {str(exc)[:130]}", flush=True); continue
+        for obj in data.get("data") or []:
+            if len(added) >= cap: break
+            if obj.get("share_license_status") != "CC0": continue
+            key = f"CMA|{obj.get('id')}"
+            if key in seen: continue
+            images = obj.get("images") or {}
+            print_image = images.get("print") or {}
+            full_image = images.get("full") or {}
+            web_image = images.get("web") or {}
+            selected = print_image if print_image.get("url") and max(int(print_image.get("width") or 0), int(print_image.get("height") or 0)) >= MIN_EDGE else full_image
+            if not selected.get("url"):
+                selected = web_image
+            if not selected.get("url"): continue
+            width, height = int(selected.get("width") or 0), int(selected.get("height") or 0)
+            if max(width, height) < MIN_EDGE: continue
+            title = str(obj.get("title") or f"CMA artwork {obj.get('id')}")
+            q = query.casefold()
+            category = "maps" if "map" in q or re.search(r"map|atlas|chart", title, re.I) else "portraits" if "portrait" in q or any(n.casefold() in q for n, _ in FIGURES) else "places" if "philadelphia" in q or "new york" in q else "events" if "revolution" in q or "history" in q or "independence" in q else "objects"
+            creators = obj.get("creators") or []
+            artist = "; ".join(str(c.get("description") or c.get("name") or "") for c in creators if isinstance(c, dict))
+            entry = save_image(selected["url"], provider, title, category,
+                str(obj.get("url") or f"https://clevelandart.org/art/{obj.get('accession_number','')}"),
+                "CC0 1.0 (CMA share_license_status=CC0; image record provided)",
+                "https://www.clevelandart.org/open-access",
+                artist, "The Cleveland Museum of Art Open Access",
+                f"{obj.get('creation_date','')} | {obj.get('tombstone','')} | {str(obj.get('description') or '')}",
+                str(obj.get("id")), figure_for(query), width, height)
+            if entry: added.append(entry); seen.add(key)
+        time.sleep(0.18)
+    print(f"[CMA-complete] {len(added)} images", flush=True)
+    return added
+
+def acquire_commons(seen: set[str], cap: int = 55) -> list[dict]:
+    provider, added = "Wikimedia Commons", []
+    queries = [
+        '"George Washington" portrait', '"Alexander Hamilton" portrait',
+        '"Thomas Jefferson" portrait', '"James Madison" portrait',
+        '"Abigail Adams" portrait', '"Benjamin Franklin" portrait',
+        "Philadelphia historical map 1790", "United States map 1800",
+        "Election of 1800 political cartoon", "Independence Hall historical engraving",
+        "Federalist Democratic Republican political cartoon",
+        "Whiskey Rebellion 1794 historical illustration"
     ]
     for query in queries:
-        if len(provider_rows) >= cap:
-            break
-        try:
-            data = fetch_json("https://api.si.edu/openaccess/api/v1.0/search",
-                              {"q":query, "rows":25, "api_key":SMITHSONIAN_KEY})
-        except Exception as exc:
-            print(f"[Smithsonian-query-skip] {query}: {str(exc)[:140]}")
-            continue
-        for row in (data.get("response", {}).get("rows") or []):
-            if len(provider_rows) >= cap:
-                break
-            content = row.get("content") or {}
-            desc = content.get("descriptiveNonRepeating") or {}
-            media = (desc.get("online_media") or {}).get("media") or []
-            item_id = row.get("id") or desc.get("record_ID") or ""
-            key = "SI|" + item_id
-            if not item_id or key in seen:
-                continue
-            for m in media:
-                usage = m.get("usage") or {}
-                access = str(usage.get("access") or "").upper()
-                if access != "CC0":
-                    continue
-                url = m.get("content") or m.get("url")
-                if not url:
-                    continue
-                title = str((content.get("freetext") or {}).get("title", [{}])[0].get("content") or item_id)
-                page = desc.get("record_link") or f"https://www.si.edu/object/{item_id}"
-                entry = save_image(url, "Smithsonian Open Access", title, "objects", page,
-                                   "CC0 1.0 (Smithsonian Open Access; media usage access=CC0)",
-                                   "https://www.si.edu/openaccess", str(m.get("credit") or ""),
-                                   str(m.get("usage") or "Smithsonian Open Access"),
-                                   str(m.get("description") or ""),
-                                   source_id=item_id)
-                if entry:
-                    provider_rows.append(entry); seen.add(key); break
-        time.sleep(0.25)
-    print(f"[Smithsonian-complete] {len(provider_rows)} images")
-    return provider_rows
-
-def acquire_commons(seen: set[str], cap: int = 95) -> list[dict]:
-    provider_rows = []
-    queries = [f'"{name}" portrait' for name, _, _ in legacy.FIGURES]
-    queries += [query for _, query in legacy.TOPICS]
-    for query in queries:
-        if len(provider_rows) >= cap:
-            break
+        if len(added) >= cap: break
         try:
             params = {
-                "action":"query", "format":"json", "formatversion":"2",
-                "generator":"search", "gsrsearch":query, "gsrnamespace":"6", "gsrlimit":"35",
-                "prop":"imageinfo", "iiprop":"url|size|mime|extmetadata", "iiurlwidth":str(MAX_EDGE)
+                "action": "query", "format": "json", "formatversion": "2",
+                "generator": "search", "gsrsearch": query, "gsrnamespace": "6", "gsrlimit": "20",
+                "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": str(MAX_EDGE)
             }
-            data = fetch_json("https://commons.wikimedia.org/w/api.php", params)
+            data = get_json("https://commons.wikimedia.org/w/api.php", params, attempts=2)
             pages = data.get("query", {}).get("pages", [])
         except Exception as exc:
-            print(f"[Commons-query-skip] {query}: {str(exc)[:140]}")
+            print(f"[Commons-query-skip] {query}: {str(exc)[:120]}", flush=True)
+            if "429" in str(exc): break
             continue
         for page in pages:
-            if len(provider_rows) >= cap:
-                break
+            if len(added) >= cap: break
             title = page.get("title", "")
             key = "Commons|" + title
-            if not title or key in seen:
-                continue
-            category = "maps" if re.search(r"map|atlas|chart", query, re.I) else "portraits" if re.search(r"portrait", query, re.I) else "events"
-            fig = next(({"name":n,"role":role} for n,_,role in legacy.FIGURES if n.casefold() in query.casefold()), None)
-            try:
-                entry = legacy.record_page(page, category, query, fig)
-                if entry:
-                    entry["source_provider"] = "Wikimedia Commons"
-                    provider_rows.append(entry); seen.add(key)
-            except Exception as exc:
-                print(f"[Commons-item-skip] {title}: {str(exc)[:130]}")
-        time.sleep(0.35)
-    print(f"[Commons-complete] {len(provider_rows)} images")
-    return provider_rows
+            if not title or key in seen: continue
+            info = (page.get("imageinfo") or [{}])[0]
+            meta = info.get("extmetadata") or {}
+            licence = str((meta.get("LicenseShortName") or {}).get("value") or "")
+            licence_url = str((meta.get("LicenseUrl") or {}).get("value") or "")
+            if not any(x in licence.casefold() for x in ("public domain", "cc0", "cc by", "cc-by")): continue
+            if re.search(r"noncommercial|no derivatives|\bnd\b", licence, re.I): continue
+            if info.get("mime") not in ("image/jpeg", "image/png"): continue
+            width, height = int(info.get("width") or 0), int(info.get("height") or 0)
+            if max(width, height) < MIN_EDGE: continue
+            url = info.get("thumburl") or info.get("url")
+            category = "maps" if re.search(r"map|atlas|chart", query, re.I) else "portraits" if "portrait" in query.casefold() else "events"
+            figure = figure_for(query)
+            entry = save_image(url, provider, title.removeprefix("File:"), category,
+                "https://commons.wikimedia.org/wiki/" + quote(title.replace(" ", "_"), safe=":/"),
+                licence, licence_url,
+                str((meta.get("Artist") or {}).get("value") or ""),
+                str((meta.get("Credit") or {}).get("value") or ""),
+                str((meta.get("ImageDescription") or {}).get("value") or ""),
+                title, figure, width, height)
+            if entry: added.append(entry); seen.add(key)
+        time.sleep(1.0)
+    print(f"[Commons-complete] {len(added)} images", flush=True)
+    return added
 
-def add_nara(seen: set[str]) -> list[dict]:
-    try:
-        rows = legacy.acquire_nara()
-        for row in rows:
-            row["source_provider"] = "US National Archives"
-            seen.add("NARA|" + row["id"])
-        return rows
-    except Exception as exc:
-        print(f"[NARA-source-error] {exc}")
-        return []
+def acquire_nara(seen: set[str]) -> list[dict]:
+    provider = "US National Archives"
+    base = "https://www.archives.gov/files/founding-docs/downloads/"
+    files = [
+        ("declaration_of_independence", "Declaration of Independence, original parchment", "Declaration_Pg1of1_AC.jpg"),
+        ("constitution_article_i", "United States Constitution, Article I page", "Constitution_Pg1of4_AC.jpg"),
+        ("constitution_article_ii", "United States Constitution, Article II page", "Constitution_Pg2of4_AC.jpg"),
+        ("constitution_articles_iii_iv", "United States Constitution, Articles III–IV page", "Constitution_Pg3of4_AC.jpg"),
+        ("constitution_articles_v_vii", "United States Constitution, Articles V–VII page", "Constitution_Pg4of4_AC.jpg"),
+        ("bill_of_rights", "United States Bill of Rights, original manuscript", "Bill_of_Rights_Pg1of1_AC.jpg"),
+        ("eleventh_amendment", "United States Constitution, Eleventh Amendment", "11th_Amendment_Pg1of1_AC.jpg"),
+        ("twelfth_amendment", "United States Constitution, Twelfth Amendment", "12th_Amendment_Pg1of1_AC.jpg"),
+        ("fourteenth_amendment_page_1", "United States Constitution, Fourteenth Amendment page 1", "14th_Amendment_Pg1of2_AC.jpg"),
+        ("fourteenth_amendment_page_2", "United States Constitution, Fourteenth Amendment page 2", "14th_Amendment_Pg2of2_AC.jpg"),
+    ]
+    added = []
+    for asset_id, title, filename in files:
+        key = "NARA|" + asset_id
+        if key in seen: continue
+        url = base + filename
+        target = DOC_DIR / f"{asset_id}.jpg"
+        try:
+            if not target.is_file():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with S.get(url + "?download=true", stream=True, timeout=TIMEOUT) as response:
+                    response.raise_for_status()
+                    with target.open("wb") as out:
+                        for chunk in response.iter_content(1024 * 1024):
+                            if chunk: out.write(chunk)
+            with Image.open(target) as im:
+                image = ImageOps.exif_transpose(im).convert("RGB")
+                image.thumbnail((MAX_EDGE, MAX_EDGE), Image.Resampling.LANCZOS)
+                temp = target.with_suffix(".converted.jpg")
+                image.save(temp, format="JPEG", quality=94, subsampling=0, optimize=True)
+                temp.replace(target)
+                width, height = image.size
+            added.append({
+                "id": "nara_" + asset_id, "name": title, "category": "primary_documents",
+                "local_path": target.relative_to(ROOT).as_posix(), "format": "JPEG",
+                "width": width, "height": height,
+                "resolution_tier": "4K-class" if max(width,height) >= 3840 else "2K-class" if max(width,height) >= 2560 else "HD-class",
+                "source_provider": provider, "source_page": "https://www.archives.gov/founding-docs/downloads",
+                "source_file_url": url, "license": "Public domain (National Archives statement)",
+                "license_url": "https://www.archives.gov/founding-docs/downloads",
+                "artist": "United States National Archives and Records Administration",
+                "credit": "Credit the National Archives as the original source.",
+                "file_size_bytes": target.stat().st_size, "sha256": sha256(target),
+                "provenance": "Actual National Archives manuscript scan; not recreated."
+            })
+            seen.add(key)
+            print(f"[NARA] {asset_id}: {width}x{height}", flush=True)
+        except Exception as exc:
+            print(f"[NARA-skip] {asset_id}: {str(exc)[:130]}", flush=True)
+    print(f"[NARA-complete] {len(added)} document scans", flush=True)
+    return added
 
-def main():
+def main() -> None:
     IMAGE_DIR.mkdir(parents=True, exist_ok=True)
     DOC_DIR.mkdir(parents=True, exist_ok=True)
-    rows: list[dict] = []
+    all_rows: list[dict] = []
     seen: set[str] = set()
-
-    # Do not allow one provider to be a single point of failure.
-    for provider, fn in [
-        ("LOC", lambda: acquire_loc(rows, seen)),
-        ("Met", lambda: acquire_met(seen)),
-        ("Smithsonian", lambda: acquire_smithsonian(seen)),
-        ("NARA", lambda: add_nara(seen)),
-        ("Commons", lambda: acquire_commons(seen)),
-    ]:
+    providers = [
+        ("Art Institute of Chicago", lambda: acquire_aic(seen)),
+        ("Cleveland Museum of Art", lambda: acquire_cma(seen)),
+        ("The Metropolitan Museum of Art", lambda: acquire_met(seen)),
+        ("US National Archives", lambda: acquire_nara(seen)),
+        ("Wikimedia Commons", lambda: acquire_commons(seen)),
+    ]
+    for name, fn in providers:
         try:
-            added = fn()
-            rows.extend(added)
-            print(f"[provider-summary] {provider}: {len(added)}")
+            new_rows = fn()
+            all_rows.extend(new_rows)
+            print(f"[provider-summary] {name}: {len(new_rows)}", flush=True)
         except Exception as exc:
-            print(f"[provider-failed] {provider}: {str(exc)[:250]}; continuing with other providers")
+            print(f"[provider-failed] {name}: {str(exc)[:240]}; continuing", flush=True)
 
-    # Preserve all provider records and reject duplicates before publication.
-    unique = {}
-    for item in rows:
+    # Stable IDs are unique at provider + object level.
+    unique: dict[str, dict] = {}
+    for item in all_rows:
         unique[item["id"]] = item
     rows = list(unique.values())
-    providers = sorted({x.get("source_provider", "unknown") for x in rows})
-    if len(providers) < 2:
-        raise RuntimeError(f"Refusing one-source publication. Providers passed validation: {providers}")
+    provider_counts: dict[str, int] = {}
+    for item in rows:
+        name = item.get("source_provider") or "unknown"
+        provider_counts[name] = provider_counts.get(name, 0) + 1
+    providers_used = sorted(provider_counts)
+    if len(providers_used) < 2:
+        raise RuntimeError(f"Refusing single-source publication. Providers that passed: {providers_used}")
     if len(rows) < MINIMUM:
-        raise RuntimeError(f"Only {len(rows)} images passed all source, rights, size and checksum checks; need {MINIMUM}. Providers: {providers}")
-
+        raise RuntimeError(f"Only {len(rows)} images passed source, licence, resolution and checksum validation; need {MINIMUM}. Provider totals: {provider_counts}")
+    ids = [x["id"] for x in rows]
+    if len(ids) != len(set(ids)):
+        raise RuntimeError("Duplicate archival image IDs.")
     for item in rows:
         path = ROOT / item["local_path"]
         if not path.is_file() or sha256(path) != item["sha256"]:
             raise RuntimeError(f"Missing/checksum mismatch: {item['id']}")
-    legacy.write_outputs(rows)
+        if not item.get("source_page") or not item.get("license"):
+            raise RuntimeError(f"Missing provenance/licence: {item['id']}")
 
-    registry_path = OUT / "asset_registry.json"
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
-    provider_counts = {}
+    rows.sort(key=lambda x: (x["category"], x["name"].casefold()))
+    counts = {}
     for item in rows:
-        p = item.get("source_provider", "unknown")
-        provider_counts[p] = provider_counts.get(p, 0) + 1
-    registry["source_policy"] = {
-        "minimum_independent_sources": 2,
-        "providers_required": providers,
-        "provider_counts": provider_counts,
-        "rights_screening": "Per-item record check. Unknown, NC and ND rights are excluded.",
-        "synthetic_images": False,
-        "min_source_long_edge_px": MIN_EDGE,
-        "max_derivative_long_edge_px": MAX_EDGE
+        counts[item["category"]] = counts.get(item["category"], 0) + 1
+    registry = {
+        "schema_version": 2,
+        "title": "American Two-Party System — multi-source image-first documentary archive",
+        "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "policy": {
+            "synthetic_images": False, "target_image_assets": TARGET, "minimum_image_assets": MINIMUM,
+            "minimum_independent_sources": 2, "min_source_long_edge_px": MIN_EDGE,
+            "max_derivative_long_edge_px": MAX_EDGE,
+            "license_rule": "Per-item public domain, CC0, CC BY or CC BY-SA only; ND and NC excluded."
+        },
+        "source_policy": {
+            "minimum_independent_sources": 2,
+            "providers_required": providers_used,
+            "provider_counts": provider_counts,
+            "rights_screening": "Per-item check: Art Institute is_public_domain=true; CMA share_license_status=CC0; Met isPublicDomain=true; NARA public-domain founding-document scans; Commons individual image licence.",
+            "unknown_rights": "Rejected",
+            "synthetic_images": False
+        },
+        "counts": counts, "assets": rows
     }
-    registry_path.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "asset_registry.json").write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    readme_path = OUT / "README.md"
-    current = readme_path.read_text(encoding="utf-8")
-    addition = ["", "## Multi-source provenance", "",
-                 f"- Independent providers passing validation: {len(providers)} ({', '.join(providers)}).",
-                 "- Minimum source rule: at least two independent providers per archive; source and rights are recorded per file.",
-                 "- Rights screening: public-domain/no-known-restrictions sources, Met CC0, Smithsonian CC0, NARA public-domain scans, or individually permissive Commons licences.",
-                 "- If one provider rate-limits or fails, the remaining sources continue; Wikimedia uses Retry-After/exponential backoff.",
-                 ""]
-    readme_path.write_text(current.rstrip() + "\n" + "\n".join(addition), encoding="utf-8")
-    print(f"[MULTI-SOURCE-COMPLETE] images={len(rows)} providers={provider_counts}")
+    catalog = [
+        "# American Two-Party System — Documentary Asset Catalogue", "",
+        f"**Verified imported image assets: {len(rows)}**", "",
+        "The original files are committed below. Every entry has source, licence, attribution, dimensions, and SHA-256 provenance.", "",
+        "## Provider totals", ""
+    ]
+    for provider, count in sorted(provider_counts.items()):
+        catalog.append(f"- **{provider}:** {count}")
+    catalog += ["", "## Category totals", ""]
+    for category, count in sorted(counts.items()):
+        catalog.append(f"- **{category.replace('_',' ').title()}:** {count}")
+    catalog += ["", "## Asset list", ""]
+    for category in sorted(counts):
+        catalog += [f"### {category.replace('_',' ').title()}", "",
+                    "| Asset | Resolution | Licence | Repository path | Source |",
+                    "|---|---:|---|---|---|"]
+        for item in rows:
+            if item["category"] == category:
+                catalog.append(f"| {item['name'].replace('|','/')} | {item['width']}×{item['height']} | {item['license'].replace('|','/')} | {item['local_path']} | [Source]({item['source_page']}) |")
+        catalog.append("")
+    (OUT / "ASSET_CATALOG.md").write_text("\n".join(catalog) + "\n", encoding="utf-8")
+
+    readme = [
+        "# American Two-Party System — Multi-source Asset Pack", "",
+        f"**{len(rows)} verified images and original-document scans.**", "",
+        "No generated portraits, recreated maps, or synthetic document facsimiles are included.", "",
+        "## Providers", ""
+    ]
+    for provider, count in sorted(provider_counts.items()):
+        readme.append(f"- {provider}: {count}")
+    readme += [
+        "", "## Quality and rights", "",
+        f"- Source-image long edge is at least {MIN_EDGE}px. Images are never upscaled.",
+        "- Art Institute: per-record is_public_domain=true.",
+        "- Cleveland Museum of Art: per-record share_license_status=CC0 and image file published.",
+        "- The Met: per-record isPublicDomain=true.",
+        "- National Archives: actual founding-document scans with public-domain statement.",
+        "- Wikimedia Commons: individual file licence metadata; noncommercial/no-derivatives excluded.",
+        "- Every image stores the source page, direct file URL, rights, source/artist credit, pixel dimensions and SHA-256.",
+        "", "## Use in documentary scenes", "",
+        "Use authentic portraits, maps, period places, objects and primary documents. Move the camera over maps and documents; use measured push-ins on portraits and archival objects.",
+        "", "## Historical research", "",
+        "See docs/AMERICAN_TWO_PARTY_SYSTEM_ASSET_RESEARCH.md for the history outline and planned shot logic.", ""
+    ]
+    (OUT / "README.md").write_text("\n".join(readme), encoding="utf-8")
+    print(f"[MULTI-SOURCE-COMPLETE] images={len(rows)} providers={provider_counts}; categories={counts}", flush=True)
 
 if __name__ == "__main__":
     main()

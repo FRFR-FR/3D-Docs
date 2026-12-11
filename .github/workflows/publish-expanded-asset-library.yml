@@ -6,6 +6,7 @@ on:
     paths:
       - "engine/populate_expanded_asset_library.py"
       - "engine/populate_multi_source_asset_expansion.py"
+      - "docs/MULTI_SOURCE_ASSET_ACQUISITION_POLICY.md"
       - "engine/populate_external_asset_additions.py"
       - ".github/workflows/publish-expanded-asset-library.yml"
   workflow_dispatch:
@@ -25,7 +26,6 @@ jobs:
       OMP_NUM_THREADS: "2"
       OPENBLAS_NUM_THREADS: "1"
       MKL_NUM_THREADS: "1"
-      "3DVALLEY_API_KEY": ${{ secrets['3DVALLEY_API_KEY'] }}
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -105,6 +105,22 @@ jobs:
           for x in humans:
               model = json.loads((root / x["local_path"]).read_bytes()[20:]) if False else None
               assert x.get("material_override") and x.get("display_colour"), f"No flat material: {x['id']}"
+          index = json.loads(Path("assets/asset_library_index.json").read_text(encoding="utf-8"))
+          source_audit = index.get("source_provider_audit", {})
+          for category in ("human", "animal", "vehicle", "environment", "animation"):
+              providers = source_audit.get(category, [])
+              assert len(providers) >= 2, f"{category} requires at least two independent providers: {providers}"
+          multi_source = [x for x in items if x.get("batch") == "multi-source-import-2026-12-11"]
+          imported_provider_counts = {}
+          for x in multi_source:
+              p = x.get("source_provider") or "unknown"
+              imported_provider_counts[p] = imported_provider_counts.get(p, 0) + 1
+              assert x.get("source_page") and x.get("source_url") and x.get("license"), f"Missing provenance: {x['id']}"
+          animation_views = [x for x in multi_source if x.get("category") == "animation"]
+          assert animation_views, "Expected imported animation index entries backed by real embedded clips"
+          print(f"MULTI-SOURCE PROVIDERS: {source_audit}")
+          print(f"MULTI-SOURCE IMPORTED PROVIDER COUNTS: {imported_provider_counts}")
+          print(f"MULTI-SOURCE ANIMATION ENTRIES: {len(animation_views)}")
           external = [x for x in items if x.get("batch") == "external-quality-expansion-2026-12-10"]
           walk_humans = [
               x for x in items

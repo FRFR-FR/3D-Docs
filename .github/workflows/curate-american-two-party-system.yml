@@ -7,6 +7,7 @@ on:
       - "engine/acquire_american_two_party_system_pack.py"
       - "engine/acquire_multi_source_documentary_images.py"
       - "docs/AMERICAN_TWO_PARTY_SYSTEM_ASSET_RESEARCH.md"
+      - "docs/MULTI_SOURCE_ASSET_ACQUISITION_POLICY.md"
       - ".github/workflows/curate-american-two-party-system.yml"
   workflow_dispatch:
 
@@ -21,8 +22,6 @@ jobs:
   acquire-and-publish:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
-    env:
-      SMITHSONIAN_API_KEY: ${{ secrets.SMITHSONIAN_API_KEY }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

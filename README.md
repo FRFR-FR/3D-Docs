@@ -4,7 +4,7 @@ A Blender documentary production repository with a growing, labelled library of 
 
 ## Current asset pack
 
-**468 registered GLB models** are stored in the public repository and committed to `main`.
+**468 registered GLB models** were present in the baseline library at the start of the multi-source expansion. After the current import finishes, use the machine-readable registry and catalogue links below for the live counts.
 
 | Category | Registered models |
 |---|---:|
@@ -60,7 +60,7 @@ The reusable library is organised into six categories: `human`, `animal`, `vehic
 
 ## Sources and licences
 
-The new realistic room/interior models are from Mint's public CC0 collection. The additional environment models are from Tevy's CC0 catalogue. Earlier CodeLove models retain their original per-collection MIT or CC0 terms. Licence information is stored per model; do not assume one licence applies to the whole library.
+The existing room/interior models are from Mint's public CC0 collection, and the existing high-detail environment models include Tevy's CC0 catalogue. The multi-source expansion adds original Kenney and Quaternius CC0 models alongside CodeLove, Mint and Tevy. Original publishers are distinguished from file-hosting mirrors. Earlier CodeLove models retain their original per-collection MIT or CC0 terms. Licence information is stored per model; do not assume one licence applies to the whole library.
 
 ## Build or refresh the library
 

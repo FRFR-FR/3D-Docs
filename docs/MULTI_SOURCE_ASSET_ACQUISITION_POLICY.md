@@ -2,37 +2,54 @@
 
 ## Hard rule
 
-Every import batch must use at least **two independent source providers**. A source is the original catalogue or creator/publisher of the asset, not merely a mirror/CDN hosting the file. The direct download URL, source page, creator/provider, licence, attribution, file dimensions or model metadata, and SHA-256 checksum must be recorded per asset.
+Every import batch must use at least **two independent original publishers or source families**. A mirror or CDN is only a delivery mechanism; it is not counted as an independent publisher. Each imported file records its source provider, creator, pack, source page, direct file URL, licence, attribution, technical metadata and SHA-256 checksum.
 
-The workflow should aim for as many credible providers as the category supports, not stop after the first successful provider. One provider's rate limit, outage, or missing API credential must not prevent other providers from being attempted.
+Use as many suitable providers as a category supports. If a provider fails, the other providers must still be attempted. Do not publish a one-source batch as multi-source, and do not claim an asset is public until the real file is committed and verified in the public repository.
 
 ## Historical and documentary images
 
-The American two-party-system archive attempts:
+The American two-party-system image importer attempts the following five independent sources:
 
-1. Library of Congress — item-level rights statements and high-resolution image resources.
-2. The Metropolitan Museum of Art Open Access — only objects with `isPublicDomain=true`, CC0.
-3. Smithsonian Open Access — optional API key; only media where the individual media record says `usage.access=CC0`.
-4. US National Archives — actual public-domain scans of founding documents.
-5. Wikimedia Commons — individual file licence metadata; Public Domain, CC0, CC BY and CC BY-SA accepted; NC and ND rejected; retries and `Retry-After` backoff on rate limits.
+1. **Art Institute of Chicago** — API search explicitly filters `is_public_domain=true`; original artwork record and IIIF image URL are retained.
+2. **Cleveland Museum of Art** — only records with `share_license_status=CC0` are accepted; print-resolution or full-size image links are selected from the per-item record.
+3. **The Metropolitan Museum of Art** — only records with `isPublicDomain=true` are accepted from its Open Access API.
+4. **US National Archives** — actual high-resolution founding-document scans with the Archives' public-domain statement.
+5. **Wikimedia Commons** — limited fallback; each file is checked independently and only public domain, CC0, CC BY or CC BY-SA is accepted. NC and ND are rejected, and HTTP 429 uses backoff/Retry-After.
 
-No generated portraits, recreated maps, synthetic manuscript scans, or fabricated historical scenes are allowed. Unknown rights are not treated as permission. Source resolution is screened before the derivative is admitted; images are never upscaled.
+The Library of Congress was tested but returned repeated rate limits in the GitHub Actions runner, so it is not currently a blocking or required source. The Smithsonian API key is not required by the working pipeline and is not treated as an active provider.
+
+No generated portraits, recreated maps, synthetic manuscript scans, or fabricated historical scenes are allowed. Unknown rights are not permission. The source image must meet the minimum resolution; derivatives are never upscaled.
 
 ## 3D models, environments, animals, people, vehicles and animation
 
-Existing collection sources include CodeLove, Mint, and Tevy. New imports are intended to broaden this with individually credited catalogue sources including Kenney, KayKit, Quaternius, Poly Pizza, pmndrs, Poly Haven and ambientCG where the item is offered as CC0. A catalogue mirror is not counted as an original source by itself: the original pack/creator/source family is recorded.
+The existing public library includes these original source families:
+- **CodeLove** — existing human, animal and vehicle assets, with their original MIT or CC0 terms.
+- **Mint** — existing people, vehicles, furniture, room/interior scenes and decor.
+- **Tevy** — existing high-detail environment models.
 
-Only genuine, downloadable GLB assets are imported. Rigging and animation metadata are extracted from the GLB file, not inferred from names. An asset is marked animated only when embedded animation channels are actually present. Embedded motion is indexed as an animation entry that points back to its original GLB; it is not described as a separate animation file unless it is one.
+The multi-source importer expands the source mix using:
+- **Kenney** — original CC0 packs including Cube Pets, Animated Characters and Car Kit. The model files are delivered through a public GitHub GLB catalogue; the original Kenney pack page and creator are recorded separately from the mirror.
+- **Quaternius** — CC0 humanoid and animated-animal packs, pirate ships, rovers, spaceships and environments. Self-contained glTF files are converted to single-file GLB without generating or changing their mesh, skin or animation channels. The original creator and the CC0 evidence page are recorded separately from the GitHub mirror.
 
-Mannequins, robots presented as people, dummy bodies, and generated stand-ins are excluded. Source and licence checks are performed per item. Environmental assets are screened for triangle count/scene completeness where that metadata is available.
+For the relevant category audit, the current source-family minimum is:
+- People: CodeLove, Mint, Kenney and Quaternius, where the per-asset records support each entry.
+- Animals: CodeLove, Kenney and Quaternius.
+- Vehicles: CodeLove, Mint, Kenney and Quaternius.
+- Environments: Mint and Tevy, with Quaternius added only when a real environment passes the geometry threshold.
+- Animation: CodeLove, Kenney and Quaternius, indexed only where animation channels actually exist in the source GLB.
+
+Only genuine downloadable model geometry is imported. Rigging and embedded animation clips are read from the file, not inferred from names. A model is classed as animated only when actual animation channels are present. The animation catalogue entries point back to their original GLB; a registry view is not misrepresented as a separate animation file.
+
+Humans must be real full character meshes with a verified skeleton; mannequins, dummy bodies, robots presented as people and generated stand-ins are excluded. Animal models must contain a real rig/skeleton. Environment assets must pass the geometry quality threshold (minimum 7,000 triangles for the new Quaternius environment additions). All original source and licence data is retained.
 
 ## Publication gate
 
-The workflow must verify actual files exist in the public repository, have valid GLB/JPEG/PNG structure, contain recorded provenance and a licence, and match their SHA-256 checksum. A catalogue or downloader script alone does not count as a published asset. Failed or incomplete runs must not claim the target count was reached.
+Before publication the workflows verify:
+- At least two independent source families for people, animals, vehicles, environments and animation.
+- Actual image/model files exist in the repository and are valid JPEG/PNG/GLB assets.
+- Every asset has a source page, source file URL, creator/provider and licence.
+- SHA-256 matches the exact file committed to the repository.
+- Imported animation entries are backed by real clip data in the linked model.
+- Duplicate IDs are rejected.
 
-## Optional credentials
-
-- `SMITHSONIAN_API_KEY`: optional free Smithsonian Open Access API key.
-- `3DVALLEY_API_KEY`: optional free key for the 3D Valley CC0 model library. Its library is free; generation/editing tools are not used by this importer.
-
-If an optional key is absent, the workflow logs that provider as skipped and continues with the other independent sources.
+A source catalogue, manifest or downloader script does **not** count as a published asset. Failed or incomplete runs must not claim the target count was reached.
