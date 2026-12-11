@@ -383,6 +383,12 @@ def import_gobkit(ids: set[str], paths: set[str]) -> list[dict]:
                 continue
             if item.get("rigged") is not True or not item.get("animations"):
                 continue
+            # Rights are screened per model first, with the parent pack as an
+            # explicit fallback only when the item omits its own statement.
+            source_license = str(item.get("license") or pack.get("license") or "")
+            if not re.search(r"CC0\s*1\.0|CC0-1\.0", source_license, re.I):
+                log(f"[Gobkit-skip-license] {item.get('id')}: {source_license or 'missing licence statement'}")
+                continue
             rel = url.split("/freebies/", 1)[-1]
             folder = rel.split("/", 1)[0].casefold()
             name = str(item.get("name") or item.get("id") or "")
@@ -438,6 +444,7 @@ def import_gobkit(ids: set[str], paths: set[str]) -> list[dict]:
                         "source_pack_id": pack.get("id"),
                         "source_model_id": item.get("id"),
                         "source_license_evidence": "https://gobkit.com/api/free",
+                        "source_license_statement": source_license,
                         "source_catalogue": GOBKIT_API,
                         "source_model_style": "low-poly stylized",
                         "source_animation_names_catalogue": [x.get("name") for x in item.get("animations") or [] if isinstance(x, dict)],
