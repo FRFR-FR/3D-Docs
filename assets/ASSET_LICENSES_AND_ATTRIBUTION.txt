@@ -1,5 +1,5 @@
 3D-Docs Full Documentary Asset Library — Per-Asset Licence and Attribution Register
-Expansion batch: external-quality-expansion-2026-12-10
+Expansion batch: extra-additions-2026-12-10
 Mint catalogue source: https://github.com/mintdotgg/free-3d-models
 The Mint public catalogue README identifies the listed models as CC0 1.0 Universal.
 Original CodeLove models keep the exact MIT or CC0 licence text and attribution inherited from the previous asset registry.
@@ -419,6 +419,1683 @@ Retain the provenance and licence entries below with every redistribution.
   SHA-256: ddd804c8ec6665305c7af2c176f7c3630e114697e5ea99d89771b4576552cc0b
   File size: 160684 bytes
   Rigged: True; embedded clips: 6
+  Material override: not applied
+
+[gobkit_gobkit_animal006_pack_bluetang] Gobkit BlueTang
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.4
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_bluetang.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/BlueTang.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d3a0027afdba931e3383166f8363caff4449f0cf4d929198547c823f752b4030
+  File size: 97604 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal006_pack_doe] Gobkit Doe
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.4
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_doe.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Doe.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 7883b74f80d6044f6867370cbff759310989f9c2562177af4d7283b7754ebe7c
+  File size: 94748 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal006_pack_elephant] Gobkit Elephant
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.4
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_elephant.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Elephant.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: ab6303c398e9bfcf5d247aec008c307d67398dca86362ac3db6d63a78940a19c
+  File size: 97360 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal006_pack_fox] Gobkit Fox
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.4
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_fox.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Fox.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 6b21cee3fbfc1c84510b020d9bc75e69a4f6401e7715109f25fdcce4fe10f6bf
+  File size: 95328 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal006_pack_hare] Gobkit Hare
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.4
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_hare.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Hare.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 3342949e3b124441d4ac8a7bdffd93835c90752bfe0f3b7785a6cdd8f5b99cfb
+  File size: 99840 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal006_pack_hedgehog] Gobkit Hedgehog
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.4
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_hedgehog.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Hedgehog.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 85ee10753e0b23b23a5a0b4cab8e764865f664a4e0845fdc1c7f41912158fcb9
+  File size: 102784 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal006_pack_lion] Gobkit Lion
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.4
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_lion.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Lion.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 22f8b01f5b114857a6165fadc16fef38ae1e139fbd9c7abb0c95636fa4e2e06a
+  File size: 99328 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal006_pack_squirrel] Gobkit Squirrel
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.4
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_squirrel.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Squirrel.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 3ab524a913649fb08cc1fc264173a21ea04363f6f89d0d128eaaaa1ed714676f
+  File size: 99416 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal006_pack_zebra] Gobkit Zebra
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.4
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_zebra.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Zebra.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: c4269bd53fbbb0d5a335af7ea8dcd31433e7cf7616b9d40b7354f67377742e33
+  File size: 102516 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal007_pack_dingo] Gobkit Dingo
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.5
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_dingo.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/Dingo.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 75e8bfe22ecffe2a96dc032b6fa15b57a07c777826b5c6e939f649643e9046ce
+  File size: 93868 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal007_pack_koala] Gobkit Koala
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.5
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_koala.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/Koala.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c
+  File size: 104716 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal007_pack_mole] Gobkit Mole
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.5
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_mole.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/Mole.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d2abd76c175dc910a1b836cabe1cb18836ef3c41f7c331d0412cd0795668b0d8
+  File size: 99776 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal007_pack_narwhal] Gobkit Narwhal
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.5
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_narwhal.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/Narwhal.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769
+  File size: 98924 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal007_pack_quail] Gobkit Quail
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.5
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_quail.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/Quail.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 462d5980c6ae0ee922e5ddd20eacccda4ff08bdd1d5baf0d767085179b6feeb1
+  File size: 96504 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal007_pack_scorpion] Gobkit Scorpion
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.5
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_scorpion.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/Scorpion.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 6e50166b3efe1e95e714009125e332af89af575d5cadebfce40db08dac6eab0a
+  File size: 104708 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal007_pack_seaotter] Gobkit SeaOtter
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.5
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_seaotter.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/SeaOtter.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 27f54f879846af5ca48419da73a9e92e3b8c107b0cb0f0eabf8c89c99e99569f
+  File size: 102896 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal007_pack_tasmaniandevil] Gobkit TasmanianDevil
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.5
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_tasmaniandevil.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/TasmanianDevil.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: e02ec4e264812692c86528cb36e1d6c2fbb3447aefea184b279f834f40f1b67a
+  File size: 100388 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal_pack_corgi] Gobkit Corgi
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.1
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal_pack_corgi.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal/Corgi.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 7137f257c72d7171ae5416dabf1df75b3b4ebfd5cab226354b14dc0ae720cf68
+  File size: 106928 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal_pack_duck] Gobkit Duck
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.1
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal_pack_duck.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal/Duck.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: aedcb23b37972eff284c63ba755663ec2f5e0d4ccafb9e04bb64c95a98853e60
+  File size: 103516 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal_pack_jellyfish] Gobkit Jellyfish
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.1
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal_pack_jellyfish.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal/Jellyfish.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 8a0334a15fadc181653df57648ece79fd48e1d297874a5f806a3b989bce4d380
+  File size: 100384 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal_pack_platypus] Gobkit Platypus
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.1
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal_pack_platypus.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal/Platypus.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 191d40cd5ae9969d22221426f5d7e15bcdc67bbaede6c24d5f5dee204df3b7d7
+  File size: 108016 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal_pack_red] Gobkit Red
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.1
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal_pack_red.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal/Red.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 6e9f1a22069983794727f4c14ab98831dcac50c5d1914bcd867ce9cfa30fb475
+  File size: 110504 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[gobkit_gobkit_animal_pack_rhino] Gobkit Rhino
+  Category: animal; subcategory: Gobkit Free Animal Pack Vol.1
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal_pack_rhino.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal/Rhino.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 967f1c942b13c8f94fcd71af790d0a924c116dedebd56353dc58db58365fd0d8
+  File size: 103776 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[quaternius_quaternius_animated_animals_alpaca] Quaternius Animated Animals: Alpaca
+  Category: animal; subcategory: Ultimate Animated Animals
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_alpaca.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Alpaca.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 52b84a93cafb5c51baea724524f3e124f1e2609ae46f6cfcb11419706b0e0871
+  File size: 783988 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[quaternius_quaternius_animated_animals_bull] Quaternius Animated Animals: Bull
+  Category: animal; subcategory: Ultimate Animated Animals
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_bull.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Bull.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: fb9681e83ad95c88842e7f4efa17066b9dd94de68b89fcefb0e037ef7a95b2c0
+  File size: 1918548 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[quaternius_quaternius_animated_animals_cow] Quaternius Animated Animals: Cow
+  Category: animal; subcategory: Ultimate Animated Animals
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_cow.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Cow.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 8e345f177881c1d5e234dd1a503472208d67bba515d0314c5abf606a888e39d0
+  File size: 1921572 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[quaternius_quaternius_animated_animals_deer] Quaternius Animated Animals: Deer
+  Category: animal; subcategory: Ultimate Animated Animals
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_deer.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Deer.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 19a3ee311cbec9f0dfb5fc5038c1c49455c7d76a14e7678c61978672e3bddf25
+  File size: 2013688 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[quaternius_quaternius_animated_animals_donkey] Quaternius Animated Animals: Donkey
+  Category: animal; subcategory: Ultimate Animated Animals
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_donkey.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Donkey.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 2e71a683e1e00c76d5c36e6429adc238620a43bea50b146958cac66c7a43670b
+  File size: 2181252 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[quaternius_quaternius_animated_animals_fox] Quaternius Animated Animals: Fox
+  Category: animal; subcategory: Ultimate Animated Animals
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_fox.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Fox.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 46c849f445d9ae25b11568b72c09a75ed3e17c79b36c5e8bc58ffadb41812ecf
+  File size: 1909976 bytes
+  Rigged: True; embedded clips: 12
+  Material override: not applied
+
+[quaternius_quaternius_animated_animals_horse] Quaternius Animated Animals: Horse
+  Category: animal; subcategory: Ultimate Animated Animals
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_horse.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Horse.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 0588334842feae74a257dea69983db37088da2e97d76beb4a2ecbe6afdb81e26
+  File size: 2215824 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[quaternius_quaternius_animated_animals_horse_white] Quaternius Animated Animals: Horse_White
+  Category: animal; subcategory: Ultimate Animated Animals
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_horse_white.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Horse_White.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: bae93e54c59c69cfb4ace3317573e449eaa4a2ad695bc273f90861f31254b51f
+  File size: 2214800 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[quaternius_quaternius_animated_animals_husky] Quaternius Animated Animals: Husky
+  Category: animal; subcategory: Ultimate Animated Animals
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_husky.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Husky.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d5e33b7f9ffc92e5278df5035f86e8749f14c5ff8d9c79a922b2e8c1c906fcec
+  File size: 1849832 bytes
+  Rigged: True; embedded clips: 12
+  Material override: not applied
+
+[quaternius_quaternius_animated_animals_shibainu] Quaternius Animated Animals: ShibaInu
+  Category: animal; subcategory: Ultimate Animated Animals
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_shibainu.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/ShibaInu.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 8302af941f144185c1afbde4ad8cc79358b575311deea23be4fbcd3d367f50a8
+  File size: 1752268 bytes
+  Rigged: True; embedded clips: 12
+  Material override: not applied
+
+[quaternius_quaternius_animated_animals_stag] Quaternius Animated Animals: Stag
+  Category: animal; subcategory: Ultimate Animated Animals
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_stag.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Stag.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: be287c4e8bd0e20d84d50b73e8eda7a9cfa94b599b66a705b9eed968ffbb9c58
+  File size: 2044468 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[quaternius_quaternius_animated_animals_wolf] Quaternius Animated Animals: Wolf
+  Category: animal; subcategory: Ultimate Animated Animals
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_wolf.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Wolf.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 142291b6f9114c2fc9ac8e51ffda8d9f959c5726036c3ea9946be173b608a5aa
+  File size: 1920324 bytes
+  Rigged: True; embedded clips: 12
+  Material override: not applied
+
+[embedded_animation_animals_q_farm_animals_q_farm_animals_cow] Cow
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animals/q-farm-animals/q-farm-animals-cow.glb
+  Source page: https://models.codelove.in/models/q-farm-animals-cow/
+  Direct model URL: https://models.codelove.in/library/q-farm-animals/cow.glb
+  Creator / source: CodeLove collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: fd5dbf439b28162df9f965136b263d97eac76381317086fbc1ee8b01c73361c4
+  File size: 157700 bytes
+  Rigged: True; embedded clips: 6
+  Material override: not applied
+
+[embedded_animation_animals_q_farm_animals_q_farm_animals_horse] Horse
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animals/q-farm-animals/q-farm-animals-horse.glb
+  Source page: https://models.codelove.in/models/q-farm-animals-horse/
+  Direct model URL: https://models.codelove.in/library/q-farm-animals/horse.glb
+  Creator / source: CodeLove collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: e2bc0aca96c06605e2cb4dd6f9926362a69bed5a7f6bbed7638ec8b6d12ed72a
+  File size: 142364 bytes
+  Rigged: True; embedded clips: 6
+  Material override: not applied
+
+[embedded_animation_animals_q_farm_animals_q_farm_animals_llama] Llama
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animals/q-farm-animals/q-farm-animals-llama.glb
+  Source page: https://models.codelove.in/models/q-farm-animals-llama/
+  Direct model URL: https://models.codelove.in/library/q-farm-animals/llama.glb
+  Creator / source: CodeLove collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 22c567ea6b1d0e0fa2b5a359aa666768ce18388d80931603bbc2c1371987e45b
+  File size: 67196 bytes
+  Rigged: True; embedded clips: 2
+  Material override: not applied
+
+[embedded_animation_animals_q_farm_animals_q_farm_animals_pig] Pig
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animals/q-farm-animals/q-farm-animals-pig.glb
+  Source page: https://models.codelove.in/models/q-farm-animals-pig/
+  Direct model URL: https://models.codelove.in/library/q-farm-animals/pig.glb
+  Creator / source: CodeLove collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 69975677df7819f09945fc75bc59329d3707ee5cdb79159044463557f8bc5ed9
+  File size: 66492 bytes
+  Rigged: True; embedded clips: 2
+  Material override: not applied
+
+[embedded_animation_animals_q_farm_animals_q_farm_animals_pug] Pug
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animals/q-farm-animals/q-farm-animals-pug.glb
+  Source page: https://models.codelove.in/models/q-farm-animals-pug/
+  Direct model URL: https://models.codelove.in/library/q-farm-animals/pug.glb
+  Creator / source: CodeLove collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 2faf185129b2c8ddf10bfda39da1af438fab24a12cfc0d01f61252eb4e01bddc
+  File size: 67292 bytes
+  Rigged: True; embedded clips: 2
+  Material override: not applied
+
+[embedded_animation_animals_q_farm_animals_q_farm_animals_sheep] Sheep
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animals/q-farm-animals/q-farm-animals-sheep.glb
+  Source page: https://models.codelove.in/models/q-farm-animals-sheep/
+  Direct model URL: https://models.codelove.in/library/q-farm-animals/sheep.glb
+  Creator / source: CodeLove collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: ae4b5593f113e48b080a5ecd526d021e245053a9a5221693e2353451852905e3
+  File size: 65428 bytes
+  Rigged: True; embedded clips: 2
+  Material override: not applied
+
+[embedded_animation_animals_q_farm_animals_q_farm_animals_zebra] Zebra
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animals/q-farm-animals/q-farm-animals-zebra.glb
+  Source page: https://models.codelove.in/models/q-farm-animals-zebra/
+  Direct model URL: https://models.codelove.in/library/q-farm-animals/zebra.glb
+  Creator / source: CodeLove collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: ddd804c8ec6665305c7af2c176f7c3630e114697e5ea99d89771b4576552cc0b
+  File size: 160684 bytes
+  Rigged: True; embedded clips: 6
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal006_pack_bluetang] Gobkit BlueTang
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_bluetang.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/BlueTang.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d3a0027afdba931e3383166f8363caff4449f0cf4d929198547c823f752b4030
+  File size: 97604 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal006_pack_doe] Gobkit Doe
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_doe.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Doe.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 7883b74f80d6044f6867370cbff759310989f9c2562177af4d7283b7754ebe7c
+  File size: 94748 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal006_pack_elephant] Gobkit Elephant
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_elephant.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Elephant.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: ab6303c398e9bfcf5d247aec008c307d67398dca86362ac3db6d63a78940a19c
+  File size: 97360 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal006_pack_fox] Gobkit Fox
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_fox.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Fox.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 6b21cee3fbfc1c84510b020d9bc75e69a4f6401e7715109f25fdcce4fe10f6bf
+  File size: 95328 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal006_pack_hare] Gobkit Hare
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_hare.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Hare.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 3342949e3b124441d4ac8a7bdffd93835c90752bfe0f3b7785a6cdd8f5b99cfb
+  File size: 99840 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal006_pack_hedgehog] Gobkit Hedgehog
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_hedgehog.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Hedgehog.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 85ee10753e0b23b23a5a0b4cab8e764865f664a4e0845fdc1c7f41912158fcb9
+  File size: 102784 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal006_pack_lion] Gobkit Lion
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_lion.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Lion.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 22f8b01f5b114857a6165fadc16fef38ae1e139fbd9c7abb0c95636fa4e2e06a
+  File size: 99328 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal006_pack_squirrel] Gobkit Squirrel
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_squirrel.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Squirrel.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 3ab524a913649fb08cc1fc264173a21ea04363f6f89d0d128eaaaa1ed714676f
+  File size: 99416 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal006_pack_zebra] Gobkit Zebra
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal006_pack_zebra.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal006/Zebra.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: c4269bd53fbbb0d5a335af7ea8dcd31433e7cf7616b9d40b7354f67377742e33
+  File size: 102516 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal007_pack_dingo] Gobkit Dingo
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_dingo.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/Dingo.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 75e8bfe22ecffe2a96dc032b6fa15b57a07c777826b5c6e939f649643e9046ce
+  File size: 93868 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal007_pack_koala] Gobkit Koala
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_koala.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/Koala.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c
+  File size: 104716 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal007_pack_mole] Gobkit Mole
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_mole.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/Mole.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d2abd76c175dc910a1b836cabe1cb18836ef3c41f7c331d0412cd0795668b0d8
+  File size: 99776 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal007_pack_narwhal] Gobkit Narwhal
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_narwhal.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/Narwhal.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: f3497a82d21198bc19be7dee07718d95bc9db29d6191d61cb51c8720cc7d9769
+  File size: 98924 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal007_pack_quail] Gobkit Quail
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_quail.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/Quail.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 462d5980c6ae0ee922e5ddd20eacccda4ff08bdd1d5baf0d767085179b6feeb1
+  File size: 96504 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal007_pack_scorpion] Gobkit Scorpion
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_scorpion.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/Scorpion.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 6e50166b3efe1e95e714009125e332af89af575d5cadebfce40db08dac6eab0a
+  File size: 104708 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal007_pack_seaotter] Gobkit SeaOtter
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_seaotter.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/SeaOtter.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 27f54f879846af5ca48419da73a9e92e3b8c107b0cb0f0eabf8c89c99e99569f
+  File size: 102896 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal007_pack_tasmaniandevil] Gobkit TasmanianDevil
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal007_pack_tasmaniandevil.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal007/TasmanianDevil.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: e02ec4e264812692c86528cb36e1d6c2fbb3447aefea184b279f834f40f1b67a
+  File size: 100388 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal_pack_corgi] Gobkit Corgi
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal_pack_corgi.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal/Corgi.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 7137f257c72d7171ae5416dabf1df75b3b4ebfd5cab226354b14dc0ae720cf68
+  File size: 106928 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal_pack_duck] Gobkit Duck
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal_pack_duck.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal/Duck.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: aedcb23b37972eff284c63ba755663ec2f5e0d4ccafb9e04bb64c95a98853e60
+  File size: 103516 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal_pack_jellyfish] Gobkit Jellyfish
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal_pack_jellyfish.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal/Jellyfish.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 8a0334a15fadc181653df57648ece79fd48e1d297874a5f806a3b989bce4d380
+  File size: 100384 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal_pack_platypus] Gobkit Platypus
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal_pack_platypus.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal/Platypus.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 191d40cd5ae9969d22221426f5d7e15bcdc67bbaede6c24d5f5dee204df3b7d7
+  File size: 108016 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal_pack_red] Gobkit Red
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal_pack_red.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal/Red.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 6e9f1a22069983794727f4c14ab98831dcac50c5d1914bcd867ce9cfa30fb475
+  File size: 110504 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_gobkit_gobkit_animal_pack_rhino] Gobkit Rhino
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/gobkit/gobkit_gobkit_animal_pack_rhino.glb
+  Source page: https://gobkit.com/freebies
+  Direct model URL: https://gobkit.com/freebies/animal/Rhino.glb
+  Creator / source: Gobkit
+  Licence: CC0-1.0
+  Attribution: Gobkit; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 967f1c942b13c8f94fcd71af790d0a924c116dedebd56353dc58db58365fd0d8
+  File size: 103776 bytes
+  Rigged: True; embedded clips: 4
+  Material override: not applied
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_casual2_female] Casual2 Female
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-casual2-female.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-casual2-female/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/casual2-female.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 88f1de05506a12fcccc1d5731698039bdbbf8784fc1ff01e380d52d3fe74d88c
+  File size: 217320 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_casual2_male] Casual2 Male
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-casual2-male.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-casual2-male/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/casual2-male.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: b4e3ad55c15e61980313aa8ba81f444d7f3f92472a008062364dbc73c84742d7
+  File size: 178932 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_casual3_female] Casual3 Female
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-casual3-female.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-casual3-female/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/casual3-female.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: f08ea9ff869665d2bdb6b542a8cb20486b0ebcf409f045305cf04a2ab8abd2f4
+  File size: 235480 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_casual3_male] Casual3 Male
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-casual3-male.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-casual3-male/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/casual3-male.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 7170e46b5a52f6a8977b682332683835b67b224889d21107d3be342e0656ce52
+  File size: 197316 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_casual_bald] Casual Bald
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-casual-bald.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-casual-bald/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/casual-bald.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 568fcfaba2794c9cb1f7ab2dadfcb5ac6f73c38a03b6753590585da6030ddb9a
+  File size: 165864 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_casual_female] Casual Female
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-casual-female.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-casual-female/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/casual-female.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 5479cb0f3420309f4dbb704a6274a5edb8de8273d3070913ba28221ac6473d32
+  File size: 216580 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_casual_male] Casual Male
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-casual-male.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-casual-male/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/casual-male.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: de0a958b30b8be81b96e071afbdaa7afd385dab73e346b15ceeea4c04706d701
+  File size: 214268 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_chef_female] Chef Female
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-chef-female.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-chef-female/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/chef-female.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 840fc118a1379bb35181752cadccbc34e35847e6f38a162069488558db3cca79
+  File size: 239424 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_chef_male] Chef Male
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-chef-male.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-chef-male/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/chef-male.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 79d38990313a59b3f63ffccc6e2c025f93f980275f0ab5b8bec7c8654a346a6e
+  File size: 204640 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_cowboy_female] Cowboy Female
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-cowboy-female.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-cowboy-female/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/cowboy-female.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 2dc0e8d9e21c89767c7b0b63ed1d847dbb7245e6b52bb920bdabf86be09efbc0
+  File size: 224540 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_cowboy_male] Cowboy Male
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-cowboy-male.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-cowboy-male/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/cowboy-male.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 0c883648c09ea983974639d8f068d4ffea0c7924ba3f3397577c075660488bd7
+  File size: 185028 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_doctor_female_old] Doctor Female Old
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-doctor-female-old.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-doctor-female-old/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/doctor-female-old.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 8b603dbfb00d477204ae96e3ec3a10311ffbb9fcdc57ef57843df114aeaee9d5
+  File size: 218440 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_doctor_female_young] Doctor Female Young
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-doctor-female-young.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-doctor-female-young/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/doctor-female-young.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: ad557f087daf4850de6d37c8df1c19a5d931bb2d75f8ad6582b3b9b166296d03
+  File size: 235760 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_doctor_male_old] Doctor Male Old
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-doctor-male-old.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-doctor-male-old/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/doctor-male-old.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: ced4d87643c8d44d2c865983db3f97e1a3a2351b4073e8b4c5375da7299062ef
+  File size: 199592 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_doctor_male_young] Doctor Male Young
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-doctor-male-young.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-doctor-male-young/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/doctor-male-young.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 010bf17325e55867780ca120069ebb9f6b2e94a7e3e1d3261f33d6c4540fbaa2
+  File size: 216384 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_kimono_female] Kimono Female
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-kimono-female.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-kimono-female/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/kimono-female.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 5772dd08832377adff2a59bf5b8894a642a513e5daa007fafd2f8d7f3dbde818
+  File size: 241800 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_kimono_male] Kimono Male
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-kimono-male.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-kimono-male/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/kimono-male.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: cfb61f2bfe3cb2f0adfa3753a69ad52b779ac1c089ae3461518f35cf2a3ccaef
+  File size: 165888 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_old_classy_female] Old Classy Female
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-old-classy-female.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-old-classy-female/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/old-classy-female.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 64329d70539e45f1c384086dc88c29aba8e9ae435642a952096de19e4ec0c758
+  File size: 222972 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_old_classy_male] Old Classy Male
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-old-classy-male.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-old-classy-male/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/old-classy-male.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: afa709c58c655dc350a25719e76ff17bcfd7f12aad9f0fded9ffd024e529a633
+  File size: 208576 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_suit_female] Suit Female
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-suit-female.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-suit-female/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/suit-female.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 73c87838f1f259f56563aa014464e12cddd3dd1e16ac2befc785c7cd6f81e8ca
+  File size: 219004 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_suit_male] Suit Male
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-suit-male.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-suit-male/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/suit-male.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 45166d4f3b5c1e5a04424ed7fe7ef4853b52987d2a2ed13e08e8283027da50c3
+  File size: 216856 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_worker_female] Worker Female
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-worker-female.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-worker-female/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/worker-female.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: d9cc1d44d7f5543df9a616ec85a6d69a33e20c1ce6a6f715814800a2456cb5f5
+  File size: 209152 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_humans_codelove_animated_q_animated_characters_worker_male] Worker Male
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/humans/codelove_animated/q-animated-characters-worker-male.glb
+  Source page: https://models.codelove.in/models/q-animated-characters-worker-male/
+  Direct model URL: https://models.codelove.in/library/q-animated-characters/worker-male.glb
+  Creator / source: CodeLove Animated Characters collection (CC0)
+  Licence: CC0 1.0 Universal
+  Attribution: CC0 1.0 Universal; attribution is not required.
+  SHA-256: 6a85e7fdb4fff012ce3ea397e75168dd5de9ebf17e1db7eb2dd693a317004c0f
+  File size: 168628 bytes
+  Rigged: True; embedded clips: 11
+  Material override: All visible character materials replaced with one matte solid colour; original mesh geometry, skin weights, skeleton and embedded animation clips retained.
+
+[embedded_animation_kenney_animated_characters_protagonists_adventurer] Adventurer
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/kenney/animated-characters-protagonists-adventurer.glb
+  Source page: https://kenney.nl/assets/animated-characters-protagonists
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-protagonists/adventurer.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: ac4e8b7dae6949e3f6e180bd14ef7e96b7a8096e11200e224fa9828b4aa6df8e
+  File size: 551056 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[embedded_animation_kenney_animated_characters_protagonists_criminal_masculine] Criminal masculine
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/kenney/animated-characters-protagonists-criminal-masculine.glb
+  Source page: https://kenney.nl/assets/animated-characters-protagonists
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-protagonists/criminal-masculine.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 74e0e0f3c90e613f3402c46ddd74b7401dedbce54440f31b7c9425870726e60c
+  File size: 512936 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[embedded_animation_kenney_animated_characters_protagonists_skater_feminine] Skater feminine
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/kenney/animated-characters-protagonists-skater-feminine.glb
+  Source page: https://kenney.nl/assets/animated-characters-protagonists
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-protagonists/skater-feminine.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 3e922cea319cde83b571859f283f6d5e2afcd452b3bf0449f2dc1159282489b9
+  File size: 523948 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[embedded_animation_kenney_animated_characters_protagonists_skater_masculine] Skater masculine
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/kenney/animated-characters-protagonists-skater-masculine.glb
+  Source page: https://kenney.nl/assets/animated-characters-protagonists
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-protagonists/skater-masculine.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: cb3ee405d9eedbb78c5572ee4d68feba974fcfb49e9f4f485a78b543ed6c32b3
+  File size: 516456 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[embedded_animation_kenney_animated_characters_retro_human_female_a] Human female a
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/kenney/animated-characters-retro-human-female-a.glb
+  Source page: https://kenney.nl/assets/animated-characters-retro
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-retro/human-female-a.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: dd5e82007264353affb6736189873070d723d9bfa940a7313d494a7a132c8cc7
+  File size: 530004 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[embedded_animation_kenney_animated_characters_retro_human_male_a] Human male a
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/kenney/animated-characters-retro-human-male-a.glb
+  Source page: https://kenney.nl/assets/animated-characters-retro
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-retro/human-male-a.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 87b39fbf420819223925bfcb3d9d7ccb8385af0e5e8bece816d14f74e1aae34a
+  File size: 531876 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[embedded_animation_kenney_animated_characters_survivors_survivor_female_a] Survivor female a
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/kenney/animated-characters-survivors-survivor-female-a.glb
+  Source page: https://kenney.nl/assets/animated-characters-survivors
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-survivors/survivor-female-a.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 0210f0f3618a8ad248e807741ebdf7160b80950ca881350fb23e5b6ea5cd538e
+  File size: 551212 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[embedded_animation_kenney_animated_characters_survivors_survivor_male_b] Survivor male b
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/kenney/animated-characters-survivors-survivor-male-b.glb
+  Source page: https://kenney.nl/assets/animated-characters-survivors
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-survivors/survivor-male-b.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: ae199bc8982f4a6d5ea32094f81b1bd8173b19f95c64fb953d1900c2bcdbc84e
+  File size: 548688 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_animated_animals_alpaca] Quaternius Animated Animals: Alpaca
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_alpaca.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Alpaca.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 52b84a93cafb5c51baea724524f3e124f1e2609ae46f6cfcb11419706b0e0871
+  File size: 783988 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_animated_animals_bull] Quaternius Animated Animals: Bull
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_bull.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Bull.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: fb9681e83ad95c88842e7f4efa17066b9dd94de68b89fcefb0e037ef7a95b2c0
+  File size: 1918548 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_animated_animals_cow] Quaternius Animated Animals: Cow
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_cow.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Cow.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 8e345f177881c1d5e234dd1a503472208d67bba515d0314c5abf606a888e39d0
+  File size: 1921572 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_animated_animals_deer] Quaternius Animated Animals: Deer
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_deer.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Deer.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 19a3ee311cbec9f0dfb5fc5038c1c49455c7d76a14e7678c61978672e3bddf25
+  File size: 2013688 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_animated_animals_donkey] Quaternius Animated Animals: Donkey
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_donkey.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Donkey.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 2e71a683e1e00c76d5c36e6429adc238620a43bea50b146958cac66c7a43670b
+  File size: 2181252 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_animated_animals_fox] Quaternius Animated Animals: Fox
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_fox.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Fox.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 46c849f445d9ae25b11568b72c09a75ed3e17c79b36c5e8bc58ffadb41812ecf
+  File size: 1909976 bytes
+  Rigged: True; embedded clips: 12
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_animated_animals_horse] Quaternius Animated Animals: Horse
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_horse.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Horse.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 0588334842feae74a257dea69983db37088da2e97d76beb4a2ecbe6afdb81e26
+  File size: 2215824 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_animated_animals_horse_white] Quaternius Animated Animals: Horse_White
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_horse_white.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Horse_White.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: bae93e54c59c69cfb4ace3317573e449eaa4a2ad695bc273f90861f31254b51f
+  File size: 2214800 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_animated_animals_husky] Quaternius Animated Animals: Husky
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_husky.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Husky.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d5e33b7f9ffc92e5278df5035f86e8749f14c5ff8d9c79a922b2e8c1c906fcec
+  File size: 1849832 bytes
+  Rigged: True; embedded clips: 12
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_animated_animals_shibainu] Quaternius Animated Animals: ShibaInu
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_shibainu.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/ShibaInu.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 8302af941f144185c1afbde4ad8cc79358b575311deea23be4fbcd3d367f50a8
+  File size: 1752268 bytes
+  Rigged: True; embedded clips: 12
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_animated_animals_stag] Quaternius Animated Animals: Stag
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_stag.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Stag.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: be287c4e8bd0e20d84d50b73e8eda7a9cfa94b599b66a705b9eed968ffbb9c58
+  File size: 2044468 bytes
+  Rigged: True; embedded clips: 13
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_animated_animals_wolf] Quaternius Animated Animals: Wolf
+  Category: animation; subcategory: Embedded animal clips
+  Local file: assets/library/animal/quaternius/quaternius_animated_animals_wolf.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Animated%20Animals%20-%20July%202021/glTF/Wolf.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 142291b6f9114c2fc9ac8e51ffda8d9f959c5726036c3ea9946be173b608a5aa
+  File size: 1920324 bytes
+  Rigged: True; embedded clips: 12
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_man_adventurer] Quaternius Modular Man: Adventurer
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_man_adventurer.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Adventurer.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 175498543cd5800c15906fb510869a8cd6d6c09addc1c1206125f9ae2e17349b
+  File size: 2069236 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_man_beach] Quaternius Modular Man: Beach
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_man_beach.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Beach.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d32cb4dfff6a6c9c37eaed90b9981751e4fb2372f207157aefb27910c34ba747
+  File size: 1691884 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_man_casual_2] Quaternius Modular Man: Casual_2
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_man_casual_2.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Casual_2.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: c0f29d4e7af1be4b573ceaa0634183b0622cc48295187e274a3acab88ca64afc
+  File size: 1611924 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_man_casual_hoodie] Quaternius Modular Man: Casual_Hoodie
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_man_casual_hoodie.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Casual_Hoodie.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d647ee4ca1c66008bca70aafcc0315b62c8ac0a6bc0f611e369569b43d0b214b
+  File size: 1646732 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_man_farmer] Quaternius Modular Man: Farmer
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_man_farmer.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Farmer.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 481b39b1b2830a836f6572a0727c452c9807e16066bb314ac78b1df7d646d913
+  File size: 1565760 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_man_king] Quaternius Modular Man: King
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_man_king.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/King.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: fb5b45f5c308d90466381d33d40e23ffba29c413cdf4c7788697eb5b52c2d602
+  File size: 2159652 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_man_punk] Quaternius Modular Man: Punk
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_man_punk.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Punk.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 07f3019a3e77899c6a5742b635c889d88a257d7e8703c6ab58b7a5012ca1cca2
+  File size: 1568824 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_man_spacesuit] Quaternius Modular Man: Spacesuit
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_man_spacesuit.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Spacesuit.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 2f47f949c6f3630d08edde30dd4cb1723a9938d588796a9114697c62385393cf
+  File size: 2104116 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_man_suit] Quaternius Modular Man: Suit
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_man_suit.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Suit.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: c4b5f9d7870bb17d371f5b47a81d24ac4267cd003cdddbda8a0aecab1763de3a
+  File size: 1803156 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_man_swat] Quaternius Modular Man: Swat
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_man_swat.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Swat.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 3a83a6808ad5de59861ef3e05cc82a3cc87654df460d2ee5a27d9252e460bd14
+  File size: 1844596 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_man_worker] Quaternius Modular Man: Worker
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_man_worker.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Worker.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 049aeb9621581f385ac9158495ff0fc5de049bd42bb7832acc2dc79e26a6a120
+  File size: 1541352 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_woman_adventurer] Quaternius Modular Woman: Adventurer
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_adventurer.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Adventurer.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: b80d351c6d2cf4116d487f5c350294031168273934abbb8323d1088fde43841a
+  File size: 1718228 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_woman_casual] Quaternius Modular Woman: Casual
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_casual.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Casual.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 5ca77eac451a73665616455a75e6d9a4980b9f839ba3d049f877d8855aef45d2
+  File size: 1668348 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_woman_formal] Quaternius Modular Woman: Formal
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_formal.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Formal.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 517713b0b4b5b7ed301b17483feb23655375795c6acb93b2ec9e433076d9e74c
+  File size: 1631316 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_woman_medieval] Quaternius Modular Woman: Medieval
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_medieval.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Medieval.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 7ee434d9c08b524501bd9333a6f9a44ccb9a11f4e093274b6dca40f31a46ce31
+  File size: 1718808 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_woman_punk] Quaternius Modular Woman: Punk
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_punk.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Punk.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 2b426d74fa88612ecdc5548e53b052ca863e7a411ee32c044b0494d34938e279
+  File size: 1615396 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_woman_scifi] Quaternius Modular Woman: SciFi
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_scifi.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/SciFi.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 35ef0b29e4e1ee22457f37376c56dcb2e2aef0e3e44f9df70f545fed58a7da9e
+  File size: 1795940 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_woman_soldier] Quaternius Modular Woman: Soldier
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_soldier.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Soldier.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: db05f7d80f9d9f5eda113f119f2745ed465c503c1c009db765bbd6fc2c76c95d
+  File size: 1831032 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_woman_suit] Quaternius Modular Woman: Suit
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_suit.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Suit.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 7a706f6ecae94166403e649509306f5a2dd5040a60e09f02bb94ade2d6515944
+  File size: 1675560 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_woman_witch] Quaternius Modular Woman: Witch
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_witch.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Witch.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 9042d106d305123724f0a133ff648b85a972b79528c0bb51ff88ee8493ae3863
+  File size: 1722924 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[embedded_animation_quaternius_quaternius_modular_woman_worker] Quaternius Modular Woman: Worker
+  Category: animation; subcategory: Embedded human clips
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_worker.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Worker.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 555f8ac66c19ea1a06474481e47dcaa2a6f30cc83f7748fde894558467fc46d6
+  File size: 1638356 bytes
+  Rigged: True; embedded clips: 24
   Material override: not applied
 
 [mint_decor_agave_plant] Agave Plant
@@ -2407,6 +4084,84 @@ Retain the provenance and licence entries below with every redistribution.
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
   SHA-256: 631146c2720524e455237cc99b977ee890befd7ed6849133d223b70d46aff12d
   File size: 1606916 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_pirate_environment_environment_cliff1] Quaternius Pirate Environment: Environment_Cliff1
+  Category: environment; subcategory: Pirate Kit
+  Local file: assets/library/environment/quaternius/quaternius_pirate_environment_environment_cliff1.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Pirate%20Kit%20-%20Nov%202023/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Pirate%20Kit%20-%20Nov%202023/glTF/Environment_Cliff1.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: edddd2e5d6108625f5faeb288f5ff3999c5f5ad494e65f0ec6d143f17de9be9d
+  File size: 202252 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_pirate_environment_environment_cliff2] Quaternius Pirate Environment: Environment_Cliff2
+  Category: environment; subcategory: Pirate Kit
+  Local file: assets/library/environment/quaternius/quaternius_pirate_environment_environment_cliff2.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Pirate%20Kit%20-%20Nov%202023/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Pirate%20Kit%20-%20Nov%202023/glTF/Environment_Cliff2.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d2a42998fc0866b6654041ad4d186eb4436794885f51622cd2bf11cc731803ee
+  File size: 451756 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_pirate_environment_environment_cliff3] Quaternius Pirate Environment: Environment_Cliff3
+  Category: environment; subcategory: Pirate Kit
+  Local file: assets/library/environment/quaternius/quaternius_pirate_environment_environment_cliff3.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Pirate%20Kit%20-%20Nov%202023/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Pirate%20Kit%20-%20Nov%202023/glTF/Environment_Cliff3.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 009aa1360a294a9ef8d718c7e58d3a05ca9ce2bd533f8000a7fff42f614bfc6c
+  File size: 467576 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_pirate_environment_environment_cliff4] Quaternius Pirate Environment: Environment_Cliff4
+  Category: environment; subcategory: Pirate Kit
+  Local file: assets/library/environment/quaternius/quaternius_pirate_environment_environment_cliff4.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Pirate%20Kit%20-%20Nov%202023/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Pirate%20Kit%20-%20Nov%202023/glTF/Environment_Cliff4.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: f066a84c79754d66f68fe0559837ec47245962eb77908571b3f93cfb5ddcef35
+  File size: 556456 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_pirate_environment_environment_house1] Quaternius Pirate Environment: Environment_House1
+  Category: environment; subcategory: Pirate Kit
+  Local file: assets/library/environment/quaternius/quaternius_pirate_environment_environment_house1.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Pirate%20Kit%20-%20Nov%202023/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Pirate%20Kit%20-%20Nov%202023/glTF/Environment_House1.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: e20e2f4526a0ccf3fc38ca031171926acf0210b1ae5a02b6297e968f1c44c76f
+  File size: 683564 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_pirate_environment_environment_house3] Quaternius Pirate Environment: Environment_House3
+  Category: environment; subcategory: Pirate Kit
+  Local file: assets/library/environment/quaternius/quaternius_pirate_environment_environment_house3.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Pirate%20Kit%20-%20Nov%202023/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Pirate%20Kit%20-%20Nov%202023/glTF/Environment_House3.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 2a0897baa1dfa0abd6fe575445705a5e82ef1bf62c738ec35de0702dd921179f
+  File size: 597176 bytes
   Rigged: False; embedded clips: 0
   Material override: not applied
 
@@ -5088,6 +6843,110 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: True; embedded clips: 0
   Material override: not applied
 
+[kenney_animated_characters_protagonists_adventurer] Adventurer
+  Category: human; subcategory: Animated Characters Protagonists
+  Local file: assets/library/human/kenney/animated-characters-protagonists-adventurer.glb
+  Source page: https://kenney.nl/assets/animated-characters-protagonists
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-protagonists/adventurer.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: ac4e8b7dae6949e3f6e180bd14ef7e96b7a8096e11200e224fa9828b4aa6df8e
+  File size: 551056 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[kenney_animated_characters_protagonists_criminal_masculine] Criminal masculine
+  Category: human; subcategory: Animated Characters Protagonists
+  Local file: assets/library/human/kenney/animated-characters-protagonists-criminal-masculine.glb
+  Source page: https://kenney.nl/assets/animated-characters-protagonists
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-protagonists/criminal-masculine.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 74e0e0f3c90e613f3402c46ddd74b7401dedbce54440f31b7c9425870726e60c
+  File size: 512936 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[kenney_animated_characters_protagonists_skater_feminine] Skater feminine
+  Category: human; subcategory: Animated Characters Protagonists
+  Local file: assets/library/human/kenney/animated-characters-protagonists-skater-feminine.glb
+  Source page: https://kenney.nl/assets/animated-characters-protagonists
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-protagonists/skater-feminine.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 3e922cea319cde83b571859f283f6d5e2afcd452b3bf0449f2dc1159282489b9
+  File size: 523948 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[kenney_animated_characters_protagonists_skater_masculine] Skater masculine
+  Category: human; subcategory: Animated Characters Protagonists
+  Local file: assets/library/human/kenney/animated-characters-protagonists-skater-masculine.glb
+  Source page: https://kenney.nl/assets/animated-characters-protagonists
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-protagonists/skater-masculine.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: cb3ee405d9eedbb78c5572ee4d68feba974fcfb49e9f4f485a78b543ed6c32b3
+  File size: 516456 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[kenney_animated_characters_retro_human_female_a] Human female a
+  Category: human; subcategory: Animated Characters Retro
+  Local file: assets/library/human/kenney/animated-characters-retro-human-female-a.glb
+  Source page: https://kenney.nl/assets/animated-characters-retro
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-retro/human-female-a.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: dd5e82007264353affb6736189873070d723d9bfa940a7313d494a7a132c8cc7
+  File size: 530004 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[kenney_animated_characters_retro_human_male_a] Human male a
+  Category: human; subcategory: Animated Characters Retro
+  Local file: assets/library/human/kenney/animated-characters-retro-human-male-a.glb
+  Source page: https://kenney.nl/assets/animated-characters-retro
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-retro/human-male-a.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 87b39fbf420819223925bfcb3d9d7ccb8385af0e5e8bece816d14f74e1aae34a
+  File size: 531876 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[kenney_animated_characters_survivors_survivor_female_a] Survivor female a
+  Category: human; subcategory: Animated Characters Survivors
+  Local file: assets/library/human/kenney/animated-characters-survivors-survivor-female-a.glb
+  Source page: https://kenney.nl/assets/animated-characters-survivors
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-survivors/survivor-female-a.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 0210f0f3618a8ad248e807741ebdf7160b80950ca881350fb23e5b6ea5cd538e
+  File size: 551212 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
+[kenney_animated_characters_survivors_survivor_male_b] Survivor male b
+  Category: human; subcategory: Animated Characters Survivors
+  Local file: assets/library/human/kenney/animated-characters-survivors-survivor-male-b.glb
+  Source page: https://kenney.nl/assets/animated-characters-survivors
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/animated-characters-survivors/survivor-male-b.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: ae199bc8982f4a6d5ea32094f81b1bd8173b19f95c64fb953d1900c2bcdbc84e
+  File size: 548688 bytes
+  Rigged: True; embedded clips: 10
+  Material override: not applied
+
 [mint_baby_crawling] Baby Crawling
   Category: human; subcategory: 
   Local file: assets/library/humans/mint/baby-crawling.glb
@@ -5790,6 +7649,578 @@ Retain the provenance and licence entries below with every redistribution.
   Rigged: False; embedded clips: 0
   Material override: not applied
 
+[quaternius_quaternius_modular_man_adventurer] Quaternius Modular Man: Adventurer
+  Category: human; subcategory: Ultimate Modular Men
+  Local file: assets/library/human/quaternius/quaternius_modular_man_adventurer.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Adventurer.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 175498543cd5800c15906fb510869a8cd6d6c09addc1c1206125f9ae2e17349b
+  File size: 2069236 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_man_beach] Quaternius Modular Man: Beach
+  Category: human; subcategory: Ultimate Modular Men
+  Local file: assets/library/human/quaternius/quaternius_modular_man_beach.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Beach.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d32cb4dfff6a6c9c37eaed90b9981751e4fb2372f207157aefb27910c34ba747
+  File size: 1691884 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_man_casual_2] Quaternius Modular Man: Casual_2
+  Category: human; subcategory: Ultimate Modular Men
+  Local file: assets/library/human/quaternius/quaternius_modular_man_casual_2.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Casual_2.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: c0f29d4e7af1be4b573ceaa0634183b0622cc48295187e274a3acab88ca64afc
+  File size: 1611924 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_man_casual_hoodie] Quaternius Modular Man: Casual_Hoodie
+  Category: human; subcategory: Ultimate Modular Men
+  Local file: assets/library/human/quaternius/quaternius_modular_man_casual_hoodie.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Casual_Hoodie.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d647ee4ca1c66008bca70aafcc0315b62c8ac0a6bc0f611e369569b43d0b214b
+  File size: 1646732 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_man_farmer] Quaternius Modular Man: Farmer
+  Category: human; subcategory: Ultimate Modular Men
+  Local file: assets/library/human/quaternius/quaternius_modular_man_farmer.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Farmer.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 481b39b1b2830a836f6572a0727c452c9807e16066bb314ac78b1df7d646d913
+  File size: 1565760 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_man_king] Quaternius Modular Man: King
+  Category: human; subcategory: Ultimate Modular Men
+  Local file: assets/library/human/quaternius/quaternius_modular_man_king.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/King.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: fb5b45f5c308d90466381d33d40e23ffba29c413cdf4c7788697eb5b52c2d602
+  File size: 2159652 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_man_punk] Quaternius Modular Man: Punk
+  Category: human; subcategory: Ultimate Modular Men
+  Local file: assets/library/human/quaternius/quaternius_modular_man_punk.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Punk.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 07f3019a3e77899c6a5742b635c889d88a257d7e8703c6ab58b7a5012ca1cca2
+  File size: 1568824 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_man_spacesuit] Quaternius Modular Man: Spacesuit
+  Category: human; subcategory: Ultimate Modular Men
+  Local file: assets/library/human/quaternius/quaternius_modular_man_spacesuit.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Spacesuit.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 2f47f949c6f3630d08edde30dd4cb1723a9938d588796a9114697c62385393cf
+  File size: 2104116 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_man_suit] Quaternius Modular Man: Suit
+  Category: human; subcategory: Ultimate Modular Men
+  Local file: assets/library/human/quaternius/quaternius_modular_man_suit.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Suit.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: c4b5f9d7870bb17d371f5b47a81d24ac4267cd003cdddbda8a0aecab1763de3a
+  File size: 1803156 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_man_swat] Quaternius Modular Man: Swat
+  Category: human; subcategory: Ultimate Modular Men
+  Local file: assets/library/human/quaternius/quaternius_modular_man_swat.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Swat.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 3a83a6808ad5de59861ef3e05cc82a3cc87654df460d2ee5a27d9252e460bd14
+  File size: 1844596 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_man_worker] Quaternius Modular Man: Worker
+  Category: human; subcategory: Ultimate Modular Men
+  Local file: assets/library/human/quaternius/quaternius_modular_man_worker.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Men-%20Feb%202022/Individual%20Characters/glTF/Worker.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 049aeb9621581f385ac9158495ff0fc5de049bd42bb7832acc2dc79e26a6a120
+  File size: 1541352 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_woman_adventurer] Quaternius Modular Woman: Adventurer
+  Category: human; subcategory: Ultimate Modular Women
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_adventurer.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Adventurer.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: b80d351c6d2cf4116d487f5c350294031168273934abbb8323d1088fde43841a
+  File size: 1718228 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_woman_casual] Quaternius Modular Woman: Casual
+  Category: human; subcategory: Ultimate Modular Women
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_casual.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Casual.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 5ca77eac451a73665616455a75e6d9a4980b9f839ba3d049f877d8855aef45d2
+  File size: 1668348 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_woman_formal] Quaternius Modular Woman: Formal
+  Category: human; subcategory: Ultimate Modular Women
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_formal.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Formal.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 517713b0b4b5b7ed301b17483feb23655375795c6acb93b2ec9e433076d9e74c
+  File size: 1631316 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_woman_medieval] Quaternius Modular Woman: Medieval
+  Category: human; subcategory: Ultimate Modular Women
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_medieval.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Medieval.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 7ee434d9c08b524501bd9333a6f9a44ccb9a11f4e093274b6dca40f31a46ce31
+  File size: 1718808 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_woman_punk] Quaternius Modular Woman: Punk
+  Category: human; subcategory: Ultimate Modular Women
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_punk.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Punk.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 2b426d74fa88612ecdc5548e53b052ca863e7a411ee32c044b0494d34938e279
+  File size: 1615396 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_woman_scifi] Quaternius Modular Woman: SciFi
+  Category: human; subcategory: Ultimate Modular Women
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_scifi.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/SciFi.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 35ef0b29e4e1ee22457f37376c56dcb2e2aef0e3e44f9df70f545fed58a7da9e
+  File size: 1795940 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_woman_soldier] Quaternius Modular Woman: Soldier
+  Category: human; subcategory: Ultimate Modular Women
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_soldier.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Soldier.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: db05f7d80f9d9f5eda113f119f2745ed465c503c1c009db765bbd6fc2c76c95d
+  File size: 1831032 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_woman_suit] Quaternius Modular Woman: Suit
+  Category: human; subcategory: Ultimate Modular Women
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_suit.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Suit.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 7a706f6ecae94166403e649509306f5a2dd5040a60e09f02bb94ade2d6515944
+  File size: 1675560 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_woman_witch] Quaternius Modular Woman: Witch
+  Category: human; subcategory: Ultimate Modular Women
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_witch.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Witch.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 9042d106d305123724f0a133ff648b85a972b79528c0bb51ff88ee8493ae3863
+  File size: 1722924 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[quaternius_quaternius_modular_woman_worker] Quaternius Modular Woman: Worker
+  Category: human; subcategory: Ultimate Modular Women
+  Local file: assets/library/human/quaternius/quaternius_modular_woman_worker.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Modular%20Women%20-%20April%202022/Individual%20Characters/glTF/Worker.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 555f8ac66c19ea1a06474481e47dcaa2a6f30cc83f7748fde894558467fc46d6
+  File size: 1638356 bytes
+  Rigged: True; embedded clips: 24
+  Material override: not applied
+
+[kenney_car_kit_ambulance] Ambulance
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-ambulance.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/ambulance.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d35740315ab0560156a3357f70f6d96333734225e4506e21788120811ab0b758
+  File size: 245804 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_delivery] Delivery
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-delivery.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/delivery.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: bb7dce820c585a71c038dfa3c122788ce03ce0b5b224534bbd3de1776165b254
+  File size: 252504 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_firetruck] Firetruck
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-firetruck.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/firetruck.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: a22232e57b4e5f151d2c129932fdb570e9d328541d262a4d4b32e9a22599c52e
+  File size: 244684 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_garbage_truck] Garbage truck
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-garbage-truck.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/garbage-truck.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: ddafb85b3ed289184fa44d611ab8c0c86d73dd0cad878951bcbb547a4d22f4d5
+  File size: 280428 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_hatchback_sports] Hatchback sports
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-hatchback-sports.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/hatchback-sports.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 9fc0e0c1e216d8b5670905f02b4de09230d44baeed2879f32d39791a483fb508
+  File size: 210092 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_kart_oobi] Kart oobi
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-kart-oobi.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/kart-oobi.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: be713611f3422ccd980dcd82bf7ebd20e93ebab6645a845aa1e03285cbd8fb0c
+  File size: 263780 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_kart_oodi] Kart oodi
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-kart-oodi.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/kart-oodi.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: f348257937f56a72c3df8c3378f9c48e1bca6c3c4169a4334519f3e3eb050a5d
+  File size: 243248 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_kart_ooli] Kart ooli
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-kart-ooli.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/kart-ooli.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 2b285a600126682e992ef31797cb46339b6a964800442d48e8279e0e19105b76
+  File size: 245644 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_kart_oopi] Kart oopi
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-kart-oopi.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/kart-oopi.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: c6ada5b224bb65037576ea4c611f6291e257ec78c7421ab996a10463e17ba354
+  File size: 248468 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_kart_oozi] Kart oozi
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-kart-oozi.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/kart-oozi.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 04fd19514d3d607feef917482ad2f20314971dd36c41eb6721aa7a0faf016541
+  File size: 253040 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_police] Police
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-police.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/police.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 4532aa00b8c313b0d81d81b81ea9f56dca54ee99c909f610988b00f9deaf7996
+  File size: 207584 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_race] Race
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-race.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/race.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 8ba837f4a6f5cd8ba4af8aff234d90c891ccc1575381ed3cad33193623d2f641
+  File size: 179560 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_race_future] Race future
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-race-future.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/race-future.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 7ff61de1e17e7e113e727b307bd9831571da7fdd277ce053638549faffee990a
+  File size: 185448 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_sedan] Sedan
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-sedan.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/sedan.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 36faef2dc604e12bac43dc15f39fe5d56d1c23bfe7a22ab03f43856de4a2db34
+  File size: 184504 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_sedan_sports] Sedan sports
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-sedan-sports.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/sedan-sports.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: aba8186e85d3aa828cb9af5c735f640c893315fb45662cf1eabf1ed9676fa99f
+  File size: 189920 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_suv] Suv
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-suv.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/suv.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 9b98b8626cf99728136e2413b618b68daa3f362981bfc911446a20f765cc82f5
+  File size: 219840 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_suv_luxury] Suv luxury
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-suv-luxury.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/suv-luxury.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: f0ee60ea243a36efcd83354bc468bc5ab9e9f960c5f5b4b68755f595f1b25d41
+  File size: 188200 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_taxi] Taxi
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-taxi.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/taxi.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: c0ead3df92617dbca425e522003e80777cffc5f8987f664abab1363ff786704c
+  File size: 187896 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_tractor] Tractor
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-tractor.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/tractor.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: d15329598d19e1a0f28b4ad7ad505a8284e1ab067846f64bedec5c2ab49e7069
+  File size: 188236 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_tractor_shovel] Tractor shovel
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-tractor-shovel.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/tractor-shovel.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: bb288f43d8da3b5acf961dd37a8d468d81d258ac95f425311dbe11d4bd025974
+  File size: 234832 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_truck] Truck
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-truck.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/truck.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 80454be69df2a50f32c225b5d6a29c62d9ce23bc446f26970a5e9a9e9ba99293
+  File size: 188652 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_truck_flat] Truck flat
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-truck-flat.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/truck-flat.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 314f31efa3ee4c921c861fe83fda42cc471bf5ed4fe63a818b0bcc2b8726c8a3
+  File size: 219696 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[kenney_car_kit_van] Van
+  Category: vehicle; subcategory: Car Kit
+  Local file: assets/library/vehicle/kenney/car-kit-van.glb
+  Source page: https://kenney.nl/assets/car-kit
+  Direct model URL: https://raw.githubusercontent.com/Hidencod/tge-assets/main/packs/car-kit/van.glb
+  Creator / source: Kenney
+  Licence: CC0-1.0
+  Attribution: Kenney; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 58ee6d0b068ed0f8f1b5d12b0377300ae81ded67c3053f5cd844f7885d96728d
+  File size: 187952 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
 [mint_vehicle_1940s_classic_sedan] 1940s Classic Sedan
   Category: vehicle; subcategory: civilian-road-transport
   Local file: assets/library/vehicles/mint_civilian/1940s-classic-sedan.glb
@@ -5826,6 +8257,123 @@ Retain the provenance and licence entries below with every redistribution.
   Attribution: CC0 1.0 Universal. The source catalogue states attribution is not required; retain this source and licence record.
   SHA-256: e859b971e8189a8d47a80eadcc252f3b04f10958c77b9298aa0be89095a7fedd
   File size: 1722560 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_pirate_ship_ship_large] Quaternius Pirate Ship: Ship_Large
+  Category: vehicle; subcategory: Pirate Kit
+  Local file: assets/library/vehicle/quaternius/quaternius_pirate_ship_ship_large.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Pirate%20Kit%20-%20Nov%202023/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Pirate%20Kit%20-%20Nov%202023/glTF/Ship_Large.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 6eab283c226597fc6d1a8b4621c32c029017db181d6382c8d9f25d662349aa30
+  File size: 927676 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_pirate_ship_ship_small] Quaternius Pirate Ship: Ship_Small
+  Category: vehicle; subcategory: Pirate Kit
+  Local file: assets/library/vehicle/quaternius/quaternius_pirate_ship_ship_small.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Pirate%20Kit%20-%20Nov%202023/glTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Pirate%20Kit%20-%20Nov%202023/glTF/Ship_Small.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: ebcc78f97b81811976343a37652ed81a05355d22e13ce5d352dc820caa4da1a9
+  File size: 236876 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_space_vehicle_rover_1] Quaternius Space Vehicle: Rover_1
+  Category: vehicle; subcategory: Ultimate Space Kit
+  Local file: assets/library/vehicle/quaternius/quaternius_space_vehicle_rover_1.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF/Rover_1.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: ac6298f25f8ba9071193a5d2390e3cdb57659c5d2a7cc87a2b017bc867132a38
+  File size: 327672 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_space_vehicle_rover_2] Quaternius Space Vehicle: Rover_2
+  Category: vehicle; subcategory: Ultimate Space Kit
+  Local file: assets/library/vehicle/quaternius/quaternius_space_vehicle_rover_2.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF/Rover_2.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: cc41673546b715a3825aee517d101365456a2fadd435055701a627b03bca3578
+  File size: 356160 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_space_vehicle_rover_round] Quaternius Space Vehicle: Rover_Round
+  Category: vehicle; subcategory: Ultimate Space Kit
+  Local file: assets/library/vehicle/quaternius/quaternius_space_vehicle_rover_round.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF/Rover_Round.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 766e0e68046ec9a163a106757c7e4dfe51f8b6c8188f95cfb86632ba52b1a9da
+  File size: 305556 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_space_vehicle_spaceship_barbarathebee] Quaternius Space Vehicle: Spaceship_BarbaraTheBee
+  Category: vehicle; subcategory: Ultimate Space Kit
+  Local file: assets/library/vehicle/quaternius/quaternius_space_vehicle_spaceship_barbarathebee.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF/Spaceship_BarbaraTheBee.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 39fb8aa00e236bf8f2679defaaa680f6bb5c5c9e6d566b11f672d82c172c0b06
+  File size: 259636 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_space_vehicle_spaceship_fernandotheflamingo] Quaternius Space Vehicle: Spaceship_FernandoTheFlamingo
+  Category: vehicle; subcategory: Ultimate Space Kit
+  Local file: assets/library/vehicle/quaternius/quaternius_space_vehicle_spaceship_fernandotheflamingo.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF/Spaceship_FernandoTheFlamingo.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 2411ce8e7b89c12ad56c81c2ba9d0ee44d2012dc994a5dc31a858ccef3374509
+  File size: 164428 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_space_vehicle_spaceship_finnthefrog] Quaternius Space Vehicle: Spaceship_FinnTheFrog
+  Category: vehicle; subcategory: Ultimate Space Kit
+  Local file: assets/library/vehicle/quaternius/quaternius_space_vehicle_spaceship_finnthefrog.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF/Spaceship_FinnTheFrog.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 4558e7a0d3a92a2bcc3feae8355dc4a128f07ce627229b167cc5dc9fad5bbbeb
+  File size: 182996 bytes
+  Rigged: False; embedded clips: 0
+  Material override: not applied
+
+[quaternius_quaternius_space_vehicle_spaceship_raetheredpanda] Quaternius Space Vehicle: Spaceship_RaeTheRedPanda
+  Category: vehicle; subcategory: Ultimate Space Kit
+  Local file: assets/library/vehicle/quaternius/quaternius_space_vehicle_spaceship_raetheredpanda.glb
+  Source page: https://github.com/agentkaerf/FreeModels/tree/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF
+  Direct model URL: https://raw.githubusercontent.com/agentkaerf/FreeModels/main/Ultimate%20Space%20Kit%20-%20March%202023/Vehicles/GLTF/Spaceship_RaeTheRedPanda.gltf
+  Creator / source: Quaternius
+  Licence: CC0-1.0
+  Attribution: Quaternius; CC0 1.0; the source licence does not require attribution, but creator credit is retained.
+  SHA-256: 5309e2d8da2881552fe81c2dd779a5f4fc888c0f00bb049429c4c6d298c9b599
+  File size: 106184 bytes
   Rigged: False; embedded clips: 0
   Material override: not applied
 
