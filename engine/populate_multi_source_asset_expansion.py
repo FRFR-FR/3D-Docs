@@ -33,6 +33,8 @@ QUAT_RAW = "https://raw.githubusercontent.com/agentkaerf/FreeModels/main/"
 QUAT_REPO = "https://github.com/agentkaerf/FreeModels"
 QUAT_LICENSE_PAGE = "https://github.com/agentkaerf/FreeModels#license"
 QUAT_CREATOR = "https://quaternius.com/"
+GOBKIT_API = "https://gobkit.com/api/free"
+GOBKIT_PAGE = "https://gobkit.com/freebies"
 CC0 = "CC0-1.0"
 TIMEOUT = (25, 180)
 MIN_ENV_TRIANGLES = 7000
@@ -360,6 +362,95 @@ def import_quaternius(ids: set[str], paths: set[str]) -> list[dict]:
     log(f"[Quaternius-summary] imported={len(result)} category_counts={dict(Counter(x['category'] for x in result))}")
     return result
 
+
+def import_gobkit(ids: set[str], paths: set[str]) -> list[dict]:
+    """Import externally published, CC0, rigged GLBs from Gobkit's public catalogue.
+
+    Catalogue metadata is a discovery layer only: the actual .glb is downloaded,
+    parsed and inspected. Only items with real skins and embedded animation clips
+    enter the people/animal library.
+    """
+    data = json.loads(fetch(GOBKIT_API).decode("utf-8"))
+    packs = data.get("packs") or []
+    candidates: dict[str, list[tuple[dict, dict]]] = {"animal": [], "human": []}
+    excluded = re.compile(r"robot|android|cyborg|alien|orc|werewolf|vampire|ghost|mummy|zombie|skeleton|monster|demon|scarecrow", re.I)
+
+    for pack in packs:
+        pack_id = str(pack.get("id") or "")
+        for item in pack.get("models") or []:
+            url = str(item.get("url") or "")
+            if item.get("format") != "glb" or not url.startswith("https://gobkit.com/freebies/"):
+                continue
+            if item.get("rigged") is not True or not item.get("animations"):
+                continue
+            rel = url.split("/freebies/", 1)[-1]
+            folder = rel.split("/", 1)[0].casefold()
+            name = str(item.get("name") or item.get("id") or "")
+            if excluded.search(name):
+                continue
+            if folder.startswith(("animal", "birds", "dino", "insect")):
+                category = "animal"
+            elif folder.startswith("human"):
+                category = "human"
+            else:
+                continue
+            candidates[category].append((pack, item))
+
+    # Import a balanced, finite sample per batch; repeated workflow runs are
+    # idempotent because IDs and repository paths are checked before downloading.
+    selected = {
+        "animal": candidates["animal"][:30],
+        "human": candidates["human"][:14],
+    }
+    result = []
+    for category in ("animal", "human"):
+        for pack, item in selected[category]:
+            model_id = "gobkit_" + re.sub(
+                r"[^a-z0-9]+", "_",
+                (str(pack.get("id") or "pack") + "_" + str(item.get("id") or item.get("name") or "model")).casefold()
+            ).strip("_")
+            if model_id in ids:
+                continue
+            name = str(item.get("name") or item.get("id") or model_id)
+            slug = re.sub(r"[^a-z0-9_-]+", "-", model_id.casefold()).strip("-")
+            dest = LIB / category / "gobkit" / (slug + ".glb")
+            relpath = dest.relative_to(ROOT).as_posix()
+            if relpath in paths:
+                continue
+            url = str(item["url"])
+            try:
+                raw = fetch(url, attempts=5)
+                doc, _ = parse_glb_bytes(raw)
+                metadata = model_metadata(doc)
+                if not doc.get("meshes"):
+                    raise ValueError("GLB contains no meshes")
+                if not metadata["rigged"] or metadata["animation_clip_count"] < 1:
+                    raise ValueError("GLB is not a genuinely rigged and animated model")
+                if category == "animal" and metadata["triangle_count"] < 400:
+                    raise ValueError(f"Animal mesh is too small ({metadata['triangle_count']} triangles)")
+                record = save_record(
+                    model_id, f"Gobkit {name}", category,
+                    str(pack.get("name") or pack.get("id") or "Gobkit CC0 pack"),
+                    "Gobkit", GOBKIT_PAGE, url,
+                    "https://creativecommons.org/publicdomain/zero/1.0/",
+                    "Gobkit", dest, raw,
+                    {
+                        "source_pack_id": pack.get("id"),
+                        "source_model_id": item.get("id"),
+                        "source_license_evidence": "https://gobkit.com/api/free",
+                        "source_catalogue": GOBKIT_API,
+                        "source_model_style": "low-poly stylized",
+                        "source_animation_names_catalogue": [x.get("name") for x in item.get("animations") or [] if isinstance(x, dict)],
+                    }
+                )
+                result.append(record)
+                ids.add(model_id)
+                paths.add(relpath)
+            except Exception as exc:
+                log(f"[Gobkit-skip] {name}: {str(exc)[:180]}")
+    log(f"[Gobkit-summary] imported={len(result)} category_counts={dict(Counter(x['category'] for x in result))}")
+    return result
+
 def canonical_provider(item: dict) -> str:
     explicit = item.get("source_provider")
     if explicit:
@@ -449,11 +540,13 @@ def main() -> None:
 
     added_kenney = import_kenney(ids, paths)
     added_quaternius = import_quaternius(ids, paths)
-    additions = added_kenney + added_quaternius
-    if not added_kenney or not added_quaternius:
+    added_gobkit = import_gobkit(ids, paths)
+    additions = added_kenney + added_quaternius + added_gobkit
+    if not added_kenney or not added_quaternius or not added_gobkit:
         raise RuntimeError(
-            "This import batch requires two independent original providers. "
-            f"Kenney additions={len(added_kenney)}, Quaternius additions={len(added_quaternius)}"
+            "This import batch requires multiple independent original providers. "
+            f"Kenney additions={len(added_kenney)}, Quaternius additions={len(added_quaternius)}, "
+            f"Gobkit additions={len(added_gobkit)}"
         )
 
     # Only real GLB files and validated source downloads may enter the registry.
@@ -481,8 +574,8 @@ def main() -> None:
     category_counts = Counter(x.get("category") for x in additions)
     if category_counts["human"] < 12:
         raise RuntimeError(f"Expected at least 12 new rigged humans; imported {category_counts['human']}")
-    if category_counts["animal"] < 12:
-        raise RuntimeError(f"Expected at least 12 new rigged animated animals from Quaternius; imported {category_counts['animal']}")
+    if category_counts["animal"] < 20:
+        raise RuntimeError(f"Expected at least 20 new rigged animated animals across Quaternius and Gobkit; imported {category_counts['animal']}")
     # The target is a library target, not an artificial per-batch quota. The
     # pre-existing CodeLove collection contributes seven verified animated
     # animals; the new Quaternius pack contributes twelve more (all rigged and
@@ -528,7 +621,7 @@ def main() -> None:
     core.package(all_records)
     append_animation_catalog(all_records)
 
-    log(f"[multi-source-additions] Kenney={len(added_kenney)}; Quaternius={len(added_quaternius)}; animation_views={len(animation_views)}")
+    log(f"[multi-source-additions] Kenney={len(added_kenney)}; Quaternius={len(added_quaternius)}; Gobkit={len(added_gobkit)}; animation_views={len(animation_views)}")
     log(f"[category-additions] {dict(category_counts)}")
     log(f"[source-provider-audit] {json.dumps(provider_audit, sort_keys=True)}")
     log(f"[total-model-library] {len(all_records)}")
