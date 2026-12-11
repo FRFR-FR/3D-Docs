@@ -1,11 +1,12 @@
-name: Generate Eyes Documentary Narration (Qwen3 VoiceDesign)
+name: Qwen3 Eyes Audio
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
     paths:
-      - "production/qwen3_eyes_narration/**"
-      - ".github/workflows/qwen3-eyes-narration.yml"
+      - production/qwen3_eyes_narration/**
+      - .github/workflows/qwen3-eyes-narration.yml
   workflow_dispatch:
 
 permissions:
@@ -16,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
-      HF_HOME: ${{ runner.temp }}/huggingface
+      HF_HOME: /home/runner/.cache/huggingface
       HF_HUB_DISABLE_TELEMETRY: "1"
       OMP_NUM_THREADS: "4"
       MKL_NUM_THREADS: "4"
