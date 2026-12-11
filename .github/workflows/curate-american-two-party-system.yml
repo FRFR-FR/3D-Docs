@@ -27,6 +27,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: true
+      - name: Restore partially acquired archival images
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            assets/documentary/american_two_party_system/images
+            assets/documentary/american_two_party_system/primary_documents
+          key: archival-images-${{ runner.os }}-${{ hashFiles('engine/acquire_multi_source_documentary_images.py') }}-${{ github.run_id }}
+          restore-keys: |
+            archival-images-${{ runner.os }}-
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -43,6 +52,14 @@ jobs:
 
       - name: Download and verify archival images and founding documents
         run: python engine/acquire_multi_source_documentary_images.py
+      - name: Save partially acquired archival images for retry
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            assets/documentary/american_two_party_system/images
+            assets/documentary/american_two_party_system/primary_documents
+          key: archival-images-${{ runner.os }}-${{ hashFiles('engine/acquire_multi_source_documentary_images.py') }}-${{ github.run_id }}
 
       - name: Verify the published image count, licence fields and checksums
         shell: bash
