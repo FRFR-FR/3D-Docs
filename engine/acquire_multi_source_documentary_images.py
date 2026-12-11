@@ -2,7 +2,7 @@
 """Acquire source-verified archival images through multiple independent open-access sources.
 
 Providers: Art Institute of Chicago, Cleveland Museum of Art, The Met, US National Archives,
-Library of Congress, National Gallery of Art, and Wikimedia Commons as a limited fallback. No images are generated.
+Library of Congress, National Gallery of Art, and Wikimedia Commons as a limited fallback. No images are generated. Blocked/rate-limited providers are skipped for the remainder of the run.
 """
 from __future__ import annotations
 
@@ -30,6 +30,11 @@ TIMEOUT = (25, 180)
 NGA_DATA_URL = "https://raw.githubusercontent.com/NationalGalleryOfArt/opendata/main/data/"
 S = requests.Session()
 S.headers.update({"User-Agent": UA, "Accept": "application/json,image/*,*/*"})
+BLOCKED_PROVIDERS: set[str] = set()
+
+class ProviderRateLimited(RuntimeError):
+    """The source has rate-limited this runner; stop querying it for this run."""
+
 
 # Keep the figure names historically accurate. Women are represented as writers,
 # correspondents, printers, organisers and civic voices, not as federal office-holders.
@@ -138,7 +143,9 @@ def get_json(url: str, params: dict | None = None, attempts: int = 3) -> dict:
     for attempt in range(attempts):
         try:
             response = S.get(url, params=params, timeout=TIMEOUT)
-            if response.status_code == 429 or response.status_code in (500, 502, 503, 504):
+            if response.status_code == 429:
+                raise ProviderRateLimited(f"HTTP 429 from {response.url}")
+            if response.status_code in (500, 502, 503, 504):
                 retry = response.headers.get("Retry-After")
                 try:
                     delay = min(20, max(2, float(retry))) if retry else min(20, 2 ** (attempt + 1))
@@ -149,6 +156,8 @@ def get_json(url: str, params: dict | None = None, attempts: int = 3) -> dict:
                 continue
             response.raise_for_status()
             return response.json()
+        except ProviderRateLimited:
+            raise
         except Exception as exc:
             last = exc
             if attempt + 1 < attempts:
@@ -159,6 +168,8 @@ def save_image(url: str, provider: str, title: str, category: str, source_page: 
                licence: str, licence_url: str, creator: str = "", credit: str = "",
                description: str = "", source_id: str = "", figure_name: str | None = None,
                source_width: int | None = None, source_height: int | None = None) -> dict | None:
+    if provider in BLOCKED_PROVIDERS:
+        return None
     if not url or not url.startswith("https://"):
         return None
     if source_width and source_height and max(int(source_width), int(source_height)) < MIN_EDGE:
@@ -170,22 +181,20 @@ def save_image(url: str, provider: str, title: str, category: str, source_page: 
         part = target.with_suffix(".part")
         try:
             saved = False
-            for attempt in range(5):
+            for attempt in range(4):
                 try:
                     part.unlink(missing_ok=True)
                     with S.get(url, stream=True, timeout=(25, 300)) as response:
-                        if response.status_code == 429 or response.status_code in (500, 502, 503, 504):
-                            retry = response.headers.get("Retry-After")
-                            try:
-                                delay = min(60, max(2, float(retry))) if retry else min(45, 2 ** (attempt + 1))
-                            except (TypeError, ValueError):
-                                delay = min(45, 2 ** (attempt + 1))
+                        if response.status_code in (403, 429):
+                            BLOCKED_PROVIDERS.add(provider)
+                            print(f"[provider-blocked] {provider}: HTTP {response.status_code}; disabling source for this run", flush=True)
+                            break
+                        if response.status_code in (500, 502, 503, 504):
+                            delay = min(20, 2 ** (attempt + 1))
                             print(f"[image-retry] {provider} {response.status_code}; wait={delay}s", flush=True)
                             time.sleep(delay)
                             continue
-                        if response.status_code >= 400:
-                            print(f"[image-skip-http] {provider}/{title[:60]}: HTTP {response.status_code}", flush=True)
-                            break
+                        response.raise_for_status()
                         with part.open("wb") as out:
                             for chunk in response.iter_content(512 * 1024):
                                 if chunk:
@@ -196,8 +205,8 @@ def save_image(url: str, provider: str, title: str, category: str, source_page: 
                     break
                 except Exception as exc:
                     print(f"[image-download-retry] {provider}/{title[:60]}: {str(exc)[:160]}", flush=True)
-                    if attempt < 4:
-                        time.sleep(min(30, 2 ** attempt))
+                    if attempt < 3:
+                        time.sleep(min(15, 2 ** attempt))
             if not saved:
                 return None
             with Image.open(part) as image:
@@ -236,7 +245,7 @@ def save_image(url: str, provider: str, title: str, category: str, source_page: 
 def figure_for(query: str) -> str | None:
     return next((name for name, _ in FIGURES if name.casefold() in query.casefold()), None)
 
-def acquire_met(seen: set[str], cap: int = 70) -> list[dict]:
+def acquire_met(seen: set[str], cap: int = 100) -> list[dict]:
     provider, added = "The Metropolitan Museum of Art", []
     queries = [
         "George Washington", "Alexander Hamilton", "Thomas Jefferson", "James Madison",
@@ -288,7 +297,7 @@ def acquire_aic(seen: set[str], cap: int = 135) -> list[dict]:
     ]
     fields = "id,title,artist_title,date_display,date_start,date_end,image_id,thumbnail,is_public_domain,description,main_reference_number"
     for query in queries:
-        if len(added) >= cap: break
+        if len(added) >= cap or provider in BLOCKED_PROVIDERS: break
         try:
             data = get_json("https://api.artic.edu/api/v1/artworks/search", {
                 "q": query, "query[term][is_public_domain]": "true",
@@ -297,7 +306,7 @@ def acquire_aic(seen: set[str], cap: int = 135) -> list[dict]:
         except Exception as exc:
             print(f"[AIC-query-skip] {query}: {str(exc)[:130]}", flush=True); continue
         for obj in data.get("data") or []:
-            if len(added) >= cap: break
+            if len(added) >= cap or provider in BLOCKED_PROVIDERS: break
             if obj.get("is_public_domain") is not True or not obj.get("image_id"): continue
             item_id = str(obj.get("id"))
             key = f"AIC|{item_id}"
@@ -331,11 +340,12 @@ def acquire_aic(seen: set[str], cap: int = 135) -> list[dict]:
                 figure_for(query),
                 source_width=None, source_height=None)
             if entry: added.append(entry); seen.add(key)
+            if provider in BLOCKED_PROVIDERS: break
         time.sleep(0.25)
-    print(f"[AIC-complete] {len(added)} images", flush=True)
+    print(f"[AIC-complete] {len(added)} images; blocked={provider in BLOCKED_PROVIDERS}", flush=True)
     return added
 
-def acquire_cma(seen: set[str], cap: int = 140) -> list[dict]:
+def acquire_cma(seen: set[str], cap: int = 180) -> list[dict]:
     provider, added = "Cleveland Museum of Art", []
     queries = [
         "George Washington", "Thomas Jefferson", "Benjamin Franklin", "John Adams",
@@ -397,48 +407,63 @@ def acquire_commons(seen: set[str], cap: int = 55) -> list[dict]:
         "Whiskey Rebellion 1794 historical illustration"
     ]
     for query in queries:
-        if len(added) >= cap: break
+        if len(added) >= cap or provider in BLOCKED_PROVIDERS:
+            break
+        params = {
+            "action": "query", "format": "json", "formatversion": "2",
+            "generator": "search", "gsrsearch": query, "gsrnamespace": "6", "gsrlimit": "20",
+            "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": str(MAX_EDGE)
+        }
         try:
-            params = {
-                "action": "query", "format": "json", "formatversion": "2",
-                "generator": "search", "gsrsearch": query, "gsrnamespace": "6", "gsrlimit": "20",
-                "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": str(MAX_EDGE)
-            }
             data = get_json("https://commons.wikimedia.org/w/api.php", params, attempts=2)
             pages = data.get("query", {}).get("pages", [])
+        except ProviderRateLimited as exc:
+            BLOCKED_PROVIDERS.add(provider)
+            print(f"[Commons-rate-limited] {exc}; skipping remaining Commons queries", flush=True)
+            break
         except Exception as exc:
             print(f"[Commons-query-skip] {query}: {str(exc)[:120]}", flush=True)
-            if "429" in str(exc): break
             continue
         for page in pages:
-            if len(added) >= cap: break
+            if len(added) >= cap or provider in BLOCKED_PROVIDERS:
+                break
             title = page.get("title", "")
             key = "Commons|" + title
-            if not title or key in seen: continue
+            if not title or key in seen:
+                continue
             info = (page.get("imageinfo") or [{}])[0]
             meta = info.get("extmetadata") or {}
             licence = str((meta.get("LicenseShortName") or {}).get("value") or "")
             licence_url = str((meta.get("LicenseUrl") or {}).get("value") or "")
-            if not any(x in licence.casefold() for x in ("public domain", "cc0", "cc by", "cc-by")): continue
-            if re.search(r"noncommercial|no derivatives|\bnd\b", licence, re.I): continue
-            if info.get("mime") not in ("image/jpeg", "image/png"): continue
+            if not any(x in licence.casefold() for x in ("public domain", "cc0", "cc by", "cc-by")):
+                continue
+            if re.search(r"noncommercial|no derivatives|\bnd\b", licence, re.I):
+                continue
+            if info.get("mime") not in ("image/jpeg", "image/png"):
+                continue
             width, height = int(info.get("width") or 0), int(info.get("height") or 0)
-            if max(width, height) < MIN_EDGE: continue
+            if max(width, height) < MIN_EDGE:
+                continue
             url = info.get("thumburl") or info.get("url")
             category = "maps" if re.search(r"map|atlas|chart", query, re.I) else "portraits" if "portrait" in query.casefold() else "events"
             figure = figure_for(query)
-            entry = save_image(url, provider, title.removeprefix("File:"), category,
+            entry = save_image(
+                url, provider, title.removeprefix("File:"), category,
                 "https://commons.wikimedia.org/wiki/" + quote(title.replace(" ", "_"), safe=":/"),
                 licence, licence_url,
                 str((meta.get("Artist") or {}).get("value") or ""),
                 str((meta.get("Credit") or {}).get("value") or ""),
                 str((meta.get("ImageDescription") or {}).get("value") or ""),
-                title, figure, width, height)
-            if entry: added.append(entry); seen.add(key)
-        time.sleep(1.0)
-    print(f"[Commons-complete] {len(added)} images", flush=True)
+                title, figure, width, height
+            )
+            if entry:
+                added.append(entry)
+                seen.add(key)
+        if provider in BLOCKED_PROVIDERS:
+            break
+        time.sleep(0.5)
+    print(f"[Commons-complete] {len(added)} images; blocked={provider in BLOCKED_PROVIDERS}", flush=True)
     return added
-
 
 def acquire_loc(seen: set[str], cap: int = 65) -> list[dict]:
     """Acquire Library of Congress images only when the per-item rights field is explicit.
@@ -470,12 +495,16 @@ def acquire_loc(seen: set[str], cap: int = 65) -> list[dict]:
         return [str(value)] if value not in (None, "") else []
 
     for query in queries:
-        if len(added) >= cap:
+        if len(added) >= cap or provider in BLOCKED_PROVIDERS:
             break
         try:
             data = get_json("https://www.loc.gov/photos/", {
                 "q": query, "fo": "json", "c": 50, "sp": 1, "at": "results"
-            }, attempts=3)
+            }, attempts=2)
+        except ProviderRateLimited as exc:
+            BLOCKED_PROVIDERS.add(provider)
+            print(f"[LOC-rate-limited] {exc}; skipping remaining LOC queries", flush=True)
+            break
         except Exception as exc:
             print(f"[LOC-query-skip] {query}: {str(exc)[:140]}", flush=True)
             continue
@@ -568,55 +597,75 @@ def acquire_loc(seen: set[str], cap: int = 65) -> list[dict]:
                     added.append(entry)
                     seen.add(key)
                     print(f"[LOC] {title[:75]}: {entry['width']}x{entry['height']}", flush=True)
+            except ProviderRateLimited as exc:
+                BLOCKED_PROVIDERS.add(provider)
+                print(f"[LOC-rate-limited] {exc}; stopping remaining LOC item requests", flush=True)
+                break
             except Exception as exc:
                 print(f"[LOC-item-skip] {item_id}: {str(exc)[:150]}", flush=True)
             time.sleep(0.15)
-        time.sleep(1.0)
+        if provider in BLOCKED_PROVIDERS:
+            break
+        time.sleep(0.5)
 
     print(f"[LOC-complete] {len(added)} images", flush=True)
     return added
 
 
 
-def download_nga_csv(url: str, filename: str, attempts: int = 5) -> Path:
-    """Download an official NGA open-data CSV with size checks and retry-safe files."""
+def download_nga_csv(url: str, filename: str, attempts: int = 4) -> Path:
+    """Download an official NGA open-data CSV with retry-safe files and gzip-aware size checks."""
     target = Path(tempfile.gettempdir()) / filename
+    if target.is_file() and target.stat().st_size > 1000:
+        return target
     for attempt in range(attempts):
         part = target.with_suffix(target.suffix + ".part")
         part.unlink(missing_ok=True)
         try:
             with S.get(url, stream=True, timeout=(25, 300)) as response:
-                if response.status_code == 429 or response.status_code in (500, 502, 503, 504):
-                    retry = response.headers.get("Retry-After")
-                    try:
-                        delay = min(60, max(2, float(retry))) if retry else min(45, 2 ** (attempt + 1))
-                    except (TypeError, ValueError):
-                        delay = min(45, 2 ** (attempt + 1))
+                if response.status_code == 429:
+                    raise ProviderRateLimited(f"HTTP 429 downloading NGA CSV: {url}")
+                if response.status_code in (500, 502, 503, 504):
+                    delay = min(20, 2 ** (attempt + 1))
                     print(f"[NGA-CSV-retry] HTTP {response.status_code}; wait={delay}s", flush=True)
                     time.sleep(delay)
                     continue
                 response.raise_for_status()
                 expected = int(response.headers.get("Content-Length") or 0)
+                encoding = str(response.headers.get("Content-Encoding") or "identity").casefold()
                 received = 0
                 with part.open("wb") as out:
                     for chunk in response.iter_content(1024 * 1024):
                         if chunk:
                             out.write(chunk)
                             received += len(chunk)
-            if received < 1000 or (expected and received != expected):
-                raise RuntimeError(f"CSV download incomplete: received={received}, expected={expected}")
+            # Requests transparently decompresses gzip/br response bodies. The
+            # HTTP Content-Length is the compressed wire size, not the decoded CSV.
+            if received < 1000 or (expected and encoding in ("", "identity") and received != expected):
+                raise RuntimeError(
+                    f"CSV download incomplete: received={received}, expected={expected}, content_encoding={encoding}"
+                )
+            if encoding not in ("", "identity"):
+                print(f"[NGA-CSV] decoded {received:,} bytes from {encoding} transfer", flush=True)
             part.replace(target)
             return target
+        except ProviderRateLimited:
+            part.unlink(missing_ok=True)
+            raise
         except Exception as exc:
             part.unlink(missing_ok=True)
             print(f"[NGA-CSV-download-retry] {filename}: {str(exc)[:180]}", flush=True)
             if attempt < attempts - 1:
-                time.sleep(min(30, 2 ** attempt))
+                time.sleep(min(15, 2 ** attempt))
     raise RuntimeError(f"Could not download NGA open-data CSV: {url}")
 
 def csv_rows(path: Path):
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        yield from csv.DictReader(handle)
+        reader = csv.DictReader(handle)
+        # The NGA data dictionary uses mixed-case names (objectID, beginYear,
+        # iiifURL). Normalise keys only; preserve their original values.
+        for row in reader:
+            yield {str(key).casefold(): value for key, value in row.items() if key is not None}
 
 def int_field(row: dict, key: str) -> int | None:
     value = str(row.get(key) or "").strip()
@@ -722,7 +771,7 @@ def acquire_nga(seen: set[str], cap: int = 70) -> list[dict]:
         entry = save_image(
             url, provider, title, category, source_page,
             "CC0 1.0 (National Gallery of Art Open Access; published_images.openaccess=1)",
-            "https://www.nga.gov/terms-and-notices",
+            "https://www.nga.gov/terms-and-notices#open-access-policy",
             "", "Courtesy National Gallery of Art",
             f"{obj['display_date']} | {obj['medium']} | accession {accession}",
             image_uuid, figure_for(query),
@@ -892,7 +941,7 @@ def main() -> None:
             "minimum_independent_sources": 2,
             "providers_required": providers_used,
             "provider_counts": provider_counts,
-            "rights_screening": "Per-item check: Art Institute is_public_domain=true; CMA share_license_status=CC0; Met isPublicDomain=true; NARA public-domain founding-document scans; LOC item rights advisory; NGA published_images.openaccess=1; Commons individual image licence.",
+            "rights_screening": "Per-item check: Art Institute is_public_domain=true (provider disabled on HTTP 403); CMA share_license_status=CC0; Met isPublicDomain=true; NARA public-domain founding-document scans; LOC item rights advisory (provider disabled on HTTP 429); NGA published_images.openaccess=1, defined in the NGA data dictionary as unrestricted and released under the official CC0 image policy; Commons individual image licence (rate-limited providers are disabled immediately).",
             "unknown_rights": "Rejected",
             "synthetic_images": False
         },
@@ -938,8 +987,8 @@ def main() -> None:
         "- Cleveland Museum of Art: per-record share_license_status=CC0 and image file published.",
         "- The Met: per-record isPublicDomain=true.",
         "- National Archives: actual founding-document scans with public-domain statement.",
-        "- Library of Congress: individual item rights statement and original downloadable image.",
-        "- National Gallery of Art: only published_images.openaccess=1 images; CC0 open-access image policy.",
+        "- Library of Congress: individual item rights statement and original downloadable image; provider-level circuit breaker stops on HTTP 429.",
+        "- National Gallery of Art: only published_images.openaccess=1 images; official open-access policy releases them under CC0.",
         "- Wikimedia Commons: individual file licence metadata; noncommercial/no-derivatives excluded.",
         "- Every image stores the source page, direct file URL, rights, source/artist credit, pixel dimensions and SHA-256.",
         "", "## Use in documentary scenes", "",

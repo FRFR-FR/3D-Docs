@@ -8,16 +8,17 @@ Use as many suitable providers as a category supports. If a provider fails, the 
 
 ## Historical and documentary images
 
-The American two-party-system image importer attempts the following five independent sources:
+The American two-party-system image importer attempts the following seven independent sources. HTTP 403/429 provider failures trigger a circuit breaker so one blocked archive cannot stall the whole import:
 
-1. **Art Institute of Chicago** — API search explicitly filters `is_public_domain=true`; original artwork record and IIIF image URL are retained.
+1. **Art Institute of Chicago** — API search explicitly filters `is_public_domain=true`; original artwork record and IIIF image URL are retained. Its IIIF image host returned HTTP 403 in CI, so the importer now disables it immediately after the first blocked download.
 2. **Cleveland Museum of Art** — only records with `share_license_status=CC0` are accepted; print-resolution or full-size image links are selected from the per-item record.
 3. **The Metropolitan Museum of Art** — only records with `isPublicDomain=true` are accepted from its Open Access API.
 4. **US National Archives** — actual high-resolution founding-document scans with the Archives' public-domain statement.
-5. **Library of Congress** — public JSON/image API with no API key; items are accepted only when the individual item record has an explicit public-domain or no-known-restrictions rights statement. Downloadable image resources must meet the source-resolution gate.
-6. **Wikimedia Commons** — limited fallback; each file is checked independently and only public domain, CC0, CC BY or CC BY-SA is accepted. NC and ND are rejected, and HTTP 429 uses backoff/Retry-After.
+5. **Library of Congress** — public JSON/image API with no API key; items are accepted only when the individual item record has an explicit public-domain or no-known-restrictions rights statement. Downloadable image resources must meet the source-resolution gate. Its API returned HTTP 429 in CI, so the importer now stops querying it for that run.
+6. **National Gallery of Art** — official open-data CSVs are joined on NGA object IDs; only image rows with `openaccess=1` are accepted. The NGA data dictionary defines this field as an image with no usage restrictions under the Open Access policy, and the official image policy releases these images under CC0. Actual IIIF image files are downloaded and dimension-checked.
+7. **Wikimedia Commons** — limited fallback; each file is checked independently and only public domain, CC0, CC BY or CC BY-SA is accepted. NC and ND are rejected. If the provider rate-limits the runner, it is disabled for the remainder of the run rather than repeatedly sleeping for 60 seconds.
 
-The Smithsonian API key is not required by the working pipeline and is not treated as an active provider. Library of Congress imports are rights-screened per item and skipped if their rights statement or downloadable high-resolution file cannot be verified.
+The Smithsonian API key is not required by the working pipeline and is not treated as an active provider. Library of Congress imports are rights-screened per item and skipped if their rights statement or downloadable high-resolution file cannot be verified. The National Gallery of Art pipeline relies on each published image's `openaccess=1` field, not merely the CC0 status of its metadata dataset. It normalises official mixed-case CSV headers (such as `objectID`, `beginYear`, and `iiifURL`). The downloader also handles gzip compression correctly: requests decompresses the body, so decompressed file size is not compared with the compressed HTTP Content-Length.
 
 No generated portraits, recreated maps, synthetic manuscript scans, or fabricated historical scenes are allowed. Unknown rights are not permission. The source image must meet the minimum resolution; derivatives are never upscaled.
 
