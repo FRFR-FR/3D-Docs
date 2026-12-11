@@ -14,9 +14,10 @@ The American two-party-system image importer attempts the following five indepen
 2. **Cleveland Museum of Art** — only records with `share_license_status=CC0` are accepted; print-resolution or full-size image links are selected from the per-item record.
 3. **The Metropolitan Museum of Art** — only records with `isPublicDomain=true` are accepted from its Open Access API.
 4. **US National Archives** — actual high-resolution founding-document scans with the Archives' public-domain statement.
-5. **Wikimedia Commons** — limited fallback; each file is checked independently and only public domain, CC0, CC BY or CC BY-SA is accepted. NC and ND are rejected, and HTTP 429 uses backoff/Retry-After.
+5. **Library of Congress** — public JSON/image API with no API key; items are accepted only when the individual item record has an explicit public-domain or no-known-restrictions rights statement. Downloadable image resources must meet the source-resolution gate.
+6. **Wikimedia Commons** — limited fallback; each file is checked independently and only public domain, CC0, CC BY or CC BY-SA is accepted. NC and ND are rejected, and HTTP 429 uses backoff/Retry-After.
 
-The Library of Congress was tested but returned repeated rate limits in the GitHub Actions runner, so it is not currently a blocking or required source. The Smithsonian API key is not required by the working pipeline and is not treated as an active provider.
+The Smithsonian API key is not required by the working pipeline and is not treated as an active provider. Library of Congress imports are rights-screened per item and skipped if their rights statement or downloadable high-resolution file cannot be verified.
 
 No generated portraits, recreated maps, synthetic manuscript scans, or fabricated historical scenes are allowed. Unknown rights are not permission. The source image must meet the minimum resolution; derivatives are never upscaled.
 
@@ -29,14 +30,15 @@ The existing public library includes these original source families:
 
 The multi-source importer expands the source mix using:
 - **Kenney** — original CC0 packs including Cube Pets, Animated Characters and Car Kit. The model files are delivered through a public GitHub GLB catalogue; the original Kenney pack page and creator are recorded separately from the mirror.
-- **Quaternius** — CC0 humanoid and animated-animal packs, pirate ships, rovers, spaceships and environments. Self-contained glTF files are converted to single-file GLB without generating or changing their mesh, skin or animation channels. The original creator and the CC0 evidence page are recorded separately from the GitHub mirror.
+- **Quaternius** — CC0 humanoid and animated-animal packs, pirate ships, rovers, spaceships and environments. Self-contained glTF files are converted to single-file GLB without generating or changing their mesh, skin or animation channels.
+- **Gobkit** — CC0 animated GLB animal and human packs. Only models whose downloaded files contain a real mesh, a skin with joints and embedded animation channels are imported. The catalogue's model-specific URLs and clip-name metadata are retained; the source style is explicitly marked as low-poly stylized. The original creator and the CC0 evidence page are recorded separately from the GitHub mirror.
 
 For the relevant category audit, the current source-family minimum is:
-- People: CodeLove, Mint, Kenney and Quaternius, where the per-asset records support each entry.
-- Animals: CodeLove, Kenney and Quaternius.
+- People: CodeLove, Mint, Kenney, Quaternius and Gobkit, where the per-asset records support each entry.
+- Animals: CodeLove, Kenney, Quaternius and Gobkit.
 - Vehicles: CodeLove, Mint, Kenney and Quaternius.
 - Environments: Mint and Tevy, with Quaternius added only when a real environment passes the geometry threshold.
-- Animation: CodeLove, Kenney and Quaternius, indexed only where animation channels actually exist in the source GLB.
+- Animation: CodeLove, Kenney, Quaternius and Gobkit, indexed only where animation channels actually exist in the source GLB.
 
 Only genuine downloadable model geometry is imported. Rigging and embedded animation clips are read from the file, not inferred from names. A model is classed as animated only when actual animation channels are present. The animation catalogue entries point back to their original GLB; a registry view is not misrepresented as a separate animation file.
 
