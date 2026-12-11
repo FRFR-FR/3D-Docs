@@ -1,0 +1,13 @@
+{
+  "id": "PLACEHOLDER/blood-explainer-qwen3-tts",
+  "title": "Blood Explainer Qwen3 TTS",
+  "code_file": "qwen3_blood_explainer.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}
