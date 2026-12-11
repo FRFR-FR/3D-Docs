@@ -7,24 +7,19 @@ from qwen_tts import Qwen3TTSModel
 
 BASE = Path(__file__).resolve().parent
 TEXT_PATH = BASE / "eyes_light_narration.txt"
-OUTPUT_PATH = BASE / "eyes_light_female_natural_documentary.wav"
+OUTPUT_PATH = BASE / "eyes_light_female_monotone_documentary.wav"
 MODEL_ID = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
 
-# One voice design and one steady delivery instruction for the entire script.
-# The wording is deliberately positive and concise, avoiding a long list of
-# prohibitions that can make synthetic delivery sound stiff.
+# A single stable female voice and restrained delivery for the complete script.
 VOICE_INSTRUCTION = (
-    "A naturally voiced adult female documentary presenter with a warm, "
-    "full and clear timbre, smooth resonance, and confident, effortless "
-    "articulation. She speaks fluent, natural English in a clear General "
-    "American accent. Her delivery feels human and conversational, with "
-    "subtle, believable sentence intonation, gentle vocal texture, and "
-    "unforced pacing. The style is polished, intelligent and engaging, "
-    "like a high-quality science documentary narrated for a general audience. "
-    "Keep one consistent female voice identity and a calm, neutral, informative "
-    "emotional tone throughout the entire recording. Maintain the same vocal "
-    "character, accent, energy and overall delivery from beginning to end; "
-    "do not shift into dramatic, excited, worried or theatrical emotion."
+    "Adult female voice, medium-low register, speaking clear General American "
+    "English. Neutral, matter-of-fact documentary narration. Use a flat, even "
+    "delivery with a narrow pitch range, minimal pitch movement, very little "
+    "intonation, and level sentence endings. Keep the speaking rate, volume, "
+    "pitch range, and vocal character consistent from the first word to the "
+    "last. Precise, clear articulation. No expressive emphasis, conversational "
+    "lift, dramatic inflection, excitement, warmth, or emotional performance. "
+    "Deliver factual information in a restrained, almost monotone style."
 )
 
 
@@ -33,7 +28,7 @@ def main() -> None:
     if not narration:
         raise ValueError(f"Narration file is empty: {TEXT_PATH}")
 
-    # The public GitHub-hosted runner is CPU-only.
+    # GitHub's hosted runner is CPU-only.
     cpu_count = os.cpu_count() or 2
     threads = max(1, min(cpu_count, int(os.environ.get("OMP_NUM_THREADS", "4"))))
     torch.set_num_threads(threads)
@@ -42,9 +37,6 @@ def main() -> None:
     except RuntimeError:
         pass
 
-    # Sampling is enabled as recommended by the Qwen3-TTS API for most
-    # generation tasks; moderate settings retain intelligibility while
-    # allowing more natural prosody than deterministic greedy decoding.
     torch.manual_seed(27)
     print(f"Loading {MODEL_ID} on CPU with {threads} threads.", flush=True)
     model = Qwen3TTSModel.from_pretrained(
@@ -55,14 +47,13 @@ def main() -> None:
         low_cpu_mem_usage=True,
     )
 
+    # Deterministic decoding reduces sampling-driven variation for this
+    # intentionally restrained, nearly monotone documentary delivery.
     wavs, sample_rate = model.generate_voice_design(
         text=narration,
         language="English",
         instruct=VOICE_INSTRUCTION,
-        do_sample=True,
-        top_k=50,
-        top_p=0.90,
-        temperature=0.75,
+        do_sample=False,
     )
 
     if not wavs or len(wavs[0]) == 0:

@@ -1,4 +1,4 @@
-name: Qwen3 Eyes Audio
+name: Qwen3 Eyes Neutral Monotone Audio
 
 on:
   push:
@@ -58,18 +58,18 @@ jobs:
           print("Qwen3TTSModel import: OK")
           PY
 
-      - name: Generate the natural female documentary narration
+      - name: Generate the neutral monotone female narration
         run: python production/qwen3_eyes_narration/generate_eyes_narration.py
 
       - name: Verify WAV output
         run: |
-          test -s production/qwen3_eyes_narration/eyes_light_female_natural_documentary.wav
-          file production/qwen3_eyes_narration/eyes_light_female_natural_documentary.wav
+          test -s production/qwen3_eyes_narration/eyes_light_female_monotone_documentary.wav
+          file production/qwen3_eyes_narration/eyes_light_female_monotone_documentary.wav
 
       - name: Publish WAV as a downloadable Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: eyes-light-female-natural-documentary-wav
-          path: production/qwen3_eyes_narration/eyes_light_female_natural_documentary.wav
+          name: eyes-light-female-monotone-documentary-wav
+          path: production/qwen3_eyes_narration/eyes_light_female_monotone_documentary.wav
           if-no-files-found: error
           retention-days: 30
