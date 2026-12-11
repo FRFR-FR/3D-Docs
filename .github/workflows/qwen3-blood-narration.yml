@@ -13,80 +13,60 @@ permissions:
 
 jobs:
   qwen3-voice-design:
+    # Public ubuntu-latest runners provide 4 CPUs and 16 GB RAM.
+    # Qwen3 is run directly here on CPU; Kaggle credentials are not needed.
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 180
+    env:
+      HF_HOME: ${{ runner.temp }}/huggingface
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      TOKENIZERS_PARALLELISM: "false"
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate Kaggle GPU credentials
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: |
-          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
-            echo "::error::This workflow requires repository Actions secrets KAGGLE_USERNAME and KAGGLE_KEY."
-            exit 1
-          fi
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-      - name: Install Kaggle CLI
-        run: python -m pip install --upgrade kaggle
-
-      - name: Prepare private Kaggle GPU kernel
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      - name: Install CPU-only PyTorch
         run: |
-          set -euo pipefail
-          WORKDIR="production/qwen3_blood_narration"
+          python -m pip install --upgrade pip
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install Qwen3-TTS runtime
+        run: |
+          python -m pip install transformers==4.57.3 accelerate==1.12.0 librosa soundfile sox onnxruntime einops
+          python -m pip install qwen-tts==0.1.1 --no-deps
+
+      - name: Verify CPU runtime
+        run: |
           python - <<'PY'
-          import json, os
-          from pathlib import Path
-          root = Path("production/qwen3_blood_narration")
-          data = json.loads((root / "kernel-metadata.template.json").read_text())
-          data["id"] = os.environ["KAGGLE_USERNAME"] + "/blood-explainer-qwen3-tts"
-          (root / "kernel-metadata.json").write_text(json.dumps(data, indent=2) + "\n")
+          import torch
+          import soundfile
+          from qwen_tts import Qwen3TTSModel
+          print("PyTorch:", torch.__version__)
+          print("CUDA available:", torch.cuda.is_available())
+          print("CPU threads:", torch.get_num_threads())
+          print("Qwen3TTSModel import: OK")
           PY
 
-      - name: Submit Qwen3 VoiceDesign job to Kaggle GPU
-        run: |
-          set -euo pipefail
-          kaggle kernels push -p production/qwen3_blood_narration
+      - name: Generate the fixed female neutral documentary narration
+        run: python production/qwen3_blood_narration/qwen3_blood_explainer.py
 
-      - name: Wait for Kaggle generation
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      - name: Verify WAV output
         run: |
-          set -euo pipefail
-          KERNEL_ID="$KAGGLE_USERNAME/blood-explainer-qwen3-tts"
-          for attempt in $(seq 1 90); do
-            STATUS="$(kaggle kernels status "$KERNEL_ID" 2>&1 || true)"
-            echo "$STATUS"
-            if echo "$STATUS" | grep -Eqi 'COMPLETE'; then
-              exit 0
-            fi
-            if echo "$STATUS" | grep -Eqi 'ERROR|CANCEL|FAILED'; then
-              echo "::error::Kaggle kernel did not complete successfully."
-              exit 1
-            fi
-            sleep 60
-          done
-          echo "::error::Timed out waiting for Kaggle GPU generation."
-          exit 1
-
-      - name: Download generated WAV from Kaggle
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-        run: |
-          set -euo pipefail
-          mkdir -p narration-output
-          kaggle kernels output "$KAGGLE_USERNAME/blood-explainer-qwen3-tts" -p narration-output
-          test -s narration-output/blood_explainer_female_neutral_documentary.wav
-          file narration-output/blood_explainer_female_neutral_documentary.wav
+          test -s production/qwen3_blood_narration/blood_explainer_female_neutral_documentary.wav
+          file production/qwen3_blood_narration/blood_explainer_female_neutral_documentary.wav
 
       - name: Publish WAV as a downloadable Actions artifact
         uses: actions/upload-artifact@v4
         with:
           name: blood-explainer-female-neutral-documentary-wav
-          path: narration-output/blood_explainer_female_neutral_documentary.wav
+          path: production/qwen3_blood_narration/blood_explainer_female_neutral_documentary.wav
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
