@@ -1,0 +1,69 @@
+name: Publish biblical watercolor illustrations ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-biblical-watercolor-zip.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download the six original full-resolution illustrations and package them
+        run: |
+          python - <<'PY'
+          import hashlib
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+
+          files = {
+              "IMG-20261214-WA1173.jpg": "https://cdn1.suno.ai/image_01a275aa-10d4-7ad6-a093-24a7ddf8f4e7.jpeg",
+              "IMG-20261214-WA6895.jpg": "https://cdn1.suno.ai/image_01a275aa-140b-7cf4-8189-5390fb0a969d.jpeg",
+              "IMG-20261214-WA4346.jpg": "https://cdn1.suno.ai/image_01a275aa-10da-73ac-8585-e9809974ccb6.jpeg",
+              "IMG-20261214-WA9193.jpg": "https://cdn1.suno.ai/image_01a275aa-12cc-7b0c-b2be-c7fce8f1fb1c.jpeg",
+              "IMG-20261214-WA1593.jpg": "https://cdn1.suno.ai/image_01a275aa-127d-796e-b20c-cbb61bb0bb93.jpeg",
+              "IMG-20261214-WA3959.jpg": "https://cdn1.suno.ai/image_01a275aa-12c6-7d24-a08e-73d82c592a10.jpeg",
+          }
+
+          out_dir = Path("output/biblical-watercolor-illustrations")
+          out_dir.mkdir(parents=True, exist_ok=True)
+          downloaded = []
+          for name, url in files.items():
+              req = urllib.request.Request(url, headers={"User-Agent": "3D-Docs-asset-publisher/1.0"})
+              with urllib.request.urlopen(req, timeout=90) as response:
+                  data = response.read()
+              if len(data) < 100_000 or not data.startswith(b"\xff\xd8\xff"):
+                  raise SystemExit(f"Unexpected or incomplete JPEG for {name}: {len(data)} bytes")
+              path = out_dir / name
+              path.write_bytes(data)
+              downloaded.append((name, len(data), hashlib.sha256(data).hexdigest()))
+              print(f"{name}: {len(data):,} bytes SHA256={downloaded[-1][2]}")
+
+          archive = Path("assets/reference-images/biblical_watercolor_illustrations.zip")
+          archive.parent.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+              for name, _, _ in downloaded:
+                  zf.write(out_dir / name, arcname=name)
+
+          with zipfile.ZipFile(archive) as zf:
+              assert len(zf.namelist()) == 6, f"Expected 6 files, found {len(zf.namelist())}"
+              assert all(zf.testzip() is None for _ in [0]), "ZIP CRC verification failed"
+              print(f"ZIP verified: {archive} ({archive.stat().st_size:,} bytes)")
+          PY
+
+      - name: Commit the public ZIP archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/reference-images/biblical_watercolor_illustrations.zip
+          git commit -m "Add biblical watercolor illustration ZIP"
+          git push origin HEAD:main
