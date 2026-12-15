@@ -1,0 +1,139 @@
+name: Extract Christmas Book Images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/extract-christmas-book-images.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extract-christmas-book-images
+  cancel-in-progress: false
+
+jobs:
+  extract-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Locate and extract all CB-1 ZIP archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted-images
+          shopt -s nullglob
+          archives=(CB-1-*.zip)
+          if [ "${#archives[@]}" -ne 6 ]; then
+            echo "Expected six CB-1 ZIP archives at repository root; found ${#archives[@]}."
+            printf '%s\n' "${archives[@]}"
+            exit 1
+          fi
+          for archive in "${archives[@]}"; do
+            echo "Validating $archive"
+            unzip -t "$archive" >/dev/null
+            mkdir -p "extracted-images/${archive%.zip}"
+            python - "$archive" "extracted-images/${archive%.zip}" <<'PY'
+          import pathlib, sys, zipfile
+          archive = pathlib.Path(sys.argv[1])
+          destination = pathlib.Path(sys.argv[2]).resolve()
+          with zipfile.ZipFile(archive) as z:
+              for entry in z.infolist():
+                  if entry.is_dir():
+                      continue
+                  target = (destination / entry.filename).resolve()
+                  if destination not in target.parents and target != destination:
+                      raise SystemExit(f"Unsafe archive path in {archive}: {entry.filename}")
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with z.open(entry) as src, target.open("wb") as dst:
+                      while True:
+                          block = src.read(1024 * 1024)
+                          if not block:
+                              break
+                          dst.write(block)
+          PY
+          done
+          echo "Archive extraction completed."
+
+      - name: Build image manifest and combined ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check Pillow
+          python <<'PY'
+          import csv, hashlib, json, pathlib, zipfile
+          from PIL import Image
+          root = pathlib.Path("extracted-images")
+          image_exts = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".avif"}
+          rows = []
+          for path in sorted(root.rglob("*")):
+              if not path.is_file() or path.name == ".DS_Store" or "__MACOSX" in path.parts:
+                  continue
+              sha = hashlib.sha256(path.read_bytes()).hexdigest()
+              is_image = path.suffix.lower() in image_exts
+              width = height = None
+              actual_format = None
+              if is_image:
+                  try:
+                      with Image.open(path) as im:
+                          width, height = im.size
+                          actual_format = im.format
+                          im.verify()
+                  except Exception as exc:
+                      raise SystemExit(f"Image validation failed for {path}: {exc}")
+              rows.append({
+                  "archive": path.relative_to(root).parts[0],
+                  "relative_path": path.relative_to(root).as_posix(),
+                  "filename": path.name,
+                  "extension": path.suffix.lower(),
+                  "bytes": path.stat().st_size,
+                  "is_image": is_image,
+                  "format": actual_format,
+                  "width": width,
+                  "height": height,
+                  "sha256": sha,
+              })
+          images = [r for r in rows if r["is_image"]]
+          if not images:
+              raise SystemExit("No image files were found in the extracted archives.")
+          with open("image-manifest.csv", "w", newline="", encoding="utf-8") as f:
+              writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+              writer.writeheader()
+              writer.writerows(rows)
+          pathlib.Path("image-manifest.json").write_text(json.dumps({
+              "archives": sorted({r["archive"] for r in rows}),
+              "total_extracted_files": len(rows),
+              "image_count": len(images),
+              "total_image_bytes": sum(r["bytes"] for r in images),
+              "files": rows,
+          }, indent=2), encoding="utf-8")
+          with zipfile.ZipFile("all-extracted-images.zip", "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+              for path in sorted(root.rglob("*")):
+                  if path.is_file():
+                      z.write(path, path.relative_to(root.parent).as_posix())
+          print(f"Archives extracted: {len({r['archive'] for r in rows})}")
+          print(f"Files extracted: {len(rows)}")
+          print(f"Images validated: {len(images)}")
+          print(f"Image bytes: {sum(r['bytes'] for r in images):,}")
+          print(f"Combined ZIP: {pathlib.Path('all-extracted-images.zip').stat().st_size:,} bytes")
+          PY
+
+      - name: Upload one combined extraction artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocketful-story-stars-extracted-images
+          path: |
+            all-extracted-images.zip
+            image-manifest.csv
+            image-manifest.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
