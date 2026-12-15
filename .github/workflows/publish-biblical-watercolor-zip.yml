@@ -1,4 +1,4 @@
-name: Publish biblical watercolor illustrations ZIP
+name: Extract Christmas storybook image assets
 
 on:
   push:
@@ -8,62 +8,138 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  package-and-publish:
-    runs-on: ubuntu-latest
+  extract-and-verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - name: Check out repository
+      - name: Check out main
         uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Download the six original full-resolution illustrations and package them
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install image validator
+        run: python -m pip install --disable-pip-version-check "Pillow>=10,<13"
+
+      - name: Extract archives and verify all eight scene images
         run: |
           python - <<'PY'
-          import hashlib
-          import urllib.request
-          import zipfile
+          import hashlib, json, shutil, zipfile
           from pathlib import Path
+          from PIL import Image
 
-          files = {
-              "IMG-20261214-WA1173.jpg": "https://cdn1.suno.ai/image_01a275aa-10d4-7ad6-a093-24a7ddf8f4e7.jpeg",
-              "IMG-20261214-WA6895.jpg": "https://cdn1.suno.ai/image_01a275aa-140b-7cf4-8189-5390fb0a969d.jpeg",
-              "IMG-20261214-WA4346.jpg": "https://cdn1.suno.ai/image_01a275aa-10da-73ac-8585-e9809974ccb6.jpeg",
-              "IMG-20261214-WA9193.jpg": "https://cdn1.suno.ai/image_01a275aa-12cc-7b0c-b2be-c7fce8f1fb1c.jpeg",
-              "IMG-20261214-WA1593.jpg": "https://cdn1.suno.ai/image_01a275aa-127d-796e-b20c-cbb61bb0bb93.jpeg",
-              "IMG-20261214-WA3959.jpg": "https://cdn1.suno.ai/image_01a275aa-12c6-7d24-a08e-73d82c592a10.jpeg",
+          root = Path(".")
+          out = Path("output/christmas-storybook-assets")
+          scenes = out / "scene-art"
+          refs = out / "character-references"
+          scenes.mkdir(parents=True, exist_ok=True)
+          refs.mkdir(parents=True, exist_ok=True)
+
+          scene_zip = root / "assets/reference-images/biblical_watercolor_illustrations.zip"
+          refs_zip = root / "assets/reference-images/character-sheets.zip"
+          if not scene_zip.is_file():
+              raise SystemExit(f"Missing archive: {scene_zip}")
+          if not refs_zip.is_file():
+              raise SystemExit(f"Missing archive: {refs_zip}")
+
+          def safe_extract_images(archive_path: Path, destination: Path):
+              extracted = []
+              with zipfile.ZipFile(archive_path) as zf:
+                  bad = zf.testzip()
+                  if bad:
+                      raise SystemExit(f"ZIP CRC failure in {archive_path}: {bad}")
+                  for info in zf.infolist():
+                      if info.is_dir():
+                          continue
+                      name = Path(info.filename).name
+                      suffix = Path(name).suffix.lower()
+                      if suffix not in {".jpg", ".jpeg", ".png", ".webp"}:
+                          continue
+                      target = destination / name
+                      target.write_bytes(zf.read(info))
+                      extracted.append(target)
+              return extracted
+
+          biblical = safe_extract_images(scene_zip, scenes)
+          characters = safe_extract_images(refs_zip, refs)
+
+          # The two additional story-scene illustrations are stored at repository root.
+          standalone = [
+              root / "IMG-20261214-WA6108.jpg",
+              root / "IMG-20261214-WA9410.jpg",
+          ]
+          for source in standalone:
+              if not source.is_file():
+                  raise SystemExit(f"Missing standalone scene image: {source}")
+              shutil.copy2(source, scenes / source.name)
+
+          # Require exactly eight scene images: six from the biblical archive and two root images.
+          scene_files = sorted(p for p in scenes.iterdir() if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})
+          if len(biblical) != 6:
+              raise SystemExit(f"Expected 6 Biblical scene images in archive, found {len(biblical)}")
+          if len(scene_files) != 8:
+              raise SystemExit(f"Expected 8 total scene images, found {len(scene_files)}")
+          if not characters:
+              raise SystemExit("Character-reference archive contained no images")
+
+          manifest = {
+              "source_branch": "main",
+              "source_repository": "FRFR-FR/3D-Docs",
+              "scene_image_count": len(scene_files),
+              "biblical_archive_image_count": len(biblical),
+              "standalone_scene_image_count": len(standalone),
+              "character_reference_image_count": len(characters),
+              "scene_images": [],
+              "character_reference_images": [],
           }
 
-          out_dir = Path("output/biblical-watercolor-illustrations")
-          out_dir.mkdir(parents=True, exist_ok=True)
-          downloaded = []
-          for name, url in files.items():
-              req = urllib.request.Request(url, headers={"User-Agent": "3D-Docs-asset-publisher/1.0"})
-              with urllib.request.urlopen(req, timeout=90) as response:
-                  data = response.read()
-              if len(data) < 100_000 or not data.startswith(b"\xff\xd8\xff"):
-                  raise SystemExit(f"Unexpected or incomplete JPEG for {name}: {len(data)} bytes")
-              path = out_dir / name
-              path.write_bytes(data)
-              downloaded.append((name, len(data), hashlib.sha256(data).hexdigest()))
-              print(f"{name}: {len(data):,} bytes SHA256={downloaded[-1][2]}")
+          def inspect(path: Path):
+              with Image.open(path) as im:
+                  im.verify()
+              with Image.open(path) as im:
+                  width, height = im.size
+                  fmt = im.format
+              data = path.read_bytes()
+              return {
+                  "file": path.name,
+                  "width": width,
+                  "height": height,
+                  "format": fmt,
+                  "bytes": len(data),
+                  "sha256": hashlib.sha256(data).hexdigest(),
+              }
 
-          archive = Path("assets/reference-images/biblical_watercolor_illustrations.zip")
-          archive.parent.mkdir(parents=True, exist_ok=True)
-          with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-              for name, _, _ in downloaded:
-                  zf.write(out_dir / name, arcname=name)
+          for path in scene_files:
+              manifest["scene_images"].append(inspect(path))
+          for path in sorted(characters):
+              manifest["character_reference_images"].append(inspect(path))
 
-          with zipfile.ZipFile(archive) as zf:
-              assert len(zf.namelist()) == 6, f"Expected 6 files, found {len(zf.namelist())}"
-              assert all(zf.testzip() is None for _ in [0]), "ZIP CRC verification failed"
-              print(f"ZIP verified: {archive} ({archive.stat().st_size:,} bytes)")
+          (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+          # Also package a single convenient ZIP for downstream book production.
+          bundle = Path("output/Christmas-Storybook-Images.zip")
+          with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+              for path in sorted(out.rglob("*")):
+                  if path.is_file():
+                      zf.write(path, path.relative_to(out.parent))
+
+          print(json.dumps(manifest, indent=2))
+          print(f"Verified {len(scene_files)} scene images and {len(characters)} character-reference images.")
+          print(f"Created bundle: {bundle} ({bundle.stat().st_size:,} bytes)")
           PY
 
-      - name: Commit the public ZIP archive
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/reference-images/biblical_watercolor_illustrations.zip
-          git commit -m "Add biblical watercolor illustration ZIP"
-          git push origin HEAD:main
+      - name: Upload extracted image assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: christmas-storybook-extracted-images
+          path: |
+            output/christmas-storybook-assets/
+            output/Christmas-Storybook-Images.zip
+          if-no-files-found: error
+          retention-days: 14
