@@ -1,0 +1,44 @@
+name: Download Pocketful Final Two Images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/download-pocketful-final-two-images.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify and collect the two requested images
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          for file in IMG-20261215-WA3654.jpg IMG-20261215-WA7099.jpg; do
+            test -s "$file"
+            cp "$file" "output/$file"
+            file "output/$file"
+          done
+          sha256sum output/*.jpg | tee output/SHA256SUMS.txt
+          cd output
+          zip -9 ../pocketful-final-two-images.zip *.jpg SHA256SUMS.txt
+
+      - name: Upload original JPEGs as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocketful-final-two-images
+          path: |
+            output/IMG-20261215-WA3654.jpg
+            output/IMG-20261215-WA7099.jpg
+            output/SHA256SUMS.txt
+            pocketful-final-two-images.zip
+          if-no-files-found: error
+          retention-days: 14
