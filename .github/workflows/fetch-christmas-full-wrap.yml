@@ -1,0 +1,62 @@
+name: Download Christmas storybook hardcover full-wrap cover
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fetch-christmas-full-wrap.yml"
+      - "IMG-20261215-WA8176.jpg"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-and-verify-cover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download full-wrap cover from main
+        run: |
+          python - <<'PY'
+          import hashlib, json, urllib.request
+          from pathlib import Path
+          from PIL import Image
+
+          url = "https://raw.githubusercontent.com/FRFR-FR/3D-Docs/main/IMG-20261215-WA8176.jpg"
+          req = urllib.request.Request(url, headers={"User-Agent": "Christmas-Storybook-Cover-Fetch/1.0"})
+          with urllib.request.urlopen(req, timeout=120) as r:
+              data = r.read()
+          if len(data) < 100_000 or not data.startswith(b"\xff\xd8\xff"):
+              raise SystemExit("File is not a valid full-size JPEG or is unexpectedly small.")
+          out = Path("output/IMG-20261215-WA8176.jpg")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_bytes(data)
+          with Image.open(out) as im:
+              im.verify()
+          with Image.open(out) as im:
+              w, h = im.size
+          manifest = {
+              "source": "FRFR-FR/3D-Docs main/IMG-20261215-WA8176.jpg",
+              "filename": out.name,
+              "bytes": len(data),
+              "width_px": w,
+              "height_px": h,
+              "sha256": hashlib.sha256(data).hexdigest()
+          }
+          Path("output/cover-manifest.json").write_text(json.dumps(manifest, indent=2))
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Upload original full-wrap cover
+        uses: actions/upload-artifact@v4
+        with:
+          name: christmas-storybook-full-wrap-cover
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
