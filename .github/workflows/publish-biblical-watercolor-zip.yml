@@ -15,11 +15,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Check out main
-        uses: actions/checkout@v4
-        with:
-          ref: main
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -28,6 +23,32 @@ jobs:
       - name: Install image validator
         run: python -m pip install --disable-pip-version-check "Pillow>=10,<13"
 
+      - name: Download only the required files from main
+        run: |
+          python - <<'PY'
+          import urllib.request
+          from pathlib import Path
+
+          base = "https://raw.githubusercontent.com/FRFR-FR/3D-Docs/main/"
+          files = [
+              "assets/reference-images/biblical_watercolor_illustrations.zip",
+              "assets/reference-images/character-sheets.zip",
+              "IMG-20261214-WA6108.jpg",
+              "IMG-20261214-WA9410.jpg",
+          ]
+          root = Path("source")
+          for rel in files:
+              target = root / rel
+              target.parent.mkdir(parents=True, exist_ok=True)
+              req = urllib.request.Request(base + rel, headers={"User-Agent": "Christmas-Storybook-Asset-Extractor/1.0"})
+              with urllib.request.urlopen(req, timeout=120) as response:
+                  data = response.read()
+              if not data:
+                  raise SystemExit(f"Empty download: {rel}")
+              target.write_bytes(data)
+              print(f"Downloaded {rel}: {len(data):,} bytes")
+          PY
+
       - name: Extract archives and verify all eight scene images
         run: |
           python - <<'PY'
@@ -35,19 +56,12 @@ jobs:
           from pathlib import Path
           from PIL import Image
 
-          root = Path(".")
+          root = Path("source")
           out = Path("output/christmas-storybook-assets")
           scenes = out / "scene-art"
           refs = out / "character-references"
           scenes.mkdir(parents=True, exist_ok=True)
           refs.mkdir(parents=True, exist_ok=True)
-
-          scene_zip = root / "assets/reference-images/biblical_watercolor_illustrations.zip"
-          refs_zip = root / "assets/reference-images/character-sheets.zip"
-          if not scene_zip.is_file():
-              raise SystemExit(f"Missing archive: {scene_zip}")
-          if not refs_zip.is_file():
-              raise SystemExit(f"Missing archive: {refs_zip}")
 
           def safe_extract_images(archive_path: Path, destination: Path):
               extracted = []
@@ -59,18 +73,16 @@ jobs:
                       if info.is_dir():
                           continue
                       name = Path(info.filename).name
-                      suffix = Path(name).suffix.lower()
-                      if suffix not in {".jpg", ".jpeg", ".png", ".webp"}:
+                      if Path(name).suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
                           continue
                       target = destination / name
                       target.write_bytes(zf.read(info))
                       extracted.append(target)
               return extracted
 
-          biblical = safe_extract_images(scene_zip, scenes)
-          characters = safe_extract_images(refs_zip, refs)
+          biblical = safe_extract_images(root / "assets/reference-images/biblical_watercolor_illustrations.zip", scenes)
+          characters = safe_extract_images(root / "assets/reference-images/character-sheets.zip", refs)
 
-          # The two additional story-scene illustrations are stored at repository root.
           standalone = [
               root / "IMG-20261214-WA6108.jpg",
               root / "IMG-20261214-WA9410.jpg",
@@ -80,49 +92,35 @@ jobs:
                   raise SystemExit(f"Missing standalone scene image: {source}")
               shutil.copy2(source, scenes / source.name)
 
-          # Require exactly eight scene images: six from the biblical archive and two root images.
           scene_files = sorted(p for p in scenes.iterdir() if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})
           if len(biblical) != 6:
-              raise SystemExit(f"Expected 6 Biblical scene images in archive, found {len(biblical)}")
+              raise SystemExit(f"Expected 6 Biblical scene images in ZIP, found {len(biblical)}")
           if len(scene_files) != 8:
-              raise SystemExit(f"Expected 8 total scene images, found {len(scene_files)}")
+              raise SystemExit(f"Expected 8 scene images total, found {len(scene_files)}")
           if not characters:
               raise SystemExit("Character-reference archive contained no images")
-
-          manifest = {
-              "source_branch": "main",
-              "source_repository": "FRFR-FR/3D-Docs",
-              "scene_image_count": len(scene_files),
-              "biblical_archive_image_count": len(biblical),
-              "standalone_scene_image_count": len(standalone),
-              "character_reference_image_count": len(characters),
-              "scene_images": [],
-              "character_reference_images": [],
-          }
 
           def inspect(path: Path):
               with Image.open(path) as im:
                   im.verify()
               with Image.open(path) as im:
-                  width, height = im.size
-                  fmt = im.format
+                  width, height, fmt = im.size[0], im.size[1], im.format
               data = path.read_bytes()
-              return {
-                  "file": path.name,
-                  "width": width,
-                  "height": height,
-                  "format": fmt,
-                  "bytes": len(data),
-                  "sha256": hashlib.sha256(data).hexdigest(),
-              }
+              return {"file": path.name, "width": width, "height": height, "format": fmt,
+                      "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
-          for path in scene_files:
-              manifest["scene_images"].append(inspect(path))
-          for path in sorted(characters):
-              manifest["character_reference_images"].append(inspect(path))
-
+          manifest = {
+              "source_repository": "FRFR-FR/3D-Docs",
+              "source_branch": "main",
+              "scene_image_count": len(scene_files),
+              "biblical_archive_image_count": len(biblical),
+              "standalone_scene_image_count": len(standalone),
+              "character_reference_image_count": len(characters),
+              "scene_images": [inspect(p) for p in scene_files],
+              "character_reference_images": [inspect(p) for p in sorted(characters)],
+          }
           (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-          # Also package a single convenient ZIP for downstream book production.
+
           bundle = Path("output/Christmas-Storybook-Images.zip")
           with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
               for path in sorted(out.rglob("*")):
@@ -130,8 +128,8 @@ jobs:
                       zf.write(path, path.relative_to(out.parent))
 
           print(json.dumps(manifest, indent=2))
-          print(f"Verified {len(scene_files)} scene images and {len(characters)} character-reference images.")
-          print(f"Created bundle: {bundle} ({bundle.stat().st_size:,} bytes)")
+          print(f"Verified 8 scene images and {len(characters)} character-reference images.")
+          print(f"Created {bundle} ({bundle.stat().st_size:,} bytes)")
           PY
 
       - name: Upload extracted image assets
