@@ -48,7 +48,20 @@ jobs:
             echo "No generated files changed."
           else
             git commit -m "Generate faceless YouTube background loops"
-            git push origin HEAD:main
+            # Another asset workflow may update main while this job renders.
+            # Rebase the generated files onto the newest main before publishing.
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Could not publish after five branch-sync attempts."
+                exit 1
+              fi
+              sleep 2
+            done
           fi
 
       - name: Upload render copies as a workflow artifact
