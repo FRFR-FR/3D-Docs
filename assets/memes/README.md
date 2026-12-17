@@ -29,3 +29,14 @@ The earlier **Suspicious Dog / Side-Eye Dog** and **Laptop Explanation Meme (use
 - [GitHub Actions build](../../.github/workflows/build-meme-media-archive.yml).
 
 Only files with a declared licence are eligible for download. An explicit licence label still needs checking against the source page. Items without reuse terms remain reference-only/manual-review records instead of being treated as free to redistribute. The catalogue is expanded with the current meme list before each archive build.
+
+
+## Additional 100 memes added — December 17, 2026
+
+The modern meme index has been expanded from **88 to 188 entries**. These 100 additional rows are searchable reference entries with a year, identifying description, source index and dedicated search phrase. The 95 current/trending 2026 formats come from the live Memebuilder new-meme chart; five additional 2025 formats come from Know Your Meme's 2025 year-end roundup.
+
+The new batch covers GTA VI comparison edits, Lucia captions, Jensen Huang reaction edits, Doctor Doom aura, To Me My X-Men, Paws at You, Annoyed Baboon, Sentry Mog, Yao Ming Crying, Happy Dog Sad Dog, Alicent Hightower Side-Eye, Haaland Chasing, current film/game reactions, and more. It also adds Chicken Jockey, AI Baby Holding a Laugh, Horse Race Tests, SDIYBT and OK Garmin.
+
+The two user-described priority formats remain separately retained: the live-action golden/brown dog giving a judgmental side-eye from a car, and the two-tech-workers-at-a-laptop “I made a mistake” reference. The new entries are also added to the Openverse / Wikimedia Commons query seed list for the next asset build. **Index entries are not the same as downloaded image files**; only files confirmed in the generated media manifest count as collected images.
+
+Sources: [Memebuilder live trending chart](https://www.memebuilder.ai/new-memes) (checked December 17, 2026); [Know Your Meme 2025 roundup](https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025).
