@@ -107,3 +107,14 @@ A dedicated image-first historical collection is acquired and published by GitHu
 ## Multi-source asset acquisition
 
 All archival image and 3D asset imports follow the [multi-source acquisition policy](docs/MULTI_SOURCE_ASSET_ACQUISITION_POLICY.md): at least two independent original providers, per-item licence/provenance, file validation and checksums. The workflows attempt multiple independent archives and model catalogues; failed providers do not silently become successful imports.
+
+
+## Meme and MCU media archive
+
+A separate media-acquisition workflow targets up to 10,000 rights-labelled meme/reaction images from Openverse and Wikimedia Commons. Each downloaded item is labelled with source, creator, stated licence, attribution and SHA-256; famous template references with unclear reuse terms are kept in a manual-review index.
+
+- [Meme archive acquisition guide](meme_media_archive/README.md)
+- [Acquisition script](meme_media_archive/build_archive.py)
+- [MCU reference index design](meme_media_archive/README.md#important-distinction-mcu-index-vs-actual-clips)
+
+The MCU section is kept separate. It creates 1,000 YARN/GIPHY discovery searches, not 1,000 verified or downloaded MCU clips. Movie/TV footage is not redistributed by this workflow; a YARN or GIPHY listing is not a reuse licence. Run the workflow from GitHub Actions or download the release asset once a build completes.
