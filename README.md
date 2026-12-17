@@ -123,3 +123,13 @@ The MCU section is kept separate. It creates 1,000 YARN/GIPHY discovery searches
 ## Meme and modern internet-culture library
 
 Browse the [modern meme library](assets/memes/README.md) and its [CSV index](assets/memes/modern_meme_index.csv). It includes curated 2023–2026 reaction formats, keeps the older classics and the user's two requested reference types, and links every trend entry to a research source. The actual downloadable image count is reported separately by the archive build; reference entries are not counted as downloaded media.
+
+
+## Expanded meme collection
+
+The meme library now has 727 catalogue rows: 39 classic reference labels, 188 modern index rows and 500 additional expanded reference rows. After deduplicating the repeated “Chill Guy” entry, that is 726 distinct labels. This is a reference catalogue count, not a downloaded image count.
+
+- [500 additional meme references](assets/memes/expanded_meme_index.csv)
+- [Meme library overview and count methodology](assets/memes/README.md)
+
+Only media with an appropriate public-domain/CC0, CC BY or CC BY-SA licence is eligible for general-reuse downloads. The reference indexes contain search links, not copies of the underlying copyrighted images/videos.
