@@ -17,7 +17,7 @@ import requests
 OPENVERSE = "https://api.openverse.org/v1/images/"
 COMMONS = "https://commons.wikimedia.org/w/api.php"
 UA = "3D-Docs-MemeArchive/1.0 (research and personal media catalog)"
-ALLOWED_LICENSES = {"cc0", "pdm", "by", "by-sa", "by-nc", "by-nc-sa", "by-nd", "by-nc-nd"}
+ALLOWED_LICENSES = {"cc0", "pdm", "by", "by-sa"}
 MAX_DOWNLOAD_BYTES = 30 * 1024 * 1024
 PAGE_SIZE = 50
 SESSION = requests.Session()
@@ -297,6 +297,12 @@ MODERN_MEME_DATA = [
 
 # The two user-described assets get their own unmistakable aliases and search terms.
 MEME_SEEDS.extend([query for _, _, _, _, query in MODERN_MEME_DATA])
+# Load the separately published 500-entry catalogue so all its labels are searched too.
+try:
+    with Path("assets/memes/expanded_meme_index.csv").open(encoding="utf-8-sig", newline="") as _f:
+        MEME_SEEDS.extend(row["search_query"] for row in csv.DictReader(_f) if row.get("search_query"))
+except FileNotFoundError:
+    pass
 MEME_SEEDS.extend([
     "Golden Retriever Nasty Side Eye meme dog in car 2026",
     "live action golden brown dog raised eyebrow suspicious side eye meme",
@@ -366,6 +372,17 @@ def request_json(url: str, params: dict[str, Any], retries: int = 5) -> dict[str
                 print(f"request failed: {url}: {exc}", file=sys.stderr); return None
             time.sleep(min(2 ** attempt, 20))
     return None
+
+def is_broadly_reusable_license(code: str) -> bool:
+    """True only for public-domain/CC0, CC BY and CC BY-SA licences."""
+    c = (code or "").lower().replace("creative commons", "cc").replace(" ", "").replace("_", "-")
+    if any(token in c for token in ("noncommercial", "non-commercial", "by-nc", "noderivatives", "no-derivatives", "by-nd", "allrightsreserved", "unknown")):
+        return False
+    if "cc0" in c or "publicdomain" in c or c == "pdm":
+        return True
+    if "by-sa" in c or "sharealike" in c:
+        return True
+    return c in ("by", "ccby") or ("attribution" in c and "nc" not in c and "nd" not in c)
 
 def rights_class(code: str) -> str:
     c = (code or "").lower().replace("creative commons ", "").replace("cc ", "")
@@ -549,16 +566,20 @@ def main() -> int:
             candidates_by_url.setdefault(row.get("direct_url") or f"commons:{row.get('provider_id')}",row)
         if len(candidates_by_url)>=args.target*2: break
     candidates=list(candidates_by_url.values())
-    licensed=[r for r in candidates if r.get("license") not in ("","unknown")
+    licensed=[r for r in candidates if is_broadly_reusable_license(r.get("license",""))
               and r.get("direct_url","").startswith("https://")]
     print(f"Found {len(candidates)} unique candidates; attempting up to {args.target} downloads.")
     selected=licensed[:args.target]; completed=[]
-    # Keep source records with absent/unknown licence visible for manual rights review,
-    # but do not download those files into the archive.
+    # Preserve every non-selected candidate in the manual-review catalogue.
+    # Files with non-commercial or no-derivatives terms are not broadly reusable.
+    selected_urls={r.get("direct_url","") for r in selected}
     for row in candidates:
-        if row.get("license") in ("", "unknown"):
+        if row.get("direct_url","") not in selected_urls:
             pending=dict(row)
-            pending["status"]="NOT_DOWNLOADED_NO_DECLARED_LICENSE_MANUAL_REVIEW"
+            if is_broadly_reusable_license(row.get("license","")):
+                pending["status"]="NOT_DOWNLOADED_TARGET_LIMIT_OR_SOURCE_URL"
+            else:
+                pending["status"]="NOT_DOWNLOADED_LICENSE_RESTRICTED_OR_UNCLEAR_MANUAL_REVIEW"
             completed.append(pending)
     with ThreadPoolExecutor(max_workers=8) as pool:
         futures=[pool.submit(fetch_image,dict(row),image_dir) for row in selected]
@@ -573,7 +594,7 @@ def main() -> int:
         "mcu_discovery_queries":len(mcu),
         "downloaded_bytes":sum(int(x.get("size_bytes",0) or 0) for x in downloaded),
         "unique_providers":sorted({x.get("provider","") for x in candidates}),
-        "rights_note":"Source licence metadata is preserved but not legally verified.",
+        "rights_note":"Downloads are limited to public-domain/CC0, CC BY and CC BY-SA. Original source terms still require verification.",
         "mcu_note":"MCU discovery rows are search queries, not verified clips or downloaded footage."
     }
     csv_write(root/"meme_assets"/"meme_manifest.csv",downloaded)
