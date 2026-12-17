@@ -101,6 +101,119 @@ KNOWN_MEMES = [
 ("Swole Doge vs Cheems","two dog comparison"),("Stonks","stock-market meme character")
 ]
 
+
+# Modern/current meme coverage. These are searchable reference records; files are
+# only downloaded when the provider exposes a direct image and declared licence.
+MODERN_MEME_DATA = [
+    ("2026", "Punch the Monkey", "Animal reaction meme: baby macaque clinging to an orangutan plush.", "https://meme.com/meme-of-the-year/2026", "Punch the Monkey monkey plush meme"),
+    ("2026", "Gucci Morty", "Surreal Rick and Morty-inspired luxury/flex meme format.", "https://meme.com/meme-of-the-year/2026", "Gucci Morty meme template"),
+    ("2026", "La Peace", "A 2026 viral meme format; retain source-specific visual variants.", "https://meme.com/meme-of-the-year/2026", "La Peace meme template"),
+    ("2026", "Hi, I Was Just Born", "Newborn/innocent reaction and caption format.", "https://meme.com/meme-of-the-year/2026", "Hi I Was Just Born meme"),
+    ("2026", "Cortisol Level", "Stress-level / cortisol reaction format.", "https://meme.com/meme-of-the-year/2026", "Cortisol Level meme"),
+    ("2026", "It's Me, It's Verity", "Character/personality reaction format.", "https://meme.com/meme-of-the-year/2026", "Its Me Its Verity meme"),
+    ("2026", "He Tryna Ignore It", "Ignoring an obvious situation or temptation reaction format.", "https://meme.com/meme-of-the-year/2026", "He Tryna Ignore It meme"),
+    ("2026", "Dictator Mbappe", "Footballer edit/reaction format.", "https://meme.com/meme-of-the-year/2026", "Dictator Mbappe meme"),
+    ("2026", "Huss Huss Huss", "Short-form audio/character meme and caption format.", "https://meme.com/meme-of-the-year/2026", "Huss Huss Huss meme"),
+    ("2026", "Thragg and the Viltrumites Panel", "Invincible comic panel / power-scaling reaction format.", "https://meme.com/meme-of-the-year/2026", "Thragg Viltrumites panel meme"),
+    ("2026", "Does He Know?", "Suspicion/knowledge-check reaction format.", "https://memegician.ai/memes-of-2026", "Does He Know meme template"),
+    ("2026", "Chill Guy", "Relaxed dog-like character used for calm/unbothered reactions.", "https://memegician.ai/memes-of-2026", "Chill Guy meme template"),
+    ("2026", "Ben Affleck Smoking", "Live-action celebrity reaction image for exhaustion or resignation.", "https://memegician.ai/memes-of-2026", "Ben Affleck Smoking meme"),
+    ("2026", "Absolute Cinema", "Hands-raised film reaction / cinematic praise format.", "https://memegician.ai/memes-of-2026", "Absolute Cinema meme"),
+    ("2026", "First Time?", "Two-character reaction format for recurring situations.", "https://memegician.ai/memes-of-2026", "First Time meme template"),
+    ("2026", "Crying Cat", "Cat face reaction image for sadness or disappointment.", "https://memegician.ai/memes-of-2026", "Crying Cat meme"),
+    ("2026", "SpongeBob Handcuffs", "SpongeBob reaction frame used for restraint/being caught jokes.", "https://memegician.ai/memes-of-2026", "SpongeBob Handcuffs meme"),
+    ("2026", "Gigachad", "Hyper-confident face/reaction format.", "https://memegician.ai/memes-of-2026", "Gigachad meme"),
+    ("2026", "Jarvis", "Jarvis reaction/edit format.", "https://memegician.ai/memes-of-2026", "Jarvis meme template"),
+    ("2026", "Elmo Fire", "Elmo surrounded by flames; chaos reaction format.", "https://memegician.ai/memes-of-2026", "Elmo Fire meme"),
+    ("2026", "Thousand-Yard Stare", "Blank, distant stare reaction image.", "https://memegician.ai/memes-of-2026", "Thousand Yard Stare meme"),
+    ("2026", "Bugs Bunny No", "Bugs Bunny refusal/rejection reaction format.", "https://memegician.ai/memes-of-2026", "Bugs Bunny No meme"),
+    ("2026", "Sad Hamster", "Small hamster sadness / emotional reaction format.", "https://memegician.ai/memes-of-2026", "Sad Hamster meme"),
+    ("2026", "Neuron Activation", "Brain/pleasure response reaction format.", "https://memegician.ai/memes-of-2026", "Neuron Activation meme"),
+    ("2026", "What Does He Even Do?", "Confused reaction to a person's role or job.", "https://memegician.ai/memes-of-2026", "What Does He Even Do meme"),
+    ("2026", "Druski Hands Up", "Comedian Druski reaction pose.", "https://memegician.ai/memes-of-2026", "Druski Hands Up meme"),
+    ("2026", "Eminem Throw", "Eminem live-action reaction/throwing format.", "https://memegician.ai/memes-of-2026", "Eminem Throw meme"),
+    ("2026", "I Am Once Again Asking", "Repeated request / appeal caption format.", "https://memegician.ai/memes-of-2026", "I Am Once Again Asking meme"),
+    ("2026", "You Guys Are Getting Paid?", "Surprised comparison / missing-out reaction format.", "https://memegician.ai/memes-of-2026", "You Guys Are Getting Paid meme"),
+    ("2026", "Why Would I Deceive You?", "Elizabeth Holmes deadpan side-glance reaction with the quoted caption.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Why Would I Deceive You Elizabeth Holmes meme"),
+    ("2026", "Two Doors, One Obvious Choice", "Two-door TikTok choice format.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Two Doors One Obvious Choice meme"),
+    ("2026", "Sincere's Bent Wrist", "Love Island contestant seated with a bent wrist / confused expression.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Sinceres Bent Wrist meme"),
+    ("2026", "By Da Way It's Anna Kone", "Two-woman deadpan social interaction format.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "By Da Way Anna Kone meme"),
+    ("2026", "Speed Trying Not to Laugh", "IShowSpeed close-up trying to hold back laughter.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Speed Trying Not to Laugh meme"),
+    ("2026", "Concerned Turtle", "Wide-eyed animated turtle reaction from Over the Hedge.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Concerned Turtle meme"),
+    ("2026", "2027 Will Definitely Be My Year", "Annual new-year optimism list with prior years crossed out.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "2027 Will Definitely Be My Year meme"),
+    ("2026", "Ultra Zoom Woman Face", "Close-up Roblox avatar face reaction.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Ultra Zoom Woman Face meme"),
+    ("2026", "Nicky Hilton and the Lobster Salad", "Podcast reaction / lobster salad quote format.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Nicky Hilton Lobster Salad meme"),
+    ("2026", "The PR Team's Newest Intern", "Golden retriever beside toy typewriter.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "PR Teams Newest Intern dog meme"),
+    ("2026", "AI Karen", "AI interviewer persona / uncanny video reaction format.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "AI Karen meme"),
+    ("2026", "Scubaaaa", "Nick Wilde low-resolution scuba dance reaction GIF.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Scubaaaa Nick Wilde gif meme"),
+    ("2026", "I'm So Happy", "Exaggerated yellow smiley with terror behind the eyes.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Im So Happy meme"),
+    ("2026", "Six Sevennnnnn", "6-7 number gesture meme / short-form reaction.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Six Seven meme"),
+    ("2026", "The Dog That Threw Hands", "Brown dog hunched over with paws raised like a boxer.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Dog That Threw Hands meme"),
+    ("2026", "Hey Cass?", "Concerned woman asking 'Hey, Cass? I have a quick question for you.'", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Hey Cass meme"),
+    ("2026", "Sincere or Insincere?", "Thoughtful close-up reaction from Love Island context.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Sincere or Insincere meme"),
+    ("2026", "Golden Retriever's Nasty Side-Eye", "LIVE-ACTION golden/brown dog sitting in a car and giving a judgemental sideways glance; priority match for the user's raised-eyebrow dog description.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Golden Retriever Nasty Side Eye dog car meme"),
+    ("2026", "Yes, Chef?", "Jeremy Allen White / The Bear reaction pose.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Yes Chef Jeremy Allen White meme"),
+    ("2026", "She Had No Idea They Were Going to Play in Her Face", "SpongeBob worker/fish walking toward a doorway.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "She Had No Idea They Were Going To Play In Her Face meme"),
+    ("2026", "Happy Mom", "Happy mother in kitchen reaction format.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Happy Mom kitchen meme"),
+    ("2026", "Don't Mind Me… Just Collecting Evidence", "Woman holding compact camera as a group-chat evidence joke.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Collecting Evidence meme"),
+    ("2026", "To Sleep… or Scroll?", "Animated Barbie: Princess and the Pauper phone-scrolling edit.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "To Sleep or Scroll meme"),
+    ("2026", "Fortnite Pirate Token", "Fortnite rare token reaction / chest-opening meme.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Fortnite Pirate Token meme"),
+    ("2026", "Get 'Em Banned", "Peloton instructor Kendall Toole's reaction clip and quote.", "https://www.bu.edu/articles/2026/26-defining-memes-of-2026/", "Get Em Banned meme"),
+    ("2025", "Six Seven / 67 Kid", "Number chant and hand-gesture short-form meme.", "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025", "Six Seven 67 Kid meme"),
+    ("2025", "Aura Farming", "Performative coolness / aura-building clips and edits.", "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025", "Aura Farming meme"),
+    ("2025", "Japanese Salarywoman Saori Araki", "Photo reaction of Saori Araki holding a folder and making a face.", "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025", "Saori Araki salarywoman meme"),
+    ("2025", "Clanker", "AI/robot insult meme and robot reaction edits.", "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025", "Clanker meme"),
+    ("2025", "Totr", "Bizarre brainrot / SpongeBob short-form edit format.", "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025", "Totr meme"),
+    ("2025", "Meet Potential Man", "Potential Man character / expectation-versus-reality reaction.", "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025", "Meet Potential Man meme"),
+    ("2025", "White Rabbit / Time Is Running Out", "White rabbit time-running-out imagery and caption format.", "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025", "White Rabbit Time Is Running Out meme"),
+    ("2025", "Eye of Rah", "Surreal eye / brainrot visual format.", "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025", "Eye of Rah meme"),
+    ("2025", "Cooked Dog", "Dog reaction image / cooked-dog phrasing.", "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025", "Cooked Dog meme"),
+    ("2025", "Everything Rhymes with Grug", "Absurd rhyming/brainrot phrase format.", "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025", "Everything Rhymes With Grug meme"),
+    ("2025", "Slerf", "Sleepy sloth meme born from a developer error.", "https://giveupinternet.com/?era=2020s&shown=1464&sort=Most+entries", "Slerf sloth meme"),
+    ("2025", "Italian Brainrot", "AI-generated absurdist character and nonsense-name meme family.", "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025", "Italian Brainrot meme"),
+    ("2025", "Tung Tung Tung Sahur", "Wooden drum character / brainrot meme.", "https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025", "Tung Tung Tung Sahur meme"),
+    ("2025", "Performative Male", "Mocking performative masculinity trend and image edits.", "https://memeidea.com/memes-of-2025/", "Performative Male meme"),
+    ("2025", "Jet2 Holiday", "Holiday promo audio used over chaotic or disappointing clips.", "https://www.napoleoncat.com/blog/trending-memes/", "Jet2 Holiday meme"),
+    ("2024", "Moo Deng", "Baby pygmy hippopotamus reaction images and clips.", "https://knowyourmeme.com/memes/moo-deng", "Moo Deng hippo meme"),
+    ("2024", "Hawk Tuah", "Street-interview soundbite / reaction format.", "https://knowyourmeme.com/memes/hawk-tuah-girl", "Hawk Tuah meme"),
+    ("2024", "Brat Summer", "Neon-green album-cover / brat summer caption style.", "https://knowyourmeme.com/memes/brat-summer", "Brat Summer meme"),
+    ("2024", "Man in Finance", "Short-form song/chant about dating someone in finance.", "https://knowyourmeme.com/memes/man-in-finance", "Man in Finance meme"),
+    ("2024", "Very Demure, Very Mindful", "Deadpan 'very demure, very mindful' caption format.", "https://knowyourmeme.com/memes/very-demure-very-mindful", "Very Demure Very Mindful meme"),
+    ("2024", "Low Taper Fade", "Streamer/Ninja low taper fade haircut joke.", "https://knowyourmeme.com/memes/low-taper-fade", "Low Taper Fade meme"),
+    ("2024", "Pedro Pedro", "Pedro raccoon / dancing animal short-form meme.", "https://knowyourmeme.com/memes/pedro-raccoon", "Pedro Pedro raccoon meme"),
+    ("2024", "We Got X Before GTA 6", "Comparison caption about an unlikely event happening before GTA 6.", "https://knowyourmeme.com/memes/we-got-x-before-gta-6", "We Got X Before GTA 6 meme"),
+    ("2024", "English or Spanish?", "Short-form challenge phrase and reaction edits.", "https://knowyourmeme.com/memes/english-or-spanish", "English or Spanish meme"),
+    ("2024", "Gen Z Stare", "Blank stare reaction associated with Gen Z workplace/social media discourse.", "https://knowyourmeme.com/memes/gen-z-stare", "Gen Z Stare meme"),
+    ("2024", "Chill Guy", "Unbothered dog-like cartoon character; include current recaptions.", "https://knowyourmeme.com/memes/chill-guy-my-new-character", "Chill Guy meme"),
+    ("2023", "Girl Dinner", "Casual snack plate / dinner caption format.", "https://knowyourmeme.com/memes/girl-dinner", "Girl Dinner meme"),
+    ("2023", "Girl Math", "Mock accounting logic used to justify purchases.", "https://knowyourmeme.com/memes/girl-math", "Girl Math meme"),
+    ("2023", "Roman Empire", "How often do you think about the Roman Empire question format.", "https://knowyourmeme.com/memes/roman-empire", "Roman Empire meme"),
+    ("2023", "Grimace Shake", "Purple milkshake horror-comedy reaction format.", "https://knowyourmeme.com/memes/ grimace-shake", "Grimace Shake meme"),
+    ("2023", "Barbenheimer", "Barbie/Oppenheimer double-feature mashup meme.", "https://knowyourmeme.com/memes/barbenheimer", "Barbenheimer meme"),
+    ("2023", "NPC Livestream", "Streamer repeating scripted reactions / gifts in loop.", "https://knowyourmeme.com/memes/npc-streams", "NPC livestream meme"),
+    ("2023", "Rizz", "Charisma / flirting slang reaction and caption format.", "https://knowyourmeme.com/memes/rizz", "Rizz meme"),
+    ("2023", "Skibidi Toilet", "Animated head-in-toilet absurdist web-series meme.", "https://knowyourmeme.com/memes/skibidi-toilet", "Skibidi Toilet meme"),
+]
+
+# The two user-described assets get their own unmistakable aliases and search terms.
+MEME_SEEDS.extend([
+    "Golden Retriever Nasty Side Eye meme dog in car 2026",
+    "live action golden brown dog raised eyebrow suspicious side eye meme",
+    "brown dog side eye raised eyebrow live action viral meme photo",
+    "vet bill get a job brown dog side eye viral reaction",
+    "two guys looking at laptop blue shirts meme reaction image",
+    "two tech employees leaning over laptop reaction meme image",
+    "I made a mistake two men laptop meme tech pair",
+    "two men blue shirts laptop deadpan expression meme",
+])
+KNOWN_MEMES.extend([
+    ("Golden Retriever's Nasty Side-Eye (2026)", "Live-action golden/brown dog sitting in a car and giving a judgemental sideways glance; priority match for the requested raised-eyebrow dog."),
+    ("Brown Dog Raised-Eyebrow Side-Eye", "Live-action brown dog with a skeptical sideways glance and an eyebrow-like raised expression."),
+    ("Vet Bill / Get a Job Brown Dog", "Live-action brown dog giving a suspicious side-eye when shown a vet bill; preserve as a separate related meme."),
+    ("Two Guys Looking at Laptop — Blue-Shirt Tech Pair", "Two men in blue shirts leaning over a laptop with deadpan expressions; tentative match for the user's 'I made a mistake' tech-pair meme."),
+    ("I Made a Mistake — Laptop Tech Pair (user description)", "Two tech employees examining a laptop; do not substitute a generic office meeting or unrelated workplace stock photo.")
+])
+
 MCU_TITLES = [
 "Iron Man","The Incredible Hulk","Iron Man 2","Thor","Captain America The First Avenger",
 "The Avengers","Iron Man 3","Thor The Dark World","Captain America The Winter Soldier",
@@ -290,6 +403,21 @@ def build_mcu_queries() -> list[dict[str,str]]:
         if len(output)>=1000: break
     return output
 
+def build_modern_meme_refs() -> list[dict[str,str]]:
+    rows = []
+    for year, name, description, source_url, query in MODERN_MEME_DATA:
+        rows.append({
+            "year_or_era": year,
+            "meme_name": name,
+            "visual_or_format_description": description,
+            "search_query": query,
+            "research_source": source_url,
+            "image_search_url": "https://openverse.org/search/image?q=" + quote_plus(query),
+            "manual_rights_check": "YES",
+            "download_policy": "DOWNLOAD_ONLY_IF_A_MATCH_HAS_A_DECLARED_REUSABLE_LICENSE"
+        })
+    return rows
+
 def build_review_memes() -> list[dict[str,str]]:
     rows=[]
     for name,desc in KNOWN_MEMES:
@@ -335,10 +463,11 @@ def main() -> int:
         futures=[pool.submit(fetch_image,dict(row),image_dir) for row in selected]
         for future in as_completed(futures): completed.append(future.result())
     downloaded=[r for r in completed if r.get("status")=="DOWNLOADED"]
-    mcu=build_mcu_queries(); review=build_review_memes()
+    mcu=build_mcu_queries(); review=build_review_memes(); modern=build_modern_meme_refs()
     stats={
         "target_meme_images":args.target,"downloaded_meme_images":len(downloaded),
         "unique_meme_candidates":len(candidates),"known_meme_references":len(review),
+        "modern_meme_references":len(modern),
         "mcu_discovery_queries":len(mcu),
         "downloaded_bytes":sum(int(x.get("size_bytes",0) or 0) for x in downloaded),
         "unique_providers":sorted({x.get("provider","") for x in candidates}),
@@ -348,6 +477,8 @@ def main() -> int:
     csv_write(root/"meme_assets"/"meme_manifest.csv",downloaded)
     csv_write(root/"meme_assets"/"candidate_and_failed_downloads.csv",completed)
     csv_write(root/"meme_assets"/"known_meme_reference_index.csv",review)
+    csv_write(root/"meme_assets"/"modern_meme_reference_index.csv",modern)
+    (root/"meme_assets"/"modern_meme_reference_index.json").write_text(json.dumps(modern,indent=2),encoding="utf-8")
     csv_write(root/"MCU_CLIPS_AND_MEMES"/"mcu_discovery_index_1000.csv",mcu)
     (root/"MCU_CLIPS_AND_MEMES"/"README.md").write_text(
         "# MCU clips and memes — separate reference catalogue\n\n"
