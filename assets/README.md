@@ -17,6 +17,9 @@ Folders:
 
 Every registered item has a unique ID and a source page. Use the recorded licence and attribution information when reusing or redistributing a model.
 
+## Faceless video backgrounds
+
+The [background loop collection](background-loops/README.md) contains three original, silent, repeatable 1280×720 H.264 clips: warm paper mesh, light grey static, and a subtle neutral paper-particle background. The clips are generated for this repository; no third-party stock footage is bundled.
 
 ## Modern memes
 
