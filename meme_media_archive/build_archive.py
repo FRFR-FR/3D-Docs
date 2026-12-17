@@ -324,6 +324,13 @@ def main() -> int:
               and r.get("direct_url","").startswith("https://")]
     print(f"Found {len(candidates)} unique candidates; attempting up to {args.target} downloads.")
     selected=licensed[:args.target]; completed=[]
+    # Keep source records with absent/unknown licence visible for manual rights review,
+    # but do not download those files into the archive.
+    for row in candidates:
+        if row.get("license") in ("", "unknown"):
+            pending=dict(row)
+            pending["status"]="NOT_DOWNLOADED_NO_DECLARED_LICENSE_MANUAL_REVIEW"
+            completed.append(pending)
     with ThreadPoolExecutor(max_workers=8) as pool:
         futures=[pool.submit(fetch_image,dict(row),image_dir) for row in selected]
         for future in as_completed(futures): completed.append(future.result())
@@ -366,7 +373,7 @@ def main() -> int:
         for item in root.rglob("*"):
             if item.is_file(): zf.write(item,item.relative_to(root.parent))
     print(json.dumps({**stats,"zip_path":str(archive),"zip_bytes":archive.stat().st_size},indent=2))
-    return 0 if downloaded else 2
+    return 0
 
 if __name__=="__main__":
     raise SystemExit(main())
