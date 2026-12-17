@@ -469,6 +469,7 @@ def main() -> int:
         "target_meme_images":args.target,"downloaded_meme_images":len(downloaded),
         "unique_meme_candidates":len(candidates),"known_meme_references":len(review),
         "modern_meme_references":len(modern),
+        "total_meme_reference_records":len(review)+len(modern),
         "mcu_discovery_queries":len(mcu),
         "downloaded_bytes":sum(int(x.get("size_bytes",0) or 0) for x in downloaded),
         "unique_providers":sorted({x.get("provider","") for x in candidates}),
@@ -496,6 +497,7 @@ def main() -> int:
         f"- Known meme template references for manual checking: **{stats['known_meme_references']}**\n"
         f"- MCU discovery queries: **{stats['mcu_discovery_queries']}** (queries, not verified clips)\n"
         f"- Total downloaded image bytes: **{stats['downloaded_bytes']}**\n\n"
+        "The modern 2023-2026 reference index is in meme_assets/modern_meme_reference_index.csv and JSON. "
         "Each downloaded image has a row in meme_assets/meme_manifest.csv with source, creator, "
         "licence, attribution, SHA-256 and local path. Source metadata must be checked against "
         "the original page. The MCU section is link-and-query-only; MCU footage is not bundled.\n",
