@@ -1,0 +1,59 @@
+name: Build and publish faceless background loops
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "background_loops/**"
+      - ".github/workflows/build-background-loops.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: faceless-background-loops
+  cancel-in-progress: true
+
+jobs:
+  render-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Pillow
+        run: python -m pip install --upgrade pillow
+
+      - name: Render the three loopable MP4 clips
+        run: python background_loops/build_background_loops.py
+
+      - name: Commit generated MP4s and catalogue to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/background-loops/
+          if git diff --cached --quiet; then
+            echo "No generated files changed."
+          else
+            git commit -m "Generate faceless YouTube background loops"
+            git push origin HEAD:main
+          fi
+
+      - name: Upload render copies as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: faceless-background-loops
+          path: assets/background-loops/
+          if-no-files-found: error
+          retention-days: 90
