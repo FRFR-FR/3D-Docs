@@ -1,0 +1,58 @@
+name: Build and publish meme and MCU media archive
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "meme_media_archive/**"
+      - ".github/workflows/build-meme-media-archive.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install downloader dependency
+        run: python -m pip install --upgrade requests
+      - name: Search and acquire labelled meme images
+        run: |
+          python meme_media_archive/build_archive.py \
+            --target 10000 \
+            --openverse-pages-per-seed 3 \
+            --commons-pages-per-seed 2 \
+            --output dist/meme-mcu-media-archive
+      - name: Upload ZIP and catalogues as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: meme-mcu-media-archive
+          path: |
+            dist/meme-mcu-media-archive.zip
+            dist/meme-mcu-media-archive/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
+      - name: Publish permanent GitHub Release asset when below GitHub's per-file limit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ARCHIVE="dist/meme-mcu-media-archive.zip"
+          SIZE=$(stat -c%s "$ARCHIVE")
+          if [ "$SIZE" -lt 1900000000 ]; then
+            TAG="meme-media-archive-${GITHUB_RUN_NUMBER}"
+            gh release create "$TAG" "$ARCHIVE" \
+              --repo "$GH_REPO" \
+              --title "Meme and MCU media archive ${GITHUB_RUN_NUMBER}" \
+              --notes "Rights-labelled meme image archive plus separate MCU discovery index. See embedded README and manifests. The MCU index contains search queries, not downloaded movie footage. Verify each source licence before reuse."
+          else
+            echo "Archive is larger than the safe single-asset upload threshold; retained as a workflow artifact instead."
+          fi
