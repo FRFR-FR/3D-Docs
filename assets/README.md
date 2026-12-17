@@ -16,3 +16,8 @@ Folders:
 - `library/decor/`
 
 Every registered item has a unique ID and a source page. Use the recorded licence and attribution information when reusing or redistributing a model.
+
+
+## Modern memes
+
+The [meme library](memes/README.md) contains a curated 2023–2026 meme index and search references. It is separate from the documentary asset registry: only meme media actually downloaded and validated by the meme archive build is counted as a media file.

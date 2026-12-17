@@ -26,3 +26,10 @@ Openverse specifically cautions that it cannot guarantee the accuracy of a work'
 The workflow starts automatically when this folder or its workflow file is pushed to main, and can also be run manually from GitHub Actions. It searches both providers, validates downloaded image bytes, deduplicates by SHA-256, produces CSV/JSON catalogues and a ZIP, uploads a 90-day Actions artifact, and creates a public GitHub Release asset when the ZIP is below the conservative single-asset size threshold.
 
 The search target is 10,000 files; it is a target, not a guaranteed result count. The final count is written to ARCHIVE_STATS.json inside the generated archive.
+
+
+## Modern meme expansion
+
+The acquisition script now searches an expanded 2023–2026 modern meme set and writes a separate modern meme reference CSV and JSON into the ZIP. The curated list includes 2026's current formats from meme.com, Memegician and Boston University's December 16 roundup, plus recent 2025–2023 formats. The special dog and laptop-pair descriptions from the user are separately labelled so they do not get confused with unrelated dog or office photos.
+
+The committed [modern meme index in the main asset library](../assets/memes/README.md) is the browseable reference list.

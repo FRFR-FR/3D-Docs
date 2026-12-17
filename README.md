@@ -118,3 +118,8 @@ A separate media-acquisition workflow targets up to 10,000 rights-labelled meme/
 - [MCU reference index design](meme_media_archive/README.md#important-distinction-mcu-index-vs-actual-clips)
 
 The MCU section is kept separate. It creates 1,000 YARN/GIPHY discovery searches, not 1,000 verified or downloaded MCU clips. Movie/TV footage is not redistributed by this workflow; a YARN or GIPHY listing is not a reuse licence. Run the workflow from GitHub Actions or download the release asset once a build completes.
+
+
+## Meme and modern internet-culture library
+
+Browse the [modern meme library](assets/memes/README.md) and its [CSV index](assets/memes/modern_meme_index.csv). It includes curated 2023–2026 reaction formats, keeps the older classics and the user's two requested reference types, and links every trend entry to a research source. The actual downloadable image count is reported separately by the archive build; reference entries are not counted as downloaded media.
