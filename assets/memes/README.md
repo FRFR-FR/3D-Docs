@@ -40,3 +40,20 @@ The new batch covers GTA VI comparison edits, Lucia captions, Jensen Huang react
 The two user-described priority formats remain separately retained: the live-action golden/brown dog giving a judgmental side-eye from a car, and the two-tech-workers-at-a-laptop “I made a mistake” reference. The new entries are also added to the Openverse / Wikimedia Commons query seed list for the next asset build. **Index entries are not the same as downloaded image files**; only files confirmed in the generated media manifest count as collected images.
 
 Sources: [Memebuilder live trending chart](https://www.memebuilder.ai/new-memes) (checked December 17, 2026); [Know Your Meme 2025 roundup](https://knowyourmeme.com/editorials/poll/meme-of-the-year-the-top-20-memes-of-2025).
+
+
+## Updated catalogue counts — December 17, 2026
+
+| Collection | Rows |
+|---|---:|
+| Classic/user-specified reference labels | 39 |
+| Modern 2023–2026 index | 188 |
+| Newly added expanded meme index | 500 |
+| **Total catalogue rows** | **727** |
+| **Distinct labels after removing the repeated “Chill Guy” row** | **726** |
+
+The 500 additions are in [expanded_meme_index.csv](expanded_meme_index.csv). The modern index has 188 rows, with “Chill Guy” appearing twice across different year entries; the older classic reference list has 39 rows. The new 500 were checked against both earlier lists and against themselves before publication.
+
+The 500 additional entries cover classic image macros, animal memes, viral videos/sounds, gaming memes and film/TV reaction formats. The original live-action brown/golden dog side-eye reference and two-tech-workers-at-a-laptop reference remain preserved.
+
+**Important:** 727 is the catalogue-row count, not a count of downloaded image files. The 500-row index contains metadata and search links only. Downloaded image totals must be read from the generated archive's `ARCHIVE_STATS.json` and `meme_manifest.csv`.
