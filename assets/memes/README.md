@@ -30,6 +30,8 @@ Each file is **1280×720, 16:9, H.264 MP4, 15 FPS, 8 seconds long and silent**. 
 
 The paper mesh and particle clips have restrained movement. The grey clip is intentionally static. The memes—not the background—should provide most of the expressive motion.
 
+Keep the visual treatment light, clean and matte to match the supplied backgrounds. Avoid blue-dominant or very dark treatments, glossy finishes, glow effects and artificial lighting effects. Let the meme expression and movement carry the reaction.
+
 ---
 
 ## 2. How memes should appear during narration
