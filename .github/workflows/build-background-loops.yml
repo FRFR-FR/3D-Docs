@@ -1,5 +1,6 @@
 name: Build and publish faceless background loops
 
+# This workflow writes the rendered MP4 files directly into the public asset tree.
 on:
   workflow_dispatch:
   push:
