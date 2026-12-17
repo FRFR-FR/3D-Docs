@@ -297,12 +297,22 @@ MODERN_MEME_DATA = [
 
 # The two user-described assets get their own unmistakable aliases and search terms.
 MEME_SEEDS.extend([query for _, _, _, _, query in MODERN_MEME_DATA])
-# Load the separately published 500-entry catalogue so all its labels are searched too.
-try:
-    with Path("assets/memes/expanded_meme_index.csv").open(encoding="utf-8-sig", newline="") as _f:
-        MEME_SEEDS.extend(row["search_query"] for row in csv.DictReader(_f) if row.get("search_query"))
-except FileNotFoundError:
-    pass
+# Load the separately published reference indexes so every catalogue batch
+# can be searched by the next acquisition run.
+for _index_name in (
+    "expanded_meme_index.csv",
+    "spongebob_meme_index.csv",
+    "additional_meme_index.csv",
+):
+    try:
+        with Path("assets/memes", _index_name).open(encoding="utf-8-sig", newline="") as _f:
+            MEME_SEEDS.extend(
+                row["search_query"]
+                for row in csv.DictReader(_f)
+                if row.get("search_query")
+            )
+    except FileNotFoundError:
+        pass
 MEME_SEEDS.extend([
     "Golden Retriever Nasty Side Eye meme dog in car 2026",
     "live action golden brown dog raised eyebrow suspicious side eye meme",
