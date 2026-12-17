@@ -40,3 +40,13 @@ The committed [modern meme index in the main asset library](../assets/memes/READ
 The public repository's expanded index now contains 500 additional distinct labelled references. The acquisition engine reads `assets/memes/expanded_meme_index.csv` and appends all 500 search phrases to its multi-source search seeds.
 
 The engine's general-reuse download filter is restricted to public domain/CC0, CC BY and CC BY-SA. Non-commercial-only (NC) and no-derivatives (ND) assets are not downloaded into the general-reuse media pack. All candidates, including restricted or unclear licences, are preserved in the manual-review CSV. This index is not a 500-file image archive.
+
+
+## New reaction indexes wired into acquisition
+
+The meme search seed loader now reads three separate library indexes on every build:
+- `assets/memes/expanded_meme_index.csv` — the earlier 500-entry expansion.
+- `assets/memes/spongebob_meme_index.csv` — 100 SpongeBob character and scene reactions.
+- `assets/memes/additional_meme_index.csv` — 500 further references across classic reactions, animals, gaming, film/TV/anime and viral videos/audio.
+
+These 600 new references are query/catalogue entries, not a claim that 600 image files have already been acquired. The next successful build searches their query phrases through Openverse and Wikimedia Commons and only includes media files with acceptable declared reuse metadata. The special skeleton-brain and pencil-sketch descriptions are preserved as user-described search aliases and require visual matching before use.
