@@ -382,7 +382,7 @@ def is_broadly_reusable_license(code: str) -> bool:
         return True
     if "by-sa" in c or "sharealike" in c:
         return True
-    return c in ("by", "ccby") or ("attribution" in c and "nc" not in c and "nd" not in c)
+    return (c in ("by", "ccby") or c.startswith(("by", "ccby"))) and "nc" not in c and "nd" not in c
 
 def rights_class(code: str) -> str:
     c = (code or "").lower().replace("creative commons ", "").replace("cc ", "")
