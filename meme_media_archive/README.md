@@ -33,3 +33,10 @@ The search target is 10,000 files; it is a target, not a guaranteed result count
 The acquisition script now searches an expanded 2023–2026 modern meme set and writes a separate modern meme reference CSV and JSON into the ZIP. The curated list includes 2026's current formats from meme.com, Memegician and Boston University's December 16 roundup, plus recent 2025–2023 formats. The special dog and laptop-pair descriptions from the user are separately labelled so they do not get confused with unrelated dog or office photos.
 
 The committed [modern meme index in the main asset library](../assets/memes/README.md) is the browseable reference list.
+
+
+## 500 additional meme references
+
+The public repository's expanded index now contains 500 additional distinct labelled references. The acquisition engine reads `assets/memes/expanded_meme_index.csv` and appends all 500 search phrases to its multi-source search seeds.
+
+The engine's general-reuse download filter is restricted to public domain/CC0, CC BY and CC BY-SA. Non-commercial-only (NC) and no-derivatives (ND) assets are not downloaded into the general-reuse media pack. All candidates, including restricted or unclear licences, are preserved in the manual-review CSV. This index is not a 500-file image archive.
