@@ -188,7 +188,7 @@ MODERN_MEME_DATA = [
     ("2023", "Girl Dinner", "Casual snack plate / dinner caption format.", "https://knowyourmeme.com/memes/girl-dinner", "Girl Dinner meme"),
     ("2023", "Girl Math", "Mock accounting logic used to justify purchases.", "https://knowyourmeme.com/memes/girl-math", "Girl Math meme"),
     ("2023", "Roman Empire", "How often do you think about the Roman Empire question format.", "https://knowyourmeme.com/memes/roman-empire", "Roman Empire meme"),
-    ("2023", "Grimace Shake", "Purple milkshake horror-comedy reaction format.", "https://knowyourmeme.com/memes/ grimace-shake", "Grimace Shake meme"),
+    ("2023", "Grimace Shake", "Purple milkshake horror-comedy reaction format.", "https://knowyourmeme.com/memes/grimace-shake", "Grimace Shake meme"),
     ("2023", "Barbenheimer", "Barbie/Oppenheimer double-feature mashup meme.", "https://knowyourmeme.com/memes/barbenheimer", "Barbenheimer meme"),
     ("2023", "NPC Livestream", "Streamer repeating scripted reactions / gifts in loop.", "https://knowyourmeme.com/memes/npc-streams", "NPC livestream meme"),
     ("2023", "Rizz", "Charisma / flirting slang reaction and caption format.", "https://knowyourmeme.com/memes/rizz", "Rizz meme"),
@@ -196,6 +196,7 @@ MODERN_MEME_DATA = [
 ]
 
 # The two user-described assets get their own unmistakable aliases and search terms.
+MEME_SEEDS.extend([query for _, _, _, _, query in MODERN_MEME_DATA])
 MEME_SEEDS.extend([
     "Golden Retriever Nasty Side Eye meme dog in car 2026",
     "live action golden brown dog raised eyebrow suspicious side eye meme",
