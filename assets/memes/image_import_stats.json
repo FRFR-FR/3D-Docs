@@ -1,0 +1,33 @@
+{
+  "total_unique_meme_references": 1189,
+  "ishowspeed_images_imported": 9,
+  "total_images_imported": 34,
+  "references_without_an_imported_image": 1165,
+  "images_by_index": {
+    "additional_meme_index.csv": {
+      "imported": 0,
+      "not_imported": 500
+    },
+    "expanded_meme_index.csv": {
+      "imported": 8,
+      "not_imported": 492
+    },
+    "modern_meme_index.csv": {
+      "imported": 17,
+      "not_imported": 72
+    },
+    "spongebob_meme_index.csv": {
+      "imported": 0,
+      "not_imported": 100
+    },
+    "ishowspeed_meme_index.csv": {
+      "imported": 9,
+      "not_imported": 1
+    }
+  },
+  "sources_used": [
+    "Wikimedia Commons"
+  ],
+  "image_directory": "assets/memes/images/",
+  "licence_policy": "Only CC0/public domain, CC BY and CC BY-SA media are imported. All source URLs, creators and licence fields are preserved in image_import_manifest.csv."
+}
