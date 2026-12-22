@@ -89,8 +89,9 @@ def openverse_search(query: str) -> list[dict]:
     data = get_json(OPENVERSE, {
         "q": query,
         "page": 1,
-        "page_size": 20,
+        "page_size": 30,
         "license": "cc0,pdm,by,by-sa",
+        "extension": "jpg,jpeg,png,webp,gif",
         "filter_dead": "true",
         "mature": "false",
     })
@@ -110,6 +111,9 @@ def openverse_search(query: str) -> list[dict]:
             "license_version": str(item.get("license_version") or ""),
             "license_url": licence_url_from_openverse(item),
             "attribution": str(item.get("attribution") or ""),
+            "tags": " ".join(str(tag.get("name") or "") for tag in (item.get("tags") or []) if isinstance(tag, dict)),
+            "description": str(item.get("description") or ""),
+            "source": str(item.get("source") or ""),
             "query": query,
         })
     return rows
@@ -126,7 +130,7 @@ def commons_image_rows(query: str, limit: int = 30) -> list[dict]:
         "action": "query",
         "format": "json",
         "generator": "search",
-        "gsrsearch": query,
+        "gsrsearch": "filetype:bitmap " + query,
         "gsrnamespace": 6,
         "gsrlimit": limit,
         "prop": "imageinfo",
@@ -136,6 +140,10 @@ def commons_image_rows(query: str, limit: int = 30) -> list[dict]:
     rows = []
     pages = (data or {}).get("query", {}).get("pages", {})
     for page in pages.values():
+        title = str(page.get("title") or "")
+        # Do not turn PDF book scans, SVG drawings, or documents into fake meme images.
+        if not re.search(r"\.(?:jpe?g|png|webp|gif|bmp)$", title, re.IGNORECASE):
+            continue
         info = (page.get("imageinfo") or [{}])[0]
         metadata = info.get("extmetadata") or {}
         licence = metadata_value(metadata, "LicenseShortName")
@@ -144,7 +152,7 @@ def commons_image_rows(query: str, limit: int = 30) -> list[dict]:
             continue
         rows.append({
             "provider": "Wikimedia Commons",
-            "title": str(page.get("title") or ""),
+            "title": title,
             "creator": metadata_value(metadata, "Artist"),
             "source_url": str(info.get("descriptionurl") or ""),
             "direct_url": direct,
@@ -152,6 +160,9 @@ def commons_image_rows(query: str, limit: int = 30) -> list[dict]:
             "license_version": "",
             "license_url": metadata_value(metadata, "LicenseUrl"),
             "attribution": metadata_value(metadata, "Credit"),
+            "tags": metadata_value(metadata, "ObjectName") + " " + metadata_value(metadata, "ImageDescription"),
+            "description": metadata_value(metadata, "ImageDescription"),
+            "source": "Wikimedia Commons",
             "query": query,
         })
     return rows
@@ -165,33 +176,64 @@ def words(text: str) -> set[str]:
 
 
 def relevance(query: str, row: dict) -> int:
+    # Match against visible asset metadata, not the source URL. URLs often
+    # repeat a search term even when the file itself is unrelated.
     query_words = words(query)
     title_words = words(str(row.get("title") or ""))
-    source_words = words(str(row.get("source_url") or ""))
-    return len(query_words & title_words) * 3 + len(query_words & source_words)
+    tag_words = words(str(row.get("tags") or "") + " " + str(row.get("description") or ""))
+    return len(query_words & title_words) * 4 + len(query_words & tag_words)
+
+
+def is_relevant_meme(reference_name: str, candidate: dict) -> bool:
+    query_words = words(reference_name)
+    title_words = words(str(candidate.get("title") or ""))
+    tag_words = words(str(candidate.get("tags") or "") + " " + str(candidate.get("description") or ""))
+    title_matches = query_words & title_words
+    tag_matches = query_words & tag_words
+    if not query_words:
+        return False
+    if len(query_words) == 1:
+        return len(title_matches) == 1
+    # Require two identifying title tokens, or one title token supported by
+    # matching descriptive metadata. A generic URL or common word is not enough.
+    return len(title_matches) >= 2 or (len(title_matches) >= 1 and len(tag_matches) >= 1)
 
 
 def image_payload(candidate: dict) -> tuple[bytes | None, str]:
-    try:
-        response = requests.get(
-            candidate["direct_url"], headers=HEADERS, stream=True, timeout=50
-        )
-        response.raise_for_status()
-        chunks = []
-        total = 0
-        for chunk in response.iter_content(128 * 1024):
-            if not chunk:
+    last_error = ""
+    for attempt in range(4):
+        try:
+            response = requests.get(
+                candidate["direct_url"], headers=HEADERS, stream=True, timeout=50
+            )
+            if response.status_code == 429 or response.status_code >= 500:
+                retry_after = response.headers.get("Retry-After", "")
+                try:
+                    delay = min(max(int(retry_after), 3), 45)
+                except ValueError:
+                    delay = min(3 * (2 ** attempt), 24)
+                response.close()
+                time.sleep(delay)
                 continue
-            total += len(chunk)
-            if total > MAX_BYTES:
-                return None, "OVER_18MB"
-            chunks.append(chunk)
-        payload = b"".join(chunks)
-        if not payload:
-            return None, "EMPTY_DOWNLOAD"
-        return payload, "OK"
-    except Exception as exc:
-        return None, "DOWNLOAD_FAILED: " + str(exc)[:180]
+            response.raise_for_status()
+            chunks = []
+            total = 0
+            for chunk in response.iter_content(128 * 1024):
+                if not chunk:
+                    continue
+                total += len(chunk)
+                if total > MAX_BYTES:
+                    return None, "OVER_18MB"
+                chunks.append(chunk)
+            payload = b"".join(chunks)
+            if not payload:
+                return None, "EMPTY_DOWNLOAD"
+            return payload, "OK"
+        except Exception as exc:
+            last_error = str(exc)[:180]
+            if attempt < 3:
+                time.sleep(2 * (attempt + 1))
+    return None, "DOWNLOAD_FAILED: " + (last_error or "HTTP retry limit reached")
 
 
 def save_image(candidate: dict, filepath_without_extension: Path) -> tuple[str | None, dict]:
@@ -307,38 +349,51 @@ def read_all_indexes() -> list[dict]:
 
 
 def import_reference(ref: dict) -> tuple[dict, dict | None]:
-    query = ref["search_query"]
-    candidates = openverse_search(query)
-    candidates.extend(commons_image_rows(query))
-    candidates.sort(
-        key=lambda item: (relevance(query, item), item.get("provider") == "Wikimedia Commons"),
-        reverse=True,
-    )
+    # Search the actual meme name first. The old workflow queried long generic
+    # descriptions such as "meme template reaction", which often surfaced
+    # unrelated documents and images. Fall back to the curated search phrase.
+    variants = []
+    for value in (ref.get("reference_name"), ref.get("search_query")):
+        value = re.sub(r"\s+", " ", str(value or "")).strip()
+        if value and value.casefold() not in {item.casefold() for item in variants}:
+            variants.append(value)
 
     attempted = []
-    for candidate in candidates[:10]:
-        if relevance(query, candidate) == 0:
-            continue
-        filename, row = save_image(
-            candidate,
-            IMAGE_ROOT / slug(ref["reference_id"]),
+    candidates_seen = 0
+    for query in variants:
+        candidates = openverse_search(query)
+        candidates.extend(commons_image_rows(query))
+        candidates_seen += len(candidates)
+        candidates.sort(
+            key=lambda item: (relevance(ref["reference_name"], item),
+                              item.get("provider") == "Wikimedia Commons"),
+            reverse=True,
         )
-        if filename:
-            row.update(ref)
-            status = dict(ref)
-            status.update({
-                "status": "IMPORTED",
-                "file_path": filename,
-                "provider": candidate["provider"],
-                "license": candidate["license"],
-            })
-            return status, row
-        attempted.append(row.get("status", "FAILED"))
+
+        for candidate in candidates[:20]:
+            if not is_relevant_meme(ref["reference_name"], candidate):
+                continue
+            filename, row = save_image(
+                candidate,
+                IMAGE_ROOT / slug(ref["reference_id"]),
+            )
+            if filename:
+                row.update(ref)
+                status = dict(ref)
+                status.update({
+                    "status": "IMPORTED",
+                    "file_path": filename,
+                    "provider": candidate["provider"],
+                    "license": candidate["license"],
+                    "matched_query": query,
+                })
+                return status, row
+            attempted.append(row.get("status", "FAILED"))
 
     status = dict(ref)
     status.update({
-        "status": "NO_RELEVANT_REUSABLE_IMAGE",
-        "candidates_found": len(candidates),
+        "status": "NO_EXACT_LICENSED_IMAGE",
+        "candidates_found": candidates_seen,
         "attempts": "; ".join(attempted[:10]),
     })
     return status, None
@@ -408,7 +463,7 @@ def find_speed_candidates() -> list[dict]:
             "action": "query",
             "format": "json",
             "generator": "search",
-            "gsrsearch": query,
+            "gsrsearch": "filetype:bitmap " + query,
             "gsrnamespace": 6,
             "gsrlimit": 50,
             "prop": "imageinfo",
@@ -418,6 +473,8 @@ def find_speed_candidates() -> list[dict]:
         pages = (data or {}).get("query", {}).get("pages", {})
         for page in pages.values():
             title = str(page.get("title") or "")
+            if not re.search(r"\.(?:jpe?g|png|webp|gif|bmp)$", title, re.IGNORECASE):
+                continue
             if "ishowspeed" not in title.casefold() and "darren watkins" not in title.casefold():
                 continue
             info = (page.get("imageinfo") or [{}])[0]
