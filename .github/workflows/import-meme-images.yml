@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: actual-meme-image-import
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   import-images:
@@ -32,6 +32,44 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: python meme_media_archive/import_meme_images.py --workers 8
+      - name: Remove stale or unverified image files
+        run: |
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+
+          image_root = Path("assets/memes/images")
+          manifest = Path("assets/memes/image_import_manifest.csv")
+          keep = set()
+          if manifest.exists():
+              with manifest.open(encoding="utf-8-sig", newline="") as handle:
+                  for row in csv.DictReader(handle):
+                      path = (row.get("file_path") or "").strip()
+                      if path:
+                          keep.add(path.replace("\\", "/"))
+
+          removed = 0
+          for path in image_root.rglob("*"):
+              if not path.is_file() or path.name == "README.md":
+                  continue
+              relative = path.as_posix()
+              if relative not in keep:
+                  path.unlink()
+                  removed += 1
+
+          for directory in sorted(
+              (p for p in image_root.rglob("*") if p.is_dir()),
+              key=lambda p: len(p.parts),
+              reverse=True,
+          ):
+              try:
+                  directory.rmdir()
+              except OSError:
+                  pass
+
+          print(f"Removed {removed} stale or unverified image files.")
+          print(f"Keeping {len(keep)} manifest-backed image files.")
+          PY
       - name: Commit actual image files and manifests to the repository
         run: |
           git config user.name "github-actions[bot]"
