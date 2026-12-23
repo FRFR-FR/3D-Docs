@@ -1,0 +1,72 @@
+name: Qwen3 Default English Voice Comparison
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - production/qwen3_voice_comparison/**
+      - .github/workflows/qwen3-voice-comparison.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-default-voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      HF_HOME: /home/runner/.cache/huggingface
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - name: Check out comparison script
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            production/qwen3_voice_comparison
+          sparse-checkout-cone-mode: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CPU-only PyTorch
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install Qwen3-TTS runtime
+        run: |
+          python -m pip install transformers==4.57.3 accelerate==1.12.0 soundfile
+          python -m pip install qwen-tts==0.1.1 --no-deps
+
+      - name: Verify runtime and available speakers
+        run: |
+          python - <<'PY'
+          import torch
+          from qwen_tts import Qwen3TTSModel
+          print("PyTorch:", torch.__version__)
+          print("CUDA:", torch.cuda.is_available())
+          print("Qwen3-TTS import: OK")
+          PY
+
+      - name: Generate matched Ryan and Aiden comparison samples
+        run: python production/qwen3_voice_comparison/compare_reference_voices.py
+
+      - name: Verify audio samples
+        run: |
+          test -s production/qwen3_voice_comparison/samples/ryan_neutral_documentary.wav
+          test -s production/qwen3_voice_comparison/samples/aiden_neutral_documentary.wav
+          file production/qwen3_voice_comparison/samples/*.wav
+
+      - name: Publish comparison samples
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen3-default-voice-comparison
+          path: production/qwen3_voice_comparison/samples/*.wav
+          if-no-files-found: error
+          retention-days: 30
