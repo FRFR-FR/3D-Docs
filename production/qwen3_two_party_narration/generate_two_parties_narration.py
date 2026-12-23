@@ -11,19 +11,8 @@ MODEL_ID = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
 
 # One complete synthesis pass: one designed voice, no speaker switching,
 # no per-scene prompts, and deterministic decoding.
-VOICE_INSTRUCTION = (
-    "One adult female narrator, medium-low register, speaking clear General "
-    "American English. Calm, neutral, natural documentary narration. "
-    "Measured and composed, with a restrained but human conversational flow; "
-    "clear articulation and subtle natural phrasing. Keep one identical "
-    "vocal identity, timbre, register, pitch range, speaking rate, volume, "
-    "and emotional state from the first word to the last. Maintain a steady "
-    "neutral delivery across every sentence. No character acting, no dramatic "
-    "or emotional shifts, no excitement, no persuasive emphasis, no theatrical "
-    "intonation, no exaggerated pitch movement, and no robotic or synthetic "
-    "sounding cadence. Do not change voice or delivery to match the meaning "
-    "of individual sentences. This is continuous factual documentary narration."
-)
+VOICE_DESCRIPTION_PATH = BASE.parent / "qwen3_default_voice" / "default_voice_description.txt"
+VOICE_INSTRUCTION = VOICE_DESCRIPTION_PATH.read_text(encoding="utf-8").strip()
 
 
 def main() -> None:
