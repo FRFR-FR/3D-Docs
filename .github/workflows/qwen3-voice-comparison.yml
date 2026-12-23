@@ -41,7 +41,7 @@ jobs:
 
       - name: Install Qwen3-TTS runtime
         run: |
-          python -m pip install transformers==4.57.3 accelerate==1.12.0 soundfile
+          python -m pip install transformers==4.57.3 accelerate==1.12.0 librosa soundfile sox onnxruntime einops
           python -m pip install qwen-tts==0.1.1 --no-deps
 
       - name: Verify runtime and available speakers
