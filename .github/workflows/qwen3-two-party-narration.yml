@@ -1,12 +1,6 @@
 name: Qwen3 Two Parties Documentary Narration
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - production/qwen3_two_party_narration/**
-      - .github/workflows/qwen3-two-party-narration.yml
   workflow_dispatch:
 
 permissions:
